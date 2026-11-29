@@ -84,6 +84,9 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px so
 <small>قايمة كل مادة بالفصول والأجزاء وعدد الدروس والأسئلة. زرار 👁 بيخفي/يظهر الفصل أو الجزء من التطبيق (بيتحفظ كقاعدة، مفيش حاجة بتتمسح والملفات زي ما هي). بعد ما تغيّر اضغط "💾 احفظ القواعد".</small>
 <div class="row"><select id="cf"><option value="all">الكل</option><option value="mod">المواد والموديولات والراوندز</option><option value="pg">الدراسات العليا (PG)</option></select><input id="cq" placeholder="بحث باسم المادة" dir="ltr" oninput="cRender()"><button type="button" onclick="cLoad()">🔄 اعرض</button><button type="button" onclick="cSave()">💾 احفظ القواعد</button></div>
 <div id="cm" class="msg"></div><div id="cl"></div></div>
+<div class="card wide" id="pucard"><h2>♻ تحديث اللوحة نفسها (من نسخة محفوظة في GitHub)</h2>
+<small>بيشغّل نشر للّوحة من النسخة المحفوظة في الريبو الخاص عن طريق GitHub Actions (مجاني). بعد النشر بيعمل فحص تلقائي، ولو فشل بيرجّع اللوحة للنسخة اللي قبلها لوحده. الكود الجديد للوحة بيترفع للريبو من المطوّر، مش بتعدّله من هنا. تسجيل الدخول مش بيتأثر بنشر اللوحة. لو اللوحة بوّظت ومفتحتش: رجّعها من Cloudflare Pages.</small>
+<div class="row"><button type="button" onclick="puRuns()">🔄 اعرض آخر العمليات</button><button type="button" onclick="puGo()">♻ حدّث اللوحة دلوقتي</button></div><div id="pum" class="msg"></div><div id="pul"></div></div>
 <div class="card wide" id="gcard"><h2>📘 الدليل الكامل (الجزء الأول والتاني)</h2>
 <small>كل خطوات الدليل هنا. دوس على أي خطوة مرقّمة عشان تعلّم عليها "تمت" (بتتحفظ على الجهاز ده بس). الحاجات اللي لسه "خطة" مكتوب جنبها كده.</small>
 <div style="margin:8px 0"><input id="gq" placeholder="ابحث في الدليل (مثلًا: توكن، keystore، Rollback)" oninput="gFilter()" style="width:100%"></div>
@@ -494,5 +497,9 @@ var GX={
 };
 function gAct(id){var o='';(GA[id]||[]).forEach(function(a){if(/^https?:/.test(a[1]))o+='<a class="gl" target="_blank" rel="noopener" href="'+a[1]+'">'+escH(a[0])+'</a>';else o+='<button type="button" class="gl" style="width:auto;margin:2px" onclick="event.stopPropagation();goH(\''+a[1]+'\')">'+escH(a[0])+'</button>'});
  var x=GX[id];if(x)o+='<div style="background:rgba(255,160,0,.12);border-radius:8px;padding:6px 8px;margin:6px 0;font-size:13px">⛔ '+escH(x)+'</div>';return o?'<div>'+o+'</div>':''}
+
+async function puRuns(){var el=document.getElementById('pul');el.innerHTML='<small>...</small>';try{var r=await fetch('api/panel/runs');var j=await r.json();if(!j.ok){el.innerHTML='<small>'+escH(j.error||'سجّل دخول الأول')+'</small>';return}
+ el.innerHTML=(j.src?'<small dir="ltr">النسخة المحفوظة: '+escH(j.src.sha)+' · '+escH(j.src.date)+'</small>':'')+j.runs.map(function(x){var st=x.status!=='completed'?'⏳ شغال':(x.conclusion==='success'?'✅ نجح':'❌ '+escH(x.conclusion));return '<div class="row" style="justify-content:space-between"><span>'+st+'</span><small dir="ltr">'+escH(x.created)+'</small></div>'}).join('')}catch(e){el.innerHTML='<small>فشل: '+escH(e.message)+'</small>'}}
+async function puGo(){if(!confirm('نشر اللوحة من النسخة المحفوظة؟ لو الفحص فشل هترجع تلقائي للنسخة اللي قبلها. اللوحة ممكن تتحدّث بعد دقيقة أو اتنين.'))return;var m=document.getElementById('pum');m.textContent='...';try{var r=await fetch('api/panel/update',{method:'POST'});var j=await r.json();if(j.ok){m.textContent='اتبعت أمر النشر. اضغط "اعرض آخر العمليات" بعد دقيقة.';m.className='msg ok'}else{m.textContent='فشل: '+(j.error||r.status);m.className='msg err'}}catch(e){m.textContent='فشل: '+e.message;m.className='msg err'}}
 
 </script></body></html>
