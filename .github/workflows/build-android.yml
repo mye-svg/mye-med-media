@@ -32,6 +32,9 @@ jobs:
           echo "BASE_VERSION=$BV" >> $GITHUB_ENV
           gh release download "v$BV" --repo mye-svg/mye-med --pattern '*android*.apk' --dir base
           ls -l base
+      - name: Optional new icon (uses branding/icon-1024.png if the file exists)
+        run: |
+          if [ -f branding/icon-1024.png ]; then pip install --quiet pillow && echo "ICON_PNG=$PWD/branding/icon-1024.png" >> $GITHUB_ENV && echo "icon will be replaced"; else echo "no branding/icon-1024.png, icon unchanged"; fi
       - name: Repack with the live site
         run: |
           APK=$(ls base/*.apk | head -1)
