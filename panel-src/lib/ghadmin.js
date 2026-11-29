@@ -73,6 +73,26 @@ export async function ghadmin(c,p,authOk){
       let src=null;try{const f=await gh(TA,'/repos/'+MEDIA+'/commits?path=panel-src&per_page=1');if(f.ok){const c=(await f.json())[0];if(c)src={sha:c.sha.slice(0,7),date:c.commit.committer.date,msg:c.commit.message}}}catch(e){}
       return J({ok:true,src:src,runs:(j.workflow_runs||[]).map(x=>({id:x.id,status:x.status,conclusion:x.conclusion,created:x.created_at,url:x.html_url}))});
     }
+    if(p==='build/run'||p==='build/runs'){
+      const TA=env.GH_ACT_TOKEN;if(!TA)return J({ok:false,error:'GH_ACT_TOKEN missing'},503);
+      const WF={android:'build-android.yml',windows:'build-windows.yml'};
+      if(p==='build/run'){
+        if(m!=='POST')return J({ok:false},405);
+        const b=await c.request.json();
+        if(!WF[b.target])return J({ok:false,error:'نوع البناء غلط'},400);
+        if(b.confirm!==true)return J({ok:false,error:'لازم تأكيد صريح'},400);
+        if(!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(b.version||''))return J({ok:false,error:'رقم النسخة لازم يكون زي 9.0.16'},400);
+        const rel=b.release===true;
+        const inputs={version:b.version,release:rel?'true':'false'};
+        if(b.target==='android'&&b.base_version){if(!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(b.base_version))return J({ok:false,error:'رقم النسخة الأساسية غلط'},400);inputs.base_version=b.base_version}
+        const r=await gh(TA,'/repos/'+MEDIA+'/actions/workflows/'+WF[b.target]+'/dispatches',{method:'POST',body:JSON.stringify({ref:'main',inputs})});
+        if(r.status!==204){let t='';try{t=(await r.text()).slice(0,200)}catch(e){}return J({ok:false,error:'GitHub '+r.status+' '+t},502)}
+        return J({ok:true,target:b.target,version:b.version,release:rel});
+      }
+      const out={};
+      for(const k of Object.keys(WF)){const r=await gh(TA,'/repos/'+MEDIA+'/actions/workflows/'+WF[k]+'/runs?per_page=5');if(!r.ok){out[k]={error:'GitHub '+r.status};continue}const j=await r.json();out[k]=(j.workflow_runs||[]).map(x=>({id:x.id,status:x.status,conclusion:x.conclusion,created:x.created_at,title:x.display_title,url:x.html_url}))}
+      return J({ok:true,runs:out});
+    }
     if(p==='ios/check'){
       const S='https://mye-med.pages.dev/';const out=[];const add=(n,ok,d)=>out.push({n,ok,d});
       try{const r=await fetch(S+'?x='+Date.now(),{cache:'no-store'});const h=await r.text();add('الصفحة بتفتح (HTTPS)',r.ok,'HTTP '+r.status);add('أيقونة الآيفون (apple-touch-icon)',/rel="apple-touch-icon"/.test(h),'');add('وضع التطبيق الكامل (apple-mobile-web-app-capable)',/apple-mobile-web-app-capable/.test(h),'')}catch(e){add('الصفحة بتفتح',false,String(e.message||e))}
