@@ -1,0 +1,46 @@
+name: build-windows
+# Runs ONLY when started by hand (panel button or Actions tab). Nothing here runs on a schedule or on push.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, like 9.0.16"
+        required: true
+      release:
+        description: "Upload the EXE to a GitHub release (true/false)"
+        required: true
+        default: "false"
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check inputs
+        shell: bash
+        run: |
+          echo "${{ inputs.version }}" | grep -E '^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$'
+      - name: Build installer
+        shell: bash
+        working-directory: winapp
+        run: |
+          node -e "const f=require('fs');const p=JSON.parse(f.readFileSync('package.json','utf8'));p.version='${{ inputs.version }}';f.writeFileSync('package.json',JSON.stringify(p,null,2))"
+          npm ci
+          npx electron-builder --win --publish never
+          cp dist/*.exe ../mye-med-windows-setup.exe
+          ls -l ../mye-med-windows-setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mye-med-windows-setup-${{ inputs.version }}
+          path: mye-med-windows-setup.exe
+          retention-days: 14
+      - name: Upload to release (only if release=true)
+        if: ${{ inputs.release == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          gh release view "v${{ inputs.version }}" --repo mye-svg/mye-med >/dev/null 2>&1 || gh release create "v${{ inputs.version }}" --repo mye-svg/mye-med --title "MYE_N ${{ inputs.version }}" --notes "Educational lecture-review drafts, not prescribing protocols; not clinically verified."
+          gh release upload "v${{ inputs.version }}" mye-med-windows-setup.exe --repo mye-svg/mye-med --clobber
