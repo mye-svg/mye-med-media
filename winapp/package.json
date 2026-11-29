@@ -1,0 +1,73 @@
+{
+  "name": "mye-med",
+  "productName": "MYE_N",
+  "version": "9.0.15",
+  "description": "MYE_N - medical study companion",
+  "author": "MYE_N",
+  "main": "main.js",
+  "private": true,
+  "build": {
+    "appId": "com.myemed.desktop",
+    "productName": "MYE_N",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "assets/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "artifactName": "MYE_N-windows-setup-${version}.exe",
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico"
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://github.com/mye-svg/mye-med/releases/download/win-latest"
+      }
+    ],
+    "compression": "normal",
+    "asarUnpack": [
+      "assets/icon.ico",
+      "assets/icon-512.png",
+      "assets/app-1.png",
+      "assets/app-1.ico",
+      "assets/app-2.png",
+      "assets/app-2.ico",
+      "assets/app-3.png",
+      "assets/app-3.ico",
+      "assets/app-4.png",
+      "assets/app-4.ico",
+      "assets/app-5.png",
+      "assets/app-5.ico"
+    ],
+    "afterPack": "./afterpack.js"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}
