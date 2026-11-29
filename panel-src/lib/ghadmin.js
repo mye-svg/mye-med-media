@@ -60,6 +60,19 @@ export async function ghadmin(c,p,authOk){
       for(const [id,sv] of Object.entries(idx.subjects||{})){const chs=[];for(const [cn,cv] of Object.entries(sv.chapters||{})){const ps=Object.entries(cv.parts||{}).map(([pn,pv])=>({n:pn,lessons:(pv.lessons||[]).length,q:pv.bank&&pv.bank.items||0,ex:pv.bank&&pv.bank.exams||0}));chs.push({c:cn,t:cv.title||null,parts:ps})}out.push({id:id,pg:/^pg/.test(id)||id==='postgrad',chapters:chs})}
       return J({ok:true,subjects:out});
     }
+    if(p==='panel/runs'||p==='panel/update'){
+      const TA=env.GH_ACT_TOKEN;if(!TA)return J({ok:false,error:'GH_ACT_TOKEN missing'},503);
+      const base='/repos/'+MEDIA+'/actions/workflows/panel-deploy.yml/';
+      if(p==='panel/update'){
+        if(m!=='POST')return J({ok:false},405);
+        const r=await gh(TA,base+'dispatches',{method:'POST',body:JSON.stringify({ref:'main',inputs:{note:'from panel'}})});
+        if(r.status!==204)return J({ok:false,error:'GitHub '+r.status},502);
+        return J({ok:true});
+      }
+      const r=await gh(TA,base+'runs?per_page=5');if(!r.ok)return J({ok:false,error:'GitHub '+r.status},502);const j=await r.json();
+      let src=null;try{const f=await gh(TA,'/repos/'+MEDIA+'/commits?path=panel-src&per_page=1');if(f.ok){const c=(await f.json())[0];if(c)src={sha:c.sha.slice(0,7),date:c.commit.committer.date,msg:c.commit.message}}}catch(e){}
+      return J({ok:true,src:src,runs:(j.workflow_runs||[]).map(x=>({id:x.id,status:x.status,conclusion:x.conclusion,created:x.created_at,url:x.html_url}))});
+    }
     if(p==='ios/check'){
       const S='https://mye-med.pages.dev/';const out=[];const add=(n,ok,d)=>out.push({n,ok,d});
       try{const r=await fetch(S+'?x='+Date.now(),{cache:'no-store'});const h=await r.text();add('الصفحة بتفتح (HTTPS)',r.ok,'HTTP '+r.status);add('أيقونة الآيفون (apple-touch-icon)',/rel="apple-touch-icon"/.test(h),'');add('وضع التطبيق الكامل (apple-mobile-web-app-capable)',/apple-mobile-web-app-capable/.test(h),'')}catch(e){add('الصفحة بتفتح',false,String(e.message||e))}
