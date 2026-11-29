@@ -2,6 +2,7 @@ import GUIDE from '../../lib/guide.js';
 import {media} from '../../lib/media.js';
 import {deploys} from '../../lib/deploys.js';
 import {ghadmin} from '../../lib/ghadmin.js';
+import {logs} from '../../lib/logs.js';
 const W='https://medmaster-bot.mye-med.workers.dev/admin/api/';
 const RW='https://mye-drug-reports.mye-med.workers.dev/admin/';
 export async function onRequest(c){
@@ -21,6 +22,10 @@ export async function onRequest(c){
   if(p.startsWith('ver/')||p.startsWith('gh/')||p.startsWith('ios/')||p.startsWith('content/')||p.startsWith('panel/')||p.startsWith('build/')){
     const a=await fetch(W+'cfg',{headers:{cookie:c.request.headers.get('cookie')||''}});
     return ghadmin(c,p,a.ok);
+  }
+  if(p.startsWith('logs/')){
+    const a=await fetch(W+'cfg',{headers:{cookie:c.request.headers.get('cookie')||''}});
+    return logs(c,p,a.ok);
   }
   if(p.startsWith('deploy/')){
     const a=await fetch(W+'cfg',{headers:{cookie:c.request.headers.get('cookie')||''}});
