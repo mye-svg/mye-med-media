@@ -22,6 +22,10 @@ jobs:
         shell: bash
         run: |
           echo "${{ inputs.version }}" | grep -E '^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$'
+      - name: Optional new icon (uses branding/icon-1024.png if the file exists)
+        shell: bash
+        run: |
+          if [ -f branding/icon-1024.png ]; then pip install --quiet pillow && python3 scripts/make_win_icon.py; else echo "no branding/icon-1024.png, icon unchanged"; fi
       - name: Build installer
         shell: bash
         working-directory: winapp
