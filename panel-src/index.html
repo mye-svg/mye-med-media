@@ -63,6 +63,15 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px so
 <div id="btl"></div>
 <div class="row"><button type="button" onclick="btAdd()">➕ زر جديد</button><button type="button" onclick="btSave()">💾 احفظ الأزرار</button><button type="button" onclick="btRestore()">↩ رجوع للمجموعة اللي قبلها</button></div>
 <div id="btm" class="msg"></div></div>
+<div class="card wide" id="bncard"><h2>🚫 المحظورين من البوت</h2>
+<small>قائمة اللي اتحظروا (بـ /ban أو من هنا). الحظر بيمنع المستخدم من استخدام البوت وبيتجاهل رسايله والبث. مفيش حظر للأدمن. الاسم بيظهر لو البوت يعرفه.</small>
+<div class="row"><input id="bnid" dir="ltr" inputmode="numeric" placeholder="رقم تليجرام (أرقام بس)" style="flex:1;min-width:140px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px"><button type="button" onclick="bnAct('ban')">🚫 حظر</button><button type="button" onclick="bnList()">🔄 اعرض القائمة</button></div>
+<div id="bnm" class="msg"></div><div id="bnl"></div></div>
+<div class="card wide" id="wpcard"><h2>🖼 صورة ترحيب البوت (/start)</h2>
+<small>الصورة اللي بتتبعت مع رسالة الترحيب. JPEG أو PNG، حد أقصى 5 ميجا (التطبيق بيصغّرها لو أكبر من 1600 بيكسل). بتتحفظ نسخة من القديمة وتقدر ترجع لها بضغطة. تنبيه: البوت ما اتجرّبش على تليجرام حقيقي من عندي، جرّب /start بعد الرفع.</small>
+<div id="wpv" style="margin:8px 0"></div>
+<div class="row"><input type="file" id="wpf" accept="image/jpeg,image/png"><button type="button" onclick="wpUp()">⬆ ارفع الصورة</button><button type="button" onclick="wpRestore()">↩ رجوع للصورة اللي قبلها</button></div>
+<div id="wpm" class="msg"></div></div>
 <div class="card wide" id="lgcard"><h2>📜 لوجات البوت (Cloudflare Workers Logs)</h2>
 <small>بيقرا لوجات بوت التليجرام من Cloudflare بمفتاح للقراءة بس (Workers Observability). اللوجات اتفعّلت على البوت من 23:30 فمفيش لوجات أقدم. الرسايل ممكن تفضل ثواني قبل ما تظهر. الأخطاء والتشغيل الدوري (كل 5 دقايق) بيظهروا، وطلبات الويب العادية مش دايمًا بتتسجل.</small>
 <div class="row"><select id="lgm"><option value="15">آخر 15 دقيقة</option><option value="60" selected>آخر ساعة</option><option value="360">آخر 6 ساعات</option><option value="1440">آخر 24 ساعة</option></select><select id="lgl"><option value="">كل المستويات</option><option value="error">أخطاء</option><option value="warn">تحذيرات</option><option value="info">info</option><option value="log">log</option></select><input id="lgq" dir="ltr" placeholder="بحث في الرسالة" style="flex:1;min-width:120px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px"><button type="button" onclick="lgRun()">🔄 اعرض</button></div>
@@ -134,7 +143,13 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px so
 <div class="card"><h2>🤖 البوت</h2>
 <label>رسالة الترحيب (/start) — اتركها فاضية للرسالة الأصلية</label><textarea id="bwelcome"></textarea>
 <label class="row"><input type="checkbox" id="bdon"> سؤال الصبح اليومي</label>
-<label>ساعة الإرسال (0-23 بتوقيت القاهرة)</label><input type="number" id="bdhour" min="0" max="23"></div>
+<label>ساعة الإرسال (0-23 بتوقيت القاهرة)</label><input type="number" id="bdhour" min="0" max="23">
+<label style="display:block;margin-top:8px"><small>مجموعة رسايل اليوم (سطر لكل رسالة، حد 60 سطر / 300 حرف). لو فيها رسايل، البوت بيحط رسالة منها فوق "سؤال اليوم" كل يوم بالترتيب (بتتبدل يوميًا). سيبها فاضية عشان تفضل زي ما هي.</small></label>
+<textarea id="bpool" rows="5" dir="auto" style="width:100%;box-sizing:border-box;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px"></textarea>
+<label style="display:block;margin-top:8px"><small>ردود الأوامر (سطر لكل أمر بالشكل: <b>اسم_الأمر: النص</b> مثال: about: نبذة عن البوت). الرد بيحلّ محل رد البوت الأصلي للأمر ده. أوامر الأدمن والبداية (start, menu, help...) مش ممكن تتغير. حد 40 أمر / 1000 حرف.</small></label>
+<textarea id="bcmdr" rows="5" dir="ltr" style="width:100%;box-sizing:border-box;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px" placeholder="about: نبذة عن البوت"></textarea>
+<label style="display:block;margin-top:8px"><small>اللغة الافتراضية للتطبيق للمستخدمين الجدد (اللي ماختاروش لغة بإيديهم). اللي اختار لغة مبتتغيرش.</small></label>
+<select id="x_dlang" style="width:100%;box-sizing:border-box;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px"><option value="">زي ما هي (إنجليزي)</option><option value="ar">عربي</option><option value="en">إنجليزي</option></select></div>
 <div class="card"><h2>📣 إرسال إشعار للكل</h2>
 <textarea id="bctext" placeholder="نص الإشعار..."></textarea>
 <button onclick="bcast()">إرسال (تيليجرام + إشعارات التطبيق)</button>
@@ -363,12 +378,15 @@ async function load(){
  document.getElementById('bwelcome').value=(d.cfg.bot&&d.cfg.bot.welcome)||'';
  document.getElementById('bdon').checked=!d.cfg.bot||d.cfg.bot.dailyOn!==false;
  document.getElementById('bdhour').value=(d.cfg.bot&&d.cfg.bot.dailyHour!=null)?d.cfg.bot.dailyHour:7;
+ document.getElementById('bpool').value=((d.cfg.bot&&d.cfg.bot.dailyPool)||[]).join('\n');
+ document.getElementById('bcmdr').value=Object.keys((d.cfg.bot&&d.cfg.bot.cmdReplies)||{}).map(function(k){return k+': '+d.cfg.bot.cmdReplies[k].replace(/\n/g,' ')}).join('\n');
+ document.getElementById('x_dlang').value=(d.cfg.ext&&d.cfg.ext.defLang)||'';
  const X=d.cfg.ext||{};xLoad(X);const TGX=["drugs", "ecg", "quran", "aichat", "dis", "pg", "qaudio", "prayer"],BOT=["studio", "quiz", "random", "drug", "drugs", "price", "tajweed", "ayah", "tajquiz", "ospe", "calc", "boards", "hadith", "tafsir", "ai", "daily"];
  TGX.forEach(function(k){document.getElementById('x_'+k).checked=!(X.tgx&&X.tgx[k]===false)});
  [['xts',X.tgxSurf],['xb',X.bannerSurf],['xm',X.maintSurf]].forEach(function(a){['web','android','windows'].forEach(function(k){document.getElementById(a[0]+'_'+k).checked=(a[1]||[]).indexOf(k)>=0})});
  document.getElementById('x_priceoff').checked=!!X.priceOff;document.getElementById('x_dnar').value=(X.drugNote&&X.drugNote.ar)||'';document.getElementById('x_dnen').value=(X.drugNote&&X.drugNote.en)||'';
  document.getElementById('x_fa').value=(X.defFont&&X.defFont.ar)||'';document.getElementById('x_fe').value=(X.defFont&&X.defFont.en)||'';
- BOT.forEach(function(k){document.getElementById('xb_'+k).checked=(X.botOff||[]).indexOf(k)>=0});document.getElementById('x_bmsg').value=X.botOffMsg||'';
+ BOT.forEach(function(k){document.getElementById('xb_'+k).checked=(X.botOff||[]).indexOf(k)>=0});document.getElementById('x_bmsg').value=X.botOffMsg||''; try{bnList();wpShow()}catch(e){}
 }
 async function save(){
  const cfg={links:{apk:document.getElementById('apk').value.trim(),exe:document.getElementById('exe').value.trim()},
@@ -378,6 +396,9 @@ async function save(){
   minv:{ver:document.getElementById('mvv').value.trim(),hard:document.getElementById('mvh').checked,ar:document.getElementById('mvar').value.trim(),en:document.getElementById('mven').value.trim()},
   bot:{welcome:document.getElementById('bwelcome').value.trim(),dailyOn:document.getElementById('bdon').checked,dailyHour:+document.getElementById('bdhour').value},
   ovr:OVR,btns:BTNS,ext:(function(){const TGX=["drugs", "ecg", "quran", "aichat", "dis", "pg", "qaudio", "prayer"],BOT=["studio", "quiz", "random", "drug", "drugs", "price", "tajweed", "ayah", "tajquiz", "ospe", "calc", "boards", "hadith", "tafsir", "ai", "daily"],t={};TGX.forEach(function(k){t[k]=document.getElementById('x_'+k).checked});return{minvS:xMinv(),feat:xFeat(),sched:SCHED,tgx:t,tgxSurf:['web','android','windows'].filter(function(k){return document.getElementById('xts_'+k).checked}),bannerSurf:['web','android','windows'].filter(function(k){return document.getElementById('xb_'+k).checked}),maintSurf:['web','android','windows'].filter(function(k){return document.getElementById('xm_'+k).checked}),priceOff:document.getElementById('x_priceoff').checked,drugNote:{ar:document.getElementById('x_dnar').value.trim(),en:document.getElementById('x_dnen').value.trim()},defFont:{ar:document.getElementById('x_fa').value.trim().toLowerCase(),en:document.getElementById('x_fe').value.trim().toLowerCase()},botOff:BOT.filter(function(k){return document.getElementById('xb_'+k).checked}),botOffMsg:document.getElementById('x_bmsg').value.trim()}})()};
+ cfg.bot.dailyPool=document.getElementById('bpool').value.split('\n').map(function(s){return s.trim()}).filter(Boolean);
+ cfg.bot.cmdReplies={};document.getElementById('bcmdr').value.split('\n').forEach(function(l){var i=l.indexOf(':');if(i<2)return;var k=l.slice(0,i).trim().replace(/^\//,'').toLowerCase(),v=l.slice(i+1).trim();if(/^[a-z_]{2,20}$/.test(k)&&v)cfg.bot.cmdReplies[k]=v});
+ cfg.ext.defLang=document.getElementById('x_dlang').value;
  const r=await fetch('api/cfg',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(cfg)});
  const m=document.getElementById('sm');
  if(r.ok){m.textContent='✅ اتحفظ. التغييرات ظاهرة فورًا.';m.className='msg ok'}else{m.textContent='حصل خطأ في الحفظ.';m.className='msg err'}
@@ -402,6 +423,21 @@ async function btSave(){for(var i=0;i<BTNS.length;i++){var b=BTNS[i];if(!String(
 async function btRestore(){if(!confirm('ترجّع مجموعة الأزرار اللي قبل آخر تعديل؟'))return;btMsg('...');try{var r=await fetch('api/btns-restore',{method:'POST'});var j=await r.json();if(j.ok){BTNS=j.btns||[];btRender();btMsg('رجعت المجموعة السابقة.','ok')}else btMsg(j.error||'فشل','err')}catch(e){btMsg('فشل: '+e.message,'err')}}
 
 function bdMsg(t,c){var e=document.getElementById('bdm');e.textContent=t;e.className='msg '+(c||'')}
+function bnMsg(t,c){var e=document.getElementById('bnm');e.textContent=t;e.className='msg '+(c||'')}
+async function bnList(){var el=document.getElementById('bnl');el.innerHTML='<small>...</small>';try{var r=await fetch('api/bans');var j=await r.json();if(!r.ok||!j.ok){el.innerHTML='<small>سجّل دخول الأول</small>';return}
+ bnMsg(j.count?('عدد المحظورين: '+j.count+(j.count>j.rows.length?' (معروض '+j.rows.length+')':'')):'مفيش محظورين.','');
+ el.innerHTML='';j.rows.forEach(function(x){var d=document.createElement('div');d.style.cssText='display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0';var s=document.createElement('span');s.style.flex='1';s.dir='ltr';s.textContent=x.id+(x.name?' · '+x.name:'')+(x.un?' @'+x.un:'');var b=document.createElement('button');b.type='button';b.textContent='✅ فك الحظر';b.onclick=function(){bnDo(x.id,'unban')};d.appendChild(s);d.appendChild(b);el.appendChild(d)})}catch(e){el.innerHTML='<small>تعذّر</small>'}}
+async function bnDo(id,act){bnMsg('...');try{var r=await fetch('api/bans',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:id,act:act})});var j=await r.json();if(!j.ok){bnMsg(j.error||'خطأ','err');return}bnMsg(act==='ban'?'اتحظر '+id:'اتفك حظر '+id,'ok');bnList()}catch(e){bnMsg('تعذّر','err')}}
+function bnAct(act){var id=document.getElementById('bnid').value.replace(/\D/g,'');if(!id){bnMsg('اكتب الرقم','err');return}if(act==='ban'&&!confirm('حظر '+id+' من البوت؟'))return;bnDo(id,act)}
+function wpMsg(t,c){var e=document.getElementById('wpm');e.textContent=t;e.className='msg '+(c||'')}
+async function wpShow(){try{var r=await fetch('api/welcome-photo');var j=await r.json();var el=document.getElementById('wpv');if(!j.ok){el.innerHTML='';return}
+ el.innerHTML=j.preview?'<img src="'+j.preview+'" style="max-width:100%;max-height:220px;border-radius:12px"><br><small>الحجم: '+Math.round(j.bytes/1024)+' ك.ب'+(j.hasPrev?' · في نسخة قديمة للرجوع':'')+'</small>':'<small>'+(j.has?'فيه صورة ('+Math.round(j.bytes/1024)+' ك.ب) كبيرة على المعاينة':'مفيش صورة ترحيب')+'</small>'}catch(e){}}
+function wpRead(f){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(fr.result)};fr.onerror=rej;fr.readAsDataURL(f)})}
+async function wpUp(){var f=document.getElementById('wpf').files[0];if(!f){wpMsg('اختار صورة الأول','err');return}if(!/^image\/(jpeg|png)$/.test(f.type)){wpMsg('JPEG أو PNG بس','err');return}
+ wpMsg('جاري الرفع...');try{var data=await wpRead(f);
+ if(f.size>4.5*1024*1024||true){var img=new Image();await new Promise(function(a,b){img.onload=a;img.onerror=b;img.src=data});var mx=1600,w=img.width,h=img.height;if(f.size>2*1024*1024||w>mx||h>mx){var k=Math.min(1,mx/Math.max(w,h));var cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);data=cv.toDataURL('image/jpeg',0.88)}}
+ var r=await fetch('api/welcome-photo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({data:data})});var j=await r.json();if(!j.ok){wpMsg(j.error||'خطأ','err');return}wpMsg('اتحفظت ('+Math.round(j.bytes/1024)+' ك.ب). جرّب /start في البوت.','ok');wpShow()}catch(e){wpMsg('تعذّر الرفع','err')}}
+async function wpRestore(){if(!confirm('الرجوع للصورة اللي قبلها؟'))return;wpMsg('...');try{var r=await fetch('api/welcome-photo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({act:'restore'})});var j=await r.json();if(!j.ok){wpMsg(j.error||'خطأ','err');return}wpMsg('اتعمل رجوع.','ok');wpShow()}catch(e){wpMsg('تعذّر','err')}}
 async function lgRun(){var m=document.getElementById('lgmsg'),el=document.getElementById('lgl2');m.textContent='...';el.innerHTML='';try{var r=await fetch('api/logs/query',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({minutes:+document.getElementById('lgm').value,level:document.getElementById('lgl').value,q:document.getElementById('lgq').value,limit:60})});var j=await r.json();if(!j.ok){m.textContent=j.error||'خطأ';return}
 m.textContent=j.count?('عدد السطور: '+j.count):'مفيش لوجات في المدة دي.';el.innerHTML=j.rows.map(function(x){var d=new Date(x.t);var col=x.level==='error'?'#e55':x.level==='warn'?'#e90':'inherit';return '<div style="border-bottom:1px solid var(--line);padding:4px 0;color:'+col+'" dir="ltr">'+d.toLocaleTimeString('en-GB')+' ['+escH(x.level||'-')+'] '+escH(x.origin||'')+' '+escH(x.msg)+(x.req?' <span style="opacity:.5">#'+escH(x.req)+'</span>':'')+'</div>'}).join('')}catch(e){m.textContent='تعذّر القراءة'}}
 async function bdRuns(){var el=document.getElementById('bdl');el.innerHTML='<small>...</small>';try{var r=await fetch('api/build/runs');var j=await r.json();if(!j.ok){el.innerHTML='<small>'+escH(j.error||'سجّل دخول الأول')+'</small>';return}
