@@ -46,7 +46,8 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/ks.jks"
           $BT/zipalign -f -p 4 unsigned.apk aligned.apk
           $BT/apksigner sign --ks "$RUNNER_TEMP/ks.jks" --ks-pass env:KEYSTORE_PASS --ks-key-alias "$KEY_ALIAS" --out "mye-med-android-${{ inputs.version }}.apk" aligned.apk
-          $BT/apksigner verify --print-certs "mye-med-android-${{ inputs.version }}.apk" | grep -E "Signer #1 certificate (SHA-256|DN)"
+          $BT/apksigner verify --verbose --print-certs "mye-med-android-${{ inputs.version }}.apk" 2>&1 | grep -vE "^WARNING" | grep -E "Verifies|Signer #1 certificate SHA-256|Number of signers" || true
+          $BT/apksigner verify "mye-med-android-${{ inputs.version }}.apk" 2>/dev/null; echo "apksigner verify exit=$?"
           rm -f "$RUNNER_TEMP/ks.jks" aligned.apk unsigned.apk
       - uses: actions/upload-artifact@v4
         with:
