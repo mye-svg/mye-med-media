@@ -16,7 +16,12 @@ def patch_auth(s):
     b='if(location.protocol==="file:"){const gs=document.getElementById("gsign");if(gs){gs.innerHTML=\'<iframe id="gbridge" title="Google sign-in" style="border:0;width:100%;max-width:320px;height:96px;background:transparent" src="https://mye-med.pages.dev/auth-bridge.html?l=\'+lang+\'&v=\'+encodeURIComponent(typeof BUILD_ID!=="undefined"?BUILD_ID:"apk")+\'"></iframe>\';if(!window.__gbm){window.__gbm=1;window.addEventListener("message",ev=>{const fr=document.getElementById("gbridge");if(!fr||ev.source!==fr.contentWindow||ev.origin!=="https://mye-med.pages.dev")return;const d=ev.data;if(d&&d.mmauth&&d.j&&d.j.ok)authSave(d.j)})}}}else{'
     s=s.replace(a,b+a)
     # close else after document.head.appendChild(s);
-    c='document.head.appendChild(s);\n const send=document.getElementById("auth-send")'
-    assert s.count(c)==1
-    s=s.replace(c,'document.head.appendChild(s)}\n const send=document.getElementById("auth-send")')
+    c1='document.head.appendChild(s);\n const send=document.getElementById("auth-send")'
+    c2='document.head.appendChild(s)}\n const send=document.getElementById("auth-send")'
+    if s.count(c1)==1:
+        s=s.replace(c1,'document.head.appendChild(s)}\n const send=document.getElementById("auth-send")')
+    else:
+        # site already wraps the Google branch in else{...} (after Electron check): close our extra else too
+        assert s.count(c2)==1,('auth close anchor',s.count(c1),s.count(c2))
+        s=s.replace(c2,'document.head.appendChild(s)}}\n const send=document.getElementById("auth-send")')
     return s
