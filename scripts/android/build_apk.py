@@ -67,6 +67,26 @@ if vs:
     for a in ['fetch("vendor/fonts/"','fetch("vendor/tr/"+id','fetch("vendor/tr/list.json")']:
         if a in vs:vs=vs.replace(a,'fetch('+O+a[6:])
     V['assets/www/vendor/vstudio.js']=vs.encode('utf-8')
+
+# ---- optional icon swap: env ICON_PNG = path to a square PNG (1024 recommended). Not set = icons untouched.
+ICONS={}
+def _icons(path):
+    from PIL import Image,ImageDraw
+    import io
+    src=Image.open(path).convert('RGBA');assert src.width==src.height and src.width>=512,'icon must be a square PNG, at least 512px (1024 recommended)'
+    def png(im):
+        b=io.BytesIO();im.save(b,'PNG',optimize=True);return b.getvalue()
+    out={}
+    for d,l,a in [('mdpi',48,108),('hdpi',72,162),('xhdpi',96,216),('xxhdpi',144,324),('xxxhdpi',192,432)]:
+        sq=src.resize((l,l),Image.LANCZOS)
+        mask=Image.new('L',(l*4,l*4),0);ImageDraw.Draw(mask).ellipse((0,0,l*4-1,l*4-1),fill=255);mask=mask.resize((l,l),Image.LANCZOS)
+        rd=Image.new('RGBA',(l,l),(0,0,0,0));rd.paste(sq,(0,0),mask)
+        fg=src.resize((a,a),Image.LANCZOS)
+        k='res/mipmap-%s-v4/'%d
+        out[k+'ic_launcher.png']=png(sq);out[k+'ic_launcher_round.png']=png(rd);out[k+'ic_launcher_foreground.png']=png(fg)
+    return out
+if os.environ.get('ICON_PNG') and os.path.exists(os.environ['ICON_PNG']):
+    ICONS=_icons(os.environ['ICON_PNG']);print('icon swap: %d launcher files from %s'%(len(ICONS),os.environ['ICON_PNG']))
 zout=zipfile.ZipFile(OUT,'w',zipfile.ZIP_DEFLATED)
 for it in zin.infolist():
     fn=it.filename
@@ -75,6 +95,9 @@ for it in zin.infolist():
     if fn=='AndroidManifest.xml':data=bytes(mf)
     elif fn=='assets/www/index.html':data=html
     elif fn in V:data=V[fn]
+    elif fn in ICONS:data=ICONS[fn]
     ct=zipfile.ZIP_STORED if fn=='resources.arsc' or fn.endswith(('.png','.mp3','.webp')) else zipfile.ZIP_DEFLATED
     zout.writestr(fn,data,compress_type=ct)
+missing=[k for k in ICONS if k not in zin.namelist()]
+if missing:print('icon swap WARNING, not in base apk:',missing)
 zout.close();print('wrote',OUT,os.path.getsize(OUT))
