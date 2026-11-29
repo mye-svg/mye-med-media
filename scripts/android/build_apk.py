@@ -31,7 +31,9 @@ parts=[]
 for c in chunks:
     try:t=get(c).decode('utf-8')
     except Exception as e:print('skip chunk',c,e);continue
-    assert '</script' not in t.lower();parts.append('<script type="text/plain" data-ck="%s">%s</script>'%(c,t))
+    n=len(re.findall(r'</script',t,re.I))
+    if n:print('chunk',c,'has',n,'script-close; escaping as <\\/script (JS-equivalent in strings/regex)');t=re.sub(r'</(script)',lambda m:'<\\/'+m.group(1),t,flags=re.I)
+    parts.append('<script type="text/plain" data-ck="%s">%s</script>'%(c,t))
 j=s.rindex('</body>');s=s[:j]+''.join(parts)+s[j:]
 html=s.encode('utf-8');print('html bytes',len(html),'chunks',len(parts))
 # manifest
