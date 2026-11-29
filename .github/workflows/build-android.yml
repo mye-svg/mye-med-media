@@ -1,0 +1,62 @@
+name: build-android
+# Runs ONLY when started by hand (panel button or Actions tab). Nothing here runs on a schedule or on push.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "New version, like 9.0.16"
+        required: true
+      base_version:
+        description: "Version of the previous APK to repack (blank = newest release that has an APK)"
+        required: false
+        default: ""
+      release:
+        description: "Upload the signed APK to a GitHub release (true/false)"
+        required: true
+        default: "false"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check inputs
+        run: echo "${{ inputs.version }}" | grep -E '^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$'
+      - name: Find the base APK
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          BV="${{ inputs.base_version }}"
+          if [ -z "$BV" ]; then
+            BV=$(gh api repos/mye-svg/mye-med/releases --paginate --jq '.[] | select(any(.assets[]; .name|test("android.*\\.apk$"))) | .tag_name' | sed 's/^v//' | sort -V | tail -1)
+          fi
+          echo "BASE_VERSION=$BV" >> $GITHUB_ENV
+          gh release download "v$BV" --repo mye-svg/mye-med --pattern '*android*.apk' --dir base
+          ls -l base
+      - name: Repack with the live site
+        run: |
+          APK=$(ls base/*.apk | head -1)
+          python3 scripts/android/build_apk.py "$APK" "$BASE_VERSION" "${{ inputs.version }}" unsigned.apk
+      - name: Align and sign (key from the repo secret, never printed)
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/ks.jks"
+          $BT/zipalign -f -p 4 unsigned.apk aligned.apk
+          $BT/apksigner sign --ks "$RUNNER_TEMP/ks.jks" --ks-pass env:KEYSTORE_PASS --ks-key-alias "$KEY_ALIAS" --out "mye-med-android-${{ inputs.version }}.apk" aligned.apk
+          $BT/apksigner verify --print-certs "mye-med-android-${{ inputs.version }}.apk" | grep -E "Signer #1 certificate (SHA-256|DN)"
+          rm -f "$RUNNER_TEMP/ks.jks" aligned.apk unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mye-med-android-${{ inputs.version }}
+          path: mye-med-android-${{ inputs.version }}.apk
+          retention-days: 14
+      - name: Upload to release (only if release=true)
+        if: ${{ inputs.release == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          gh release view "v${{ inputs.version }}" --repo mye-svg/mye-med >/dev/null 2>&1 || gh release create "v${{ inputs.version }}" --repo mye-svg/mye-med --title "MYE_N ${{ inputs.version }}" --notes "Educational lecture-review drafts, not prescribing protocols; not clinically verified."
+          gh release upload "v${{ inputs.version }}" "mye-med-android-${{ inputs.version }}.apk" --repo mye-svg/mye-med --clobber
