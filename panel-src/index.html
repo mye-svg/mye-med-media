@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="ar" dir="rtl"><head><meta name="robots" content="noindex,nofollow"><link rel="icon" href="icons/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1d23"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MYE Panel"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MYE MED — لوحة التحكم</title>
 <style>
 :root{--bg:#0b1d23;--card:#132831;--card2:#16323a;--line:#1e4048;--fg:#e2e8f0;--mut:#94a3b8;--h2:#7dd3fc;--acc:#2dd4bf;--btn:#0d9488;--btn2:#0f766e;--okc:#4ade80;--errc:#f87171;--warn:#fbbf24;--dang:#7f1d1d;--shadow:0 1px 2px rgba(0,0,0,.25)}
@@ -63,6 +63,12 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px so
 <div id="btl"></div>
 <div class="row"><button type="button" onclick="btAdd()">➕ زر جديد</button><button type="button" onclick="btSave()">💾 احفظ الأزرار</button><button type="button" onclick="btRestore()">↩ رجوع للمجموعة اللي قبلها</button></div>
 <div id="btm" class="msg"></div></div>
+<div class="card wide" id="bdcard"><h2>🏗 بناء التطبيق (أندرويد / ويندوز) على GitHub</h2>
+<small>مفيش حاجة بتتبني لوحدها. الزرار بيشغّل البناء على GitHub Actions (مجاني) بس لما تدوس عليه وتأكد. المفتاح اتحفظ كسر في الريبو الخاص ومبيظهرش. الناتج ملف بتنزّله من صفحة التشغيل (14 يوم). "ارفع لـ release" اختياري: بيرفع الملف في release بالرقم ده، ومبيطبّقش النسخة للمستخدمين (ده زرار "أضف النسخة الجديدة" بعدين). <b>تنبيه صريح:</b> بناء الويندوز متجهّز وملوش تجربة على GitHub لسه، وبناء الأندرويد ممكن يقف برسالة واضحة لو كود الموقع اتغير عن وصفة البناء. اقرا حالة التشغيل تحت.</small>
+<label><small>رقم النسخة الجديدة</small></label><input id="bdv" dir="ltr" placeholder="9.0.16" style="width:100%;box-sizing:border-box;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px">
+<label style="display:block;margin-top:6px"><input type="checkbox" id="bdr"> <small>ارفع الملف لـ release (مش هيطبّق النسخة)</small></label>
+<div class="row"><button type="button" onclick="bdRun('android')">🤖 ابني APK</button><button type="button" onclick="bdRun('windows')">🪟 ابني EXE</button><button type="button" onclick="bdRuns()">🔄 حالة آخر التشغيلات</button></div>
+<div id="bdm" class="msg"></div><div id="bdl"></div></div>
 <div class="card wide" id="vcard"><h2>🔢 تحديث نسخ التطبيق (أندرويد / ويندوز / لينكات التحميل)</h2>
 <small>بيغيّر ملف النسخة اللي التطبيق بيقراه (version.json) من غير نشر للموقع. بيتأكد إن اللينكين بيفتحوا (200) قبل ما يحفظ. فيه رجوع للنسخة اللي قبلها ورجوع للأصلي. البوت مالوش رقم نسخة (بيتحدث من زرار "تحديث محتوى البوت").</small>
 <div class="row"><button type="button" onclick="vAuto()" style="background:var(--accent,#2a7);color:#fff;font-weight:700">⚡ أضف النسخة الجديدة (بضغطة)</button></div><small>بيدوّر على أحدث نسخة أندرويد وأحدث نسخة ويندوز المرفوعة في GitHub Releases، يقارنها بالشغال دلوقتي، ويسألك تأكيد قبل ما يطبّقها. لو مفيش نسخة أحدث بيقولك. مبيبنيش حاجة بنفسه: بناء ورفع الـ APK/EXE لسه بيتم بأمرك.</small><div class="row"><button type="button" onclick="vLoad()">🔄 اعرض الحالي</button><select id="vrel"></select><button type="button" onclick="vFill()">⬇ املا من release</button></div>
@@ -390,6 +396,16 @@ async function btSave(){for(var i=0;i<BTNS.length;i++){var b=BTNS[i];if(!String(
   if(b.type==='cmd'&&!/^\/?[a-zA-Z_]{2,20}$/.test(b.value.trim())){btMsg('الأمر حروف إنجليزي بس (مثال quiz)','err');return}}
  btMsg('بحفظ...');try{await save();var r=await fetch('api/cfg');var j=await r.json();BTNS=(j.cfg&&j.cfg.btns)||[];btRender();btMsg('اتحفظ ('+BTNS.length+' زر). افتح البوت واكتب /menu للتأكيد. أي زر البوت رفضه (اسم فاضي أو أمر ممنوع) بيتشال تلقائيًا.','ok')}catch(e){btMsg('فشل: '+e.message,'err')}}
 async function btRestore(){if(!confirm('ترجّع مجموعة الأزرار اللي قبل آخر تعديل؟'))return;btMsg('...');try{var r=await fetch('api/btns-restore',{method:'POST'});var j=await r.json();if(j.ok){BTNS=j.btns||[];btRender();btMsg('رجعت المجموعة السابقة.','ok')}else btMsg(j.error||'فشل','err')}catch(e){btMsg('فشل: '+e.message,'err')}}
+
+function bdMsg(t,c){var e=document.getElementById('bdm');e.textContent=t;e.className='msg '+(c||'')}
+async function bdRuns(){var el=document.getElementById('bdl');el.innerHTML='<small>...</small>';try{var r=await fetch('api/build/runs');var j=await r.json();if(!j.ok){el.innerHTML='<small>'+escH(j.error||'سجّل دخول الأول')+'</small>';return}
+ var h='';['android','windows'].forEach(function(k){h+='<h3>'+(k==='android'?'🤖 أندرويد':'🪟 ويندوز')+'</h3>';var L=j.runs[k];if(!L||L.error){h+='<small>'+escH(L&&L.error||'مفيش')+'</small>';return}
+  if(!L.length){h+='<small>لسه ماتشغلش ولا مرة.</small>';return}
+  L.forEach(function(x){var st=x.status==='completed'?(x.conclusion==='success'?'✅ نجح':'❌ '+x.conclusion):'⏳ '+x.status;h+='<div><small dir="ltr">'+escH(x.created.replace('T',' ').slice(0,16))+' · '+escH(x.title||'')+'</small> '+st+' <a href="'+escH(x.url)+'" target="_blank" rel="noopener">فتح</a></div>'})});
+ el.innerHTML=h}catch(e){el.innerHTML='<small>فشل: '+escH(e.message)+'</small>'}}
+async function bdRun(t){var v=document.getElementById('bdv').value.trim();var rel=document.getElementById('bdr').checked;if(!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v)){bdMsg('اكتب رقم النسخة زي 9.0.16','err');return}
+ if(!confirm('تشغّل بناء '+(t==='android'?'أندرويد':'ويندوز')+' نسخة '+v+' على GitHub دلوقتي؟'+(rel?'\nوهيرفع الملف في release v'+v+'.':'\nهيطلع ملف للتنزيل بس، من غير release.')))return;
+ bdMsg('بشغّل...');try{var r=await fetch('api/build/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({target:t,version:v,release:rel,confirm:true})});var j=await r.json();if(j.ok){bdMsg('اتشغّل. البناء بياخد دقايق. دوس "حالة آخر التشغيلات".','ok');setTimeout(bdRuns,4000)}else bdMsg('فشل: '+(j.error||r.status),'err')}catch(e){bdMsg('فشل: '+e.message,'err')}}
 var SCHED=[];
 function g(i){return document.getElementById(i)}
 function sfG(p){return['web','android','windows'].filter(function(k){return g(p+'_'+k).checked})}
