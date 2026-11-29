@@ -58,6 +58,11 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px so
 <small>قايمة آخر النشرات للموقع واللوحة. "↩ ارجع لدي" بيخلي النسخة دي هي الشغالة فورًا (ينفع تتراجع عنه بنفس الطريقة). مفيش مسح لأي حاجة.</small>
 <div class="row"><select id="dp"><option value="site">الموقع (mye-med)</option><option value="panel">اللوحة دي</option></select><button type="button" onclick="dList()">🔄 اعرض</button></div>
 <div id="dm" class="msg"></div><div id="dl"></div></div>
+<div class="card wide" id="btcard"><h2>🔘 أزرار البوت (إضافة / تعديل / حذف)</h2>
+<small>كل زر ليه اسم، ونوع، وقيمة، ومكانه في قوايم البوت. الأنواع: <b>لينك</b> (يفتح رابط https)، <b>رد نصي</b> (البوت يرد بالنص)، <b>أمر</b> (يشغّل أمر موجود زي quiz أو drug أو calc، من غير /). الحد 12 زر. الأزرار بتظهر في آخر القائمة اللي تختارها. الأوامر الخاصة بالأدمن ممنوعة. "احفظ" بيطبّق فورًا، و"رجوع" بيرجّع آخر مجموعة أزرار محفوظة قبل التعديل.</small>
+<div id="btl"></div>
+<div class="row"><button type="button" onclick="btAdd()">➕ زر جديد</button><button type="button" onclick="btSave()">💾 احفظ الأزرار</button><button type="button" onclick="btRestore()">↩ رجوع للمجموعة اللي قبلها</button></div>
+<div id="btm" class="msg"></div></div>
 <div class="card wide" id="vcard"><h2>🔢 تحديث نسخ التطبيق (أندرويد / ويندوز / لينكات التحميل)</h2>
 <small>بيغيّر ملف النسخة اللي التطبيق بيقراه (version.json) من غير نشر للموقع. بيتأكد إن اللينكين بيفتحوا (200) قبل ما يحفظ. فيه رجوع للنسخة اللي قبلها ورجوع للأصلي. البوت مالوش رقم نسخة (بيتحدث من زرار "تحديث محتوى البوت").</small>
 <div class="row"><button type="button" onclick="vAuto()" style="background:var(--accent,#2a7);color:#fff;font-weight:700">⚡ أضف النسخة الجديدة (بضغطة)</button></div><small>بيدوّر على أحدث نسخة أندرويد وأحدث نسخة ويندوز المرفوعة في GitHub Releases، يقارنها بالشغال دلوقتي، ويسألك تأكيد قبل ما يطبّقها. لو مفيش نسخة أحدث بيقولك. مبيبنيش حاجة بنفسه: بناء ورفع الـ APK/EXE لسه بيتم بأمرك.</small><div class="row"><button type="button" onclick="vLoad()">🔄 اعرض الحالي</button><select id="vrel"></select><button type="button" onclick="vFill()">⬇ املا من release</button></div>
@@ -329,7 +334,7 @@ async function load(){
  const d=await (await fetch('api/cfg')).json();
  document.getElementById('subs').textContent=d.stats.subs;
  document.getElementById('pushn').textContent=(d.stats&&d.stats.push)||0;
- OVR=d.cfg.ovr||{};renderOvr();
+ OVR=d.cfg.ovr||{};renderOvr();BTNS=d.cfg.btns||[];btRender();
  const t2=await (await fetch('api/tree')).json();TREE=t2.tree||[];fillOv();
  document.getElementById('ovm').onchange=fillOvS;
  document.getElementById('ovs').onchange=fillOvC;
@@ -362,11 +367,29 @@ async function save(){
   maint:{on:document.getElementById('mon').checked,ar:document.getElementById('mar').value.trim(),en:document.getElementById('men').value.trim()},
   minv:{ver:document.getElementById('mvv').value.trim(),hard:document.getElementById('mvh').checked,ar:document.getElementById('mvar').value.trim(),en:document.getElementById('mven').value.trim()},
   bot:{welcome:document.getElementById('bwelcome').value.trim(),dailyOn:document.getElementById('bdon').checked,dailyHour:+document.getElementById('bdhour').value},
-  ovr:OVR,ext:(function(){const TGX=["drugs", "ecg", "quran", "aichat", "dis", "pg", "qaudio", "prayer"],BOT=["studio", "quiz", "random", "drug", "drugs", "price", "tajweed", "ayah", "tajquiz", "ospe", "calc", "boards", "hadith", "tafsir", "ai", "daily"],t={};TGX.forEach(function(k){t[k]=document.getElementById('x_'+k).checked});return{minvS:xMinv(),feat:xFeat(),sched:SCHED,tgx:t,tgxSurf:['web','android','windows'].filter(function(k){return document.getElementById('xts_'+k).checked}),bannerSurf:['web','android','windows'].filter(function(k){return document.getElementById('xb_'+k).checked}),maintSurf:['web','android','windows'].filter(function(k){return document.getElementById('xm_'+k).checked}),priceOff:document.getElementById('x_priceoff').checked,drugNote:{ar:document.getElementById('x_dnar').value.trim(),en:document.getElementById('x_dnen').value.trim()},defFont:{ar:document.getElementById('x_fa').value.trim().toLowerCase(),en:document.getElementById('x_fe').value.trim().toLowerCase()},botOff:BOT.filter(function(k){return document.getElementById('xb_'+k).checked}),botOffMsg:document.getElementById('x_bmsg').value.trim()}})()};
+  ovr:OVR,btns:BTNS,ext:(function(){const TGX=["drugs", "ecg", "quran", "aichat", "dis", "pg", "qaudio", "prayer"],BOT=["studio", "quiz", "random", "drug", "drugs", "price", "tajweed", "ayah", "tajquiz", "ospe", "calc", "boards", "hadith", "tafsir", "ai", "daily"],t={};TGX.forEach(function(k){t[k]=document.getElementById('x_'+k).checked});return{minvS:xMinv(),feat:xFeat(),sched:SCHED,tgx:t,tgxSurf:['web','android','windows'].filter(function(k){return document.getElementById('xts_'+k).checked}),bannerSurf:['web','android','windows'].filter(function(k){return document.getElementById('xb_'+k).checked}),maintSurf:['web','android','windows'].filter(function(k){return document.getElementById('xm_'+k).checked}),priceOff:document.getElementById('x_priceoff').checked,drugNote:{ar:document.getElementById('x_dnar').value.trim(),en:document.getElementById('x_dnen').value.trim()},defFont:{ar:document.getElementById('x_fa').value.trim().toLowerCase(),en:document.getElementById('x_fe').value.trim().toLowerCase()},botOff:BOT.filter(function(k){return document.getElementById('xb_'+k).checked}),botOffMsg:document.getElementById('x_bmsg').value.trim()}})()};
  const r=await fetch('api/cfg',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(cfg)});
  const m=document.getElementById('sm');
  if(r.ok){m.textContent='✅ اتحفظ. التغييرات ظاهرة فورًا.';m.className='msg ok'}else{m.textContent='حصل خطأ في الحفظ.';m.className='msg err'}
 }
+
+var BTNS=[];var BTM=[['home','القائمة الرئيسية'],['study','المذاكرة'],['quran','القرآن والسنة'],['tools','الأدوية والأدوات'],['me','تقدمي'],['app','التطبيق'],['help','تواصل']];
+function btMsg(t,c){var e=document.getElementById('btm');e.textContent=t;e.className='msg '+(c||'')}
+function btRender(){var el=document.getElementById('btl');if(!el)return;el.innerHTML='';if(!BTNS.length){el.innerHTML='<small>مفيش أزرار مخصصة لسه.</small>';return}
+ BTNS.forEach(function(b,i){var d=document.createElement('div');d.style.cssText='border-top:1px solid var(--line);padding:8px 0;display:grid;gap:6px';
+  var st='width:100%;box-sizing:border-box;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px';
+  var l=document.createElement('input');l.value=b.label||'';l.placeholder='اسم الزر';l.style.cssText=st;l.oninput=function(){b.label=l.value};
+  var t=document.createElement('select');t.style.cssText=st;[['text','رد نصي'],['link','لينك'],['cmd','أمر']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];if((b.type||'text')===o[0])op.selected=true;t.appendChild(op)});t.onchange=function(){b.type=t.value};
+  var v=document.createElement('textarea');v.rows=2;v.value=b.value||'';v.dir='auto';v.placeholder='النص أو https://... أو اسم الأمر';v.style.cssText=st;v.oninput=function(){b.value=v.value};
+  var m=document.createElement('select');m.style.cssText=st;BTM.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent='مكانه: '+o[1];if((b.menu||'home')===o[0])op.selected=true;m.appendChild(op)});m.onchange=function(){b.menu=m.value};
+  var x=document.createElement('button');x.type='button';x.textContent='🗑 احذف الزر';x.onclick=function(){BTNS.splice(i,1);btRender()};
+  [l,t,v,m,x].forEach(function(n){d.appendChild(n)});el.appendChild(d)})}
+function btAdd(){if(BTNS.length>=12){btMsg('الحد 12 زر','err');return}BTNS.push({id:'b'+Date.now().toString(36).slice(-6),label:'',type:'text',value:'',menu:'home'});btRender()}
+async function btSave(){for(var i=0;i<BTNS.length;i++){var b=BTNS[i];if(!String(b.label).trim()||!String(b.value).trim()){btMsg('الزر رقم '+(i+1)+' ناقص اسم أو قيمة','err');return}
+  if(b.type==='link'&&!/^https:\/\//.test(b.value.trim())){btMsg('اللينك لازم يبدأ بـ https://','err');return}
+  if(b.type==='cmd'&&!/^\/?[a-zA-Z_]{2,20}$/.test(b.value.trim())){btMsg('الأمر حروف إنجليزي بس (مثال quiz)','err');return}}
+ btMsg('بحفظ...');try{await save();var r=await fetch('api/cfg');var j=await r.json();BTNS=(j.cfg&&j.cfg.btns)||[];btRender();btMsg('اتحفظ ('+BTNS.length+' زر). افتح البوت واكتب /menu للتأكيد. أي زر البوت رفضه (اسم فاضي أو أمر ممنوع) بيتشال تلقائيًا.','ok')}catch(e){btMsg('فشل: '+e.message,'err')}}
+async function btRestore(){if(!confirm('ترجّع مجموعة الأزرار اللي قبل آخر تعديل؟'))return;btMsg('...');try{var r=await fetch('api/btns-restore',{method:'POST'});var j=await r.json();if(j.ok){BTNS=j.btns||[];btRender();btMsg('رجعت المجموعة السابقة.','ok')}else btMsg(j.error||'فشل','err')}catch(e){btMsg('فشل: '+e.message,'err')}}
 var SCHED=[];
 function g(i){return document.getElementById(i)}
 function sfG(p){return['web','android','windows'].filter(function(k){return g(p+'_'+k).checked})}
