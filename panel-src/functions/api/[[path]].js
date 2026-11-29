@@ -18,7 +18,7 @@ export async function onRequest(c){
     const a=await fetch(W+'cfg',{headers:{cookie:c.request.headers.get('cookie')||''}});
     return media(c,p,a.ok);
   }
-  if(p.startsWith('ver/')||p.startsWith('gh/')||p.startsWith('ios/')||p.startsWith('content/')){
+  if(p.startsWith('ver/')||p.startsWith('gh/')||p.startsWith('ios/')||p.startsWith('content/')||p.startsWith('panel/')){
     const a=await fetch(W+'cfg',{headers:{cookie:c.request.headers.get('cookie')||''}});
     return ghadmin(c,p,a.ok);
   }
