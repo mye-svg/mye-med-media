@@ -1,7 +1,7 @@
 'use strict';
 // THIN BUILD (option B): no bundled site copy. Always loads the live site;
 // a friendly offline retry page is shown when there is no connection.
-const { app, BrowserWindow, session, shell, net, dialog, ipcMain, nativeImage } = require('electron');
+const { app, BrowserWindow, session, shell, net, dialog, ipcMain, nativeImage, Menu } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -115,6 +115,32 @@ else {
       autoHideMenuBar: true,
       backgroundColor: '#0b1120',
       webPreferences: { contextIsolation: true, nodeIntegration: false, spellcheck: false, preload: path.join(__dirname, 'preload.js') }
+    });
+
+    // In-app browser window for sites that refuse to be shown inside a frame. http(s) only, never the app host.
+    ipcMain.removeHandler('mye-open-url');
+    ipcMain.handle('mye-open-url', (ev, url) => {
+      try {
+        const u = new URL(String(url));
+        if (!/^https?:$/.test(u.protocol) || u.hostname === APP_HOST) return false;
+        const w = new BrowserWindow({
+          parent: win, width: 1100, height: 800, minWidth: 600, minHeight: 400, title: u.hostname,
+          icon: winIcon(), backgroundColor: '#ffffff',
+          webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false }
+        });
+        const nav = w.webContents;
+        w.setMenu(Menu.buildFromTemplate([
+          { label: '\u2190', click: () => { try { if (nav.canGoBack()) nav.goBack(); } catch (e) {} } },
+          { label: '\u2192', click: () => { try { if (nav.canGoForward()) nav.goForward(); } catch (e) {} } },
+          { label: '\u21BB', click: () => { try { nav.reload(); } catch (e) {} } },
+          { label: 'Browser', click: () => { try { shell.openExternal(nav.getURL()); } catch (e) {} } },
+          { label: '\u2715', click: () => { try { w.close(); } catch (e) {} } }
+        ]));
+        nav.setWindowOpenHandler(({ url: n }) => { try { if (/^https?:/.test(n)) nav.loadURL(n); } catch (e) {} return { action: 'deny' }; });
+        nav.on('page-title-updated', (e, t) => { try { w.setTitle(String(t).slice(0, 80)); } catch (e2) {} });
+        w.loadURL(u.toString());
+        return true;
+      } catch (e) { return false; }
     });
 
     ipcMain.removeHandler('mye-set-icon');
