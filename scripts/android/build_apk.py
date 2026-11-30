@@ -50,7 +50,17 @@ def pool_replace(m,old,new):
     out=bytearray(m[:8])+newchunk+bytes(m[base+sz:])
     struct.pack_into('<I',out,4,len(out));return bytes(out)
 zin=zipfile.ZipFile(BASE)
-mf=bytearray(zin.read('AndroidManifest.xml'))
+NATDIR=os.path.join(os.path.dirname(os.path.abspath(__file__)),'native')
+NATIVE_BROWSER=os.environ.get('MYE_NATIVE_BROWSER')=='1'
+NAT={}
+if NATIVE_BROWSER:
+    import hashlib
+    # Only valid on top of the 9.0.18 APK (its compiled classes.dex is what the patched one was built from).
+    assert OLDV=='9.0.18','native browser overlay is built for base 9.0.18, got '+OLDV
+    assert hashlib.md5(zin.read('classes.dex')).hexdigest()=='fe8827a7c62ae3fe87f16c2a22a2b9fa','base classes.dex differs from the one the overlay was built from'
+    for k in ('classes.dex','classes3.dex','AndroidManifest.xml'):NAT[k]=open(os.path.join(NATDIR,k),'rb').read()
+    print('native in-app browser overlay: ON')
+mf=bytearray(NAT['AndroidManifest.xml'] if NATIVE_BROWSER else zin.read('AndroidManifest.xml'))
 i=mf.find(struct.pack('<I',0x0101021b));rm=mf.find(struct.pack('<HH',0x0180,8));idx=(i-(rm+8))//4
 hits=[p for p in range(len(mf)-20) if struct.unpack_from('<I',mf,p+4)[0]==idx and struct.unpack_from('<H',mf,p+12)[0]==8 and mf[p+15]==0x10]
 assert len(hits)==1,('versionCode attr hits',len(hits));p=hits[0]
@@ -93,11 +103,13 @@ for it in zin.infolist():
     if fn.startswith('META-INF/') and fn.endswith(('.SF','.RSA','.MF','.DSA')):continue
     data=zin.read(fn)
     if fn=='AndroidManifest.xml':data=bytes(mf)
+    elif NATIVE_BROWSER and fn=='classes.dex':data=NAT['classes.dex']
     elif fn=='assets/www/index.html':data=html
     elif fn in V:data=V[fn]
     elif fn in ICONS:data=ICONS[fn]
     ct=zipfile.ZIP_STORED if fn=='resources.arsc' or fn.endswith(('.png','.mp3','.webp')) else zipfile.ZIP_DEFLATED
     zout.writestr(fn,data,compress_type=ct)
+if NATIVE_BROWSER:zout.writestr('classes3.dex',NAT['classes3.dex'],compress_type=zipfile.ZIP_DEFLATED)
 missing=[k for k in ICONS if k not in zin.namelist()]
 if missing:print('icon swap WARNING, not in base apk:',missing)
 zout.close();print('wrote',OUT,os.path.getsize(OUT))
