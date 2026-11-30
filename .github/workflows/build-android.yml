@@ -10,6 +10,10 @@ on:
         description: "Version of the previous APK to repack (blank = newest release that has an APK)"
         required: false
         default: ""
+      native_browser:
+        description: "Add the native in-app browser overlay (only valid on base 9.0.18) (true/false)"
+        required: false
+        default: "false"
       release:
         description: "Upload the signed APK to a GitHub release (true/false)"
         required: true
@@ -36,6 +40,8 @@ jobs:
         run: |
           if [ -f branding/icon-1024.png ]; then pip install --quiet pillow && echo "ICON_PNG=$PWD/branding/icon-1024.png" >> $GITHUB_ENV && echo "icon will be replaced"; else echo "no branding/icon-1024.png, icon unchanged"; fi
       - name: Repack with the live site
+        env:
+          MYE_NATIVE_BROWSER: ${{ inputs.native_browser == 'true' && '1' || '0' }}
         run: |
           APK=$(ls base/*.apk | head -1)
           python3 scripts/android/build_apk.py "$APK" "$BASE_VERSION" "${{ inputs.version }}" unsigned.apk
