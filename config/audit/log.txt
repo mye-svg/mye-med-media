@@ -1,3 +1,4 @@
 2026-12-03 14:27:09 scan: errors=0 warn=115 info=42 items=157
 2026-12-03 14:30:32 scan: errors=0 warn=43 info=114 items=157
 2026-12-03 14:48:48 execute mx7jwoed-6f0cba archive_local moved=274 to /tmp/archive_bak/mx7jwoed-6f0cba
+2026-12-03 14:49:51 rollback mx7jy18o-985d41 archive_local restored=274
