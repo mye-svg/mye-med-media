@@ -4,3 +4,4 @@
 2026-12-03 14:49:51 rollback mx7jy18o-985d41 archive_local restored=274
 2026-12-03 15:02:10 scan: errors=0 warn=42 info=114 items=156
 2026-12-03 15:12:27 scan: errors=0 warn=42 info=114 items=156
+2026-12-03 15:47:45 MANUAL-FLAG mx7l5dw2-2f00a0 target=bio-ch7-p1
