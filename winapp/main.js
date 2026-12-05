@@ -84,6 +84,47 @@ function setupUpdater(win) {
   } catch (e) {}
 }
 
+
+// ---- live site version check (works even when electron-updater cannot) ----
+function verNum(v){ return String(v||'').replace(/[^0-9.]/g,'').split('.').map(function(x){return parseInt(x,10)||0}) }
+function verGt(a,b){ const A=verNum(a),B=verNum(b); for(let i=0;i<Math.max(A.length,B.length);i++){ const x=A[i]||0,y=B[i]||0; if(x!==y) return x>y } return false }
+async function siteVersionCheck(win){
+  try{
+    const r = await net.fetch('https://' + APP_HOST + '/version.json?t=' + Date.now(), { cache: 'no-store' });
+    if(!r.ok) return;
+    const j = await r.json();
+    const remote = String(j.winver || j.version || '');
+    if(!remote || !verGt(remote, app.getVersion())) return;
+    const url = String(j.exe || ('https://' + APP_HOST + '/exe/mye-med-windows-setup-' + verNum(remote).join('.') + '.exe'));
+    const payload = JSON.stringify({ v: verNum(remote).join('.'), u: url });
+    win.webContents.executeJavaScript(`(function(){try{
+      var p=${payload};
+      if(document.getElementById('mm-ver-banner'))return;
+      var d=document.createElement('div');d.id='mm-ver-banner';
+      d.style.cssText='position:fixed;left:16px;bottom:16px;z-index:2147483647;background:#0f766e;color:#fff;padding:10px 14px;border-radius:10px;font:14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center;max-width:92vw';
+      d.innerHTML='<span>New version '+p.v+' / نسخة جديدة '+p.v+'</span><a id="mm-ver-go" style="background:#fff;color:#0f766e;padding:5px 12px;border-radius:8px;text-decoration:none;font-weight:700;white-space:nowrap">Download</a><span id="mm-ver-x" style="cursor:pointer;opacity:.8;font-weight:700">x</span>';
+      document.body.appendChild(d);
+      document.getElementById('mm-ver-go').addEventListener('click',function(e){e.preventDefault();location.href='mye-open:'+encodeURIComponent(p.u)});
+      document.getElementById('mm-ver-x').addEventListener('click',function(){d.remove()});
+    }catch(e){}})()`).catch(function(){});
+  }catch(e){}
+}
+async function injectVersionBadge(win){
+  try{
+    const payload = JSON.stringify({ v: app.getVersion() });
+    await win.webContents.executeJavaScript(`(function(){try{
+      var p=${payload};
+      if(document.getElementById('mm-ver-badge'))return;
+      var b=document.createElement('div');b.id='mm-ver-badge';
+      b.title='MYE_N '+p.v;
+      b.style.cssText='position:fixed;right:10px;bottom:8px;z-index:2147483646;background:rgba(15,118,110,.85);color:#fff;padding:3px 9px;border-radius:999px;font:11px system-ui,sans-serif;cursor:pointer;opacity:.75';
+      b.textContent='MYE_N '+p.v;
+      b.addEventListener('click',function(){try{window.myeDesktop&&window.myeDesktop.about&&window.myeDesktop.about()}catch(e){}});
+      document.body.appendChild(b);
+    }catch(e){}})()`);
+  }catch(e){}
+}
+
 // keep the user data folder (progress, login) from before the rename
 try { app.setPath('userData', path.join(app.getPath('appData'), 'MYE MED')); } catch (e) {}
 const gotLock = app.requestSingleInstanceLock();
@@ -110,7 +151,7 @@ else {
       height: 840,
       minWidth: 900,
       minHeight: 600,
-      title: 'MYE_N',
+      title: 'MYE_N ' + app.getVersion(),
       icon: winIcon(),
       autoHideMenuBar: true,
       backgroundColor: '#0b1120',
@@ -118,6 +159,8 @@ else {
     });
 
     // In-app browser window for sites that refuse to be shown inside a frame. http(s) only, never the app host.
+    ipcMain.removeHandler('mye-about');
+    ipcMain.handle('mye-about', () => { try { dialog.showMessageBox(win, { type: 'info', title: 'MYE_N', message: 'MYE_N ' + app.getVersion(), detail: 'Desktop build ' + app.getVersion() + '\nSite: https://' + APP_HOST }); } catch (e) {} return app.getVersion(); });
     ipcMain.removeHandler('mye-open-url');
     ipcMain.handle('mye-open-url', (ev, url) => {
       try {
@@ -191,6 +234,7 @@ else {
     win.webContents.on('will-navigate', (e, url) => {
       try {
         if (url.startsWith('mye-restart:')) { e.preventDefault(); app.emit('mm-restart'); return; }
+        if (url.startsWith('mye-open:')) { e.preventDefault(); try { shell.openExternal(decodeURIComponent(url.slice(9))); } catch (er) {} return; }
         const u = new URL(url);
         if (u.hostname !== APP_HOST) { e.preventDefault(); shell.openExternal(url); }
       } catch (e2) {}
@@ -199,6 +243,9 @@ else {
     try { win.webContents.setUserAgent(win.webContents.getUserAgent() + ' mye-med/' + app.getVersion()); } catch (e) {}
     win.loadURL('https://' + APP_HOST + '/');
     setupUpdater(win);
+    win.webContents.on('did-finish-load', () => { injectVersionBadge(win); });
+    setTimeout(() => siteVersionCheck(win), 6000);
+    setInterval(() => siteVersionCheck(win), 6 * 60 * 60 * 1000);
   });
 
   app.on('window-all-closed', () => { app.quit(); });
