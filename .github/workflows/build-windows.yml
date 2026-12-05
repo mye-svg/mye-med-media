@@ -46,8 +46,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
-          gh release view "v${{ inputs.version }}" --repo mye-svg/mye-med >/dev/null 2>&1 || gh release create "v${{ inputs.version }}" --repo mye-svg/mye-med --title "MYE_N ${{ inputs.version }}" --notes "Educational lecture-review drafts, not prescribing protocols; not clinically verified."
-          gh release upload "v${{ inputs.version }}" mye-med-windows-setup.exe --repo mye-svg/mye-med --clobber
+          gh release view "v${{ inputs.version }}" --repo mye-svg/mye-med-installers >/dev/null 2>&1 || gh release create "v${{ inputs.version }}" --repo mye-svg/mye-med-installers --title "MYE_N ${{ inputs.version }}" --notes "Educational lecture-review drafts, not prescribing protocols; not clinically verified."
+          gh release upload "v${{ inputs.version }}" mye-med-windows-setup.exe --repo mye-svg/mye-med-installers --clobber
       - name: Publish to win-latest so installed apps auto-update (only if release=true)
         if: ${{ inputs.release == 'true' }}
         shell: bash
@@ -57,8 +57,8 @@ jobs:
           V="${{ inputs.version }}"
           grep -q "version: $V" winapp/dist/latest.yml
           test -f "winapp/dist/MYE_N-windows-setup-$V.exe"
-          gh release download win-latest --repo mye-svg/mye-med --pattern latest.yml --dir prev --clobber || true
-          if [ -f prev/latest.yml ]; then gh release upload win-latest prev/latest.yml#latest-prev-before-$V.yml.old --repo mye-svg/mye-med --clobber; fi
-          gh release upload win-latest "winapp/dist/MYE_N-windows-setup-$V.exe" --repo mye-svg/mye-med --clobber
-          if [ -f "winapp/dist/MYE_N-windows-setup-$V.exe.blockmap" ]; then gh release upload win-latest "winapp/dist/MYE_N-windows-setup-$V.exe.blockmap" --repo mye-svg/mye-med --clobber; fi
-          gh release upload win-latest winapp/dist/latest.yml --repo mye-svg/mye-med --clobber
+          gh release download win-latest --repo mye-svg/mye-med-installers --pattern latest.yml --dir prev --clobber || true
+          if [ -f prev/latest.yml ]; then gh release upload win-latest prev/latest.yml#latest-prev-before-$V.yml.old --repo mye-svg/mye-med-installers --clobber; fi
+          gh release upload win-latest "winapp/dist/MYE_N-windows-setup-$V.exe" --repo mye-svg/mye-med-installers --clobber
+          if [ -f "winapp/dist/MYE_N-windows-setup-$V.exe.blockmap" ]; then gh release upload win-latest "winapp/dist/MYE_N-windows-setup-$V.exe.blockmap" --repo mye-svg/mye-med-installers --clobber; fi
+          gh release upload win-latest winapp/dist/latest.yml --repo mye-svg/mye-med-installers --clobber
