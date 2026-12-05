@@ -43,7 +43,7 @@
     "publish": [
       {
         "provider": "generic",
-        "url": "https://github.com/mye-svg/mye-med/releases/download/win-latest"
+        "url": "https://github.com/mye-svg/mye-med-installers/releases/download/win-latest"
       }
     ],
     "compression": "normal",
