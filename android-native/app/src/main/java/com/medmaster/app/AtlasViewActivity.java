@@ -15,6 +15,8 @@ import android.widget.TextView;
 public class AtlasViewActivity extends BaseActivity {
 
     public static final String URL = "url";
+    public static final String LOCAL_DIR = "dir";
+    public static final String START = "start";
     public static final String TITLE = "title";
 
     private WebView web;
@@ -41,7 +43,14 @@ public class AtlasViewActivity extends BaseActivity {
             }
         });
         web.setWebChromeClient(new WebChromeClient());
-        if (url != null) web.loadUrl(url);
+        String dir = getIntent().getStringExtra(LOCAL_DIR);
+        String start = getIntent().getStringExtra(START);
+        if (dir != null) {
+            String base = AtlasServer.start(new java.io.File(dir));
+            if (base != null) web.loadUrl(base + (start == null ? "index.html" : start));
+        } else if (url != null) {
+            web.loadUrl(url);
+        }
     }
 
     @Override public void onBackPressed() {

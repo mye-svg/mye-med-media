@@ -1,0 +1,172 @@
+package com.medmaster.app;
+
+import android.content.Context;
+import android.util.Log;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Downloads the light copy of a 3D atlas once, file by file, and keeps it in the app's own folder.
+ * Only the groups the site marks as light are fetched: everything else stays on the server.
+ */
+final class AtlasStore {
+
+    private static final String TAG = "MYE_ATLAS";
+
+    static final class Entry {
+        String path;
+        long size;
+    }
+
+    interface Progress {
+        void onProgress(long done, long total, String file);
+        void onDone(boolean ok, String error);
+    }
+
+    static final class Atlas {
+        final String id, title, url, root;
+        final String[] prefixes;
+
+        Atlas(String id, String title, String url, String root, String[] prefixes) {
+            this.id = id;
+            this.title = title;
+            this.url = url;
+            this.root = root;
+            this.prefixes = prefixes;
+        }
+    }
+
+    static final Atlas ATLAS = new Atlas("atlas", "الأطلس ثلاثي الأبعاد — الجديد",
+            "https://mye-med.pages.dev/atlas/manifest-offline.json", "/atlas/",
+            new String[]{"/atlas/data-lite/", "/atlas/data-f-lite/", "/atlas/path/"});
+
+    static final Atlas ATLAS3D = new Atlas("atlas3d", "الأطلس ثلاثي الأبعاد — المتقدم",
+            "https://mye-med.pages.dev/atlas3d/manifest-offline.json", "/atlas3d/",
+            new String[]{"/atlas3d/layers/", "/atlas3d/jsm/", "/atlas3d/utils/"});
+
+    static Atlas[] all() { return new Atlas[]{ATLAS, ATLAS3D}; }
+
+    private AtlasStore() { }
+
+    static File dir(Context c, Atlas a) {
+        return new File(c.getFilesDir(), "atlas/" + a.id);
+    }
+
+    static boolean ready(Context c, Atlas a) {
+        return new File(dir(c, a), "index.html").exists() || new File(dir(c, a), "atlas-viewer.js").exists()
+                || new File(dir(c, a), "fem.html").exists();
+    }
+
+    static long sizeOnDisk(Context c, Atlas a) {
+        return dirSize(dir(c, a));
+    }
+
+    private static long dirSize(File f) {
+        if (f == null || !f.exists()) return 0;
+        if (f.isFile()) return f.length();
+        File[] kids = f.listFiles();
+        long n = 0;
+        if (kids != null) for (int i = 0; i < kids.length; i++) n += dirSize(kids[i]);
+        return n;
+    }
+
+    static void clear(Context c, Atlas a) {
+        wipe(dir(c, a));
+    }
+
+    private static void wipe(File f) {
+        if (f == null || !f.exists()) return;
+        if (f.isFile()) { f.delete(); return; }
+        File[] kids = f.listFiles();
+        if (kids != null) for (int i = 0; i < kids.length; i++) wipe(kids[i]);
+        f.delete();
+    }
+
+    private static String get(String url) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(20000);
+        c.setReadTimeout(30000);
+        c.connect();
+        if (c.getResponseCode() / 100 != 2) throw new Exception("HTTP " + c.getResponseCode());
+        InputStream in = c.getInputStream();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[16384];
+        int r;
+        while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
+        in.close();
+        c.disconnect();
+        return out.toString("UTF-8");
+    }
+
+    /** the light file list of one atlas, worked out from the manifest */
+    static List<Entry> plan(Atlas a) throws Exception {
+        JSONObject root = new JSONObject(get(a.url));
+        JSONArray files = root.getJSONArray("files");
+        List<Entry> out = new ArrayList<Entry>();
+        for (int i = 0; i < files.length(); i++) {
+            JSONObject f = files.getJSONObject(i);
+            String path = f.optString("path");
+            if (path.length() == 0) continue;
+            boolean keep = false;
+            // the entry files that start the atlas
+            String rest = path.substring(a.root.length());
+            if (!rest.contains("/")) keep = true;
+            for (int p = 0; p < a.prefixes.length && !keep; p++) {
+                if (path.startsWith(a.prefixes[p])) keep = true;
+            }
+            if (!keep) continue;
+            Entry e = new Entry();
+            e.path = path;
+            e.size = f.optLong("size", 0);
+            out.add(e);
+        }
+        return out;
+    }
+
+    /** downloads the light copy; call from a background thread */
+    static void download(Context ctx, Atlas a, Progress p) {
+        try {
+            List<Entry> files = plan(a);
+            long total = 0;
+            for (int i = 0; i < files.size(); i++) total += files.get(i).size;
+            long done = 0;
+            for (int i = 0; i < files.size(); i++) {
+                Entry e = files.get(i);
+                File out = new File(dir(ctx, a), e.path.substring(a.root.length()));
+                File parent = out.getParentFile();
+                if (parent != null && !parent.exists()) parent.mkdirs();
+                if (!(out.exists() && out.length() == e.size)) {
+                    HttpURLConnection c = (HttpURLConnection) new URL("https://mye-med.pages.dev" + e.path).openConnection();
+                    c.setConnectTimeout(20000);
+                    c.setReadTimeout(60000);
+                    c.connect();
+                    if (c.getResponseCode() / 100 != 2) throw new Exception("HTTP " + c.getResponseCode() + " " + e.path);
+                    InputStream in = c.getInputStream();
+                    FileOutputStream fo = new FileOutputStream(out);
+                    byte[] buf = new byte[32768];
+                    int r;
+                    while ((r = in.read(buf)) > 0) fo.write(buf, 0, r);
+                    fo.close();
+                    in.close();
+                    c.disconnect();
+                }
+                done += e.size;
+                if (p != null) p.onProgress(done, total, e.path);
+            }
+            if (p != null) p.onDone(true, null);
+        } catch (Throwable t) {
+            Log.w(TAG, "download " + a.id + ": " + t);
+            if (p != null) p.onDone(false, String.valueOf(t));
+        }
+    }
+}

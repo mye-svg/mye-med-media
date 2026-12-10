@@ -2,64 +2,159 @@ package com.medmaster.app;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** The two 3D atlases that were on the old app, plus the offline picture explorer. */
+import java.util.Locale;
+
+/**
+ * The two 3D atlases that were on the old app. Each one downloads its light copy once (about 69 MB
+ * together) and then opens offline inside the app; the heavy layers stay optional.
+ */
 public class AtlasActivity extends BaseActivity {
 
-    static final String[] TITLES = {"الأطلس ثلاثي الأبعاد — الجديد", "الأطلس ثلاثي الأبعاد — المتقدم", "مستكشف الصور — أوفلاين"};
-    static final String[] SUBS = {
-            "يفتح من الموقع · /atlas/",
-            "يفتح من الموقع · /atlas3d/",
-            "صور التشريح جوّه التطبيق · يشتغل بدون إنترنت"};
-    static final String[] URLS = {"https://mye-med.pages.dev/atlas/", "https://mye-med.pages.dev/atlas3d/", ""};
+    private LinearLayout host;
+    private final Handler ui = new Handler(Looper.getMainLooper());
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         Theme.apply(this);
         setContentView(R.layout.activity_screen);
-        LinearLayout host = (LinearLayout) findViewById(R.id.host);
-        Ui.header(this, S.t(this, "الأطلس", "Atlas"), S.t(this, "٣D داخل التطبيق", "3D inside the app"), true);
+        host = (LinearLayout) findViewById(R.id.host);
+        build();
+    }
+
+    private void build() {
+        host.removeAllViews();
+        Ui.header(this, S.t(this, "تشريح 3D", "3D anatomy"), S.t(this, "تنزيل مرة واحدة · بعدها أوفلاين", "download once · then offline"), true);
 
         TextView note = new TextView(this);
         note.setText(S.t(this,
-                "الأطلس بيفتح جوه التطبيق في شاشة معزولة. أول فتح محتاج إنترنت لأنه بيحمّل ملفات الأطلس من السيرفر.",
-                "The atlas opens inside the app in its own screen. The first open needs a connection because it loads the atlas files from the server."));
+                "النسخة الخفيفة من الأطلسين حوالي ٦٩ ميجا (٣٦ + ٣٢). التنزيل بيحصل مرة واحدة وبيتحفظ على الجهاز، وبعدها بيفتح من غير إنترنت. الطبقات الثقيلة (motion و vh و hra) مش بتتنزّل.",
+                "The light copy of both atlases is about 69 MB (36 + 32). It downloads once, stays on the phone and opens without a connection. The heavy layers (motion, vh, hra) are not downloaded."));
         note.setTextColor(Theme.faint(this));
         note.setTextSize(12);
         note.setLineSpacing(0, 1.5f);
         host.addView(note);
 
-        for (int i = 0; i < TITLES.length; i++) {
-            final int pos = i;
-            TextView t = new TextView(this);
-            t.setText(TITLES[i] + "\n" + SUBS[i]);
-            t.setTextSize(16);
-            t.setTextColor(Theme.text(this));
-            t.setLineSpacing(0, 1.35f);
-            t.setGravity(Gravity.CENTER_VERTICAL);
-            t.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
-            t.setBackground(Theme.card(this));
+        final AtlasStore.Atlas[] list = AtlasStore.all();
+        for (int i = 0; i < list.length; i++) {
+            final AtlasStore.Atlas a = list[i];
+            boolean ready = AtlasStore.ready(this, a);
+            long onDisk = AtlasStore.sizeOnDisk(this, a);
+
+            LinearLayout card = new LinearLayout(this);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
+            card.setBackground(Theme.card(this));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.topMargin = Ui.dp(this, 10);
-            t.setLayoutParams(lp);
-            t.setOnClickListener(new View.OnClickListener() {
+            lp.topMargin = Ui.dp(this, 12);
+            card.setLayoutParams(lp);
+
+            TextView t = new TextView(this);
+            t.setText(a.title);
+            t.setTextSize(17);
+            t.setTextColor(Theme.text(this));
+            t.setTypeface(Theme.display(this));
+            card.addView(t);
+
+            final TextView state = new TextView(this);
+            state.setText(stateText(a, ready, onDisk));
+            state.setTextSize(12);
+            state.setTextColor(ready ? Theme.accent(this) : Theme.faint(this));
+            state.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 10));
+            card.addView(state);
+
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            TextView download = btn(ready ? S.t(this, "إعادة التنزيل", "Download again") : S.t(this, "تنزيل (٣٦ / ٣٢ ميجا)", "Download (36 / 32 MB)"), !ready);
+            TextView open = btn(S.t(this, "افتح", "Open"), ready);
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            blp.setMarginEnd(Ui.dp(this, 8));
+            download.setLayoutParams(blp);
+            open.setLayoutParams(blp);
+            open.setEnabled(ready);
+            open.setAlpha(ready ? 1f : 0.4f);
+            download.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    if (pos == 2) {
-                        startActivity(new Intent(AtlasActivity.this, AnatomyActivity.class));
-                    } else {
-                        Intent i = new Intent(AtlasActivity.this, AtlasViewActivity.class);
-                        i.putExtra(AtlasViewActivity.URL, URLS[pos]);
-                        i.putExtra(AtlasViewActivity.TITLE, TITLES[pos]);
-                        startActivity(i);
-                    }
+                    start(a, state);
                 }
             });
-            host.addView(t);
+            open.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    if (!AtlasStore.ready(AtlasActivity.this, a)) return;
+                    Intent i = new Intent(AtlasActivity.this, AtlasViewActivity.class);
+                    i.putExtra(AtlasViewActivity.TITLE, a.title);
+                    i.putExtra(AtlasViewActivity.LOCAL_DIR, AtlasStore.dir(AtlasActivity.this, a).getAbsolutePath());
+                    i.putExtra(AtlasViewActivity.START, a.id.equals("atlas3d") ? "fem.html" : "index.html");
+                    startActivity(i);
+                }
+            });
+            row.addView(download);
+            row.addView(open);
+            card.addView(row);
+            host.addView(card);
         }
+
+        TextView explorer = btn(S.t(this, "مستكشف الصور — أوفلاين", "Picture explorer — offline"), false);
+        explorer.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { startActivity(new Intent(AtlasActivity.this, AnatomyActivity.class)); }
+        });
+        host.addView(explorer);
+    }
+
+    private String stateText(AtlasStore.Atlas a, boolean ready, long onDisk) {
+        if (ready) return S.t(this, "جاهز على الجهاز · ", "on the phone · ") + mb(onDisk);
+        if (onDisk > 0) return S.t(this, "تنزيل غير مكتمل · ", "partial · ") + mb(onDisk);
+        return S.t(this, "مش منزّل — التنزيل مرة واحدة بس", "not downloaded — one download only");
+    }
+
+    private void start(final AtlasStore.Atlas a, final TextView state) {
+        state.setText(S.t(this, "بيبدأ…", "Starting…"));
+        new Thread(new Runnable() {
+            @Override public void run() {
+                AtlasStore.download(AtlasActivity.this, a, new AtlasStore.Progress() {
+                    @Override public void onProgress(final long done, final long total, final String file) {
+                        ui.post(new Runnable() {
+                            @Override public void run() {
+                                int pct = total <= 0 ? 0 : (int) (done * 100 / total);
+                                state.setText(pct + "%  ·  " + mb(done) + " / " + mb(total));
+                            }
+                        });
+                    }
+                    @Override public void onDone(final boolean ok, final String error) {
+                        ui.post(new Runnable() {
+                            @Override public void run() {
+                                if (ok) build();
+                                else state.setText(S.t(AtlasActivity.this, "التنزيل فشل: ", "Download failed: ") + error);
+                            }
+                        });
+                    }
+                });
+            }
+        }, "mye-atlas-dl").start();
+    }
+
+    private static String mb(long bytes) {
+        return String.format(Locale.US, "%.1f MB", bytes / 1048576.0);
+    }
+
+    private TextView btn(String text, boolean primary) {
+        TextView t = new TextView(this);
+        t.setText(text);
+        t.setTextSize(13);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(Ui.dp(this, 10), Ui.dp(this, 13), Ui.dp(this, 10), Ui.dp(this, 13));
+        if (primary) Theme.primary(t); else Theme.secondary(t);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Ui.dp(this, 10);
+        t.setLayoutParams(lp);
+        return t;
     }
 }
