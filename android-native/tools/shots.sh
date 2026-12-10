@@ -101,12 +101,6 @@ adb shell dumpsys activity activities | grep -m3 -i "mResumedActivity\|ResumedAc
 adb shell pm list packages | grep -i packageinstaller >> "$OUT/resumed.txt" || true
 
 
-# the whole index in one frame: scroll the home list to its end
-adb shell input swipe 360 1250 360 350 300
-sleep 2
-shot 24-home-bottom.png
-smoke 24-home-bottom
-
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen account
 sleep 6
@@ -167,6 +161,17 @@ adb shell am start -W -n com.medmaster.app/.MainActivity --es screen subjects --
 sleep 6
 shot 23-subjects-pgm.png
 smoke 23-subjects-pgm
+
+# the whole index in one frame: start home again, then scroll the list to its end
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity
+sleep 7
+adb shell input swipe 360 1150 360 550 400
+sleep 2
+adb shell input swipe 360 1150 360 550 400
+sleep 2
+shot 24-home-bottom.png
+smoke 24-home-bottom
 
 # offline: cut the network, reopen the same part, the pictures come from the disk cache
 adb shell svc wifi disable || true
