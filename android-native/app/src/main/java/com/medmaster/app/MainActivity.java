@@ -645,6 +645,12 @@ public class MainActivity extends BaseActivity {
             if (src != null) i.putExtra(CatalogActivity.MODE, src.getStringExtra("mode"));
         } else if ("windows".equals(screen)) {
             i = new Intent(this, WindowsActivity.class);
+        } else if ("player".equals(screen)) {
+            i = new Intent(this, CatalogPlayerActivity.class);
+            if (src != null) {
+                i.putExtra("url", src.getStringExtra("url"));
+                i.putExtra("title", src.getStringExtra("title"));
+            }
         } else if ("qibla".equals(screen)) {
             i = new Intent(this, QiblaActivity.class);
         } else if ("search".equals(screen)) {

@@ -391,6 +391,28 @@ sleep 5
 shot "81-windows.png"
 smoke 81-windows
 
+# Playback: a real mp4 from the live manifest, two frames apart, plus the audio state.
+MP4=$(curl -sSL --fail https://mye-med.pages.dev/data/sakina-videos.json \
+  | jq -r '[.. | objects | select(.src? and (.src|startswith("http"))) | .src][0]' || true)
+if [ -n "$MP4" ] && [ "$MP4" != "null" ]; then
+  echo "playback url=$MP4"
+  adb shell am force-stop com.medmaster.app
+  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen player --es url "$MP4" --es title "sakina"
+  sleep 14
+  shot 94-playback-1.png
+  sleep 6
+  shot 94-playback-2.png
+  adb shell dumpsys audio > "$OUT/94-playback-audio.txt" || true
+  adb shell dumpsys media.player > "$OUT/94-playback-player.txt" || true
+  if cmp -s "$OUT/94-playback-1.png" "$OUT/94-playback-2.png"; then
+    echo "PLAYBACK: frames identical"
+  else
+    echo "PLAYBACK: frames differ"
+  fi
+else
+  echo "PLAYBACK: no video url in the manifest"
+fi
+
 # Real first-run downloads, then process restart with Wi-Fi and mobile data disabled.
 atlas_open() {
   adb shell am force-stop com.medmaster.app

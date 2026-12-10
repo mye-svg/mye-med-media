@@ -174,7 +174,7 @@ jobs:
           cd /tmp/shots
           shopt -s nullglob
           files=(*.png)
-          for p in logcat.txt atlas-network.txt atlas-webview.txt; do
+          for p in logcat.txt atlas-network.txt atlas-webview.txt 94-playback-audio.txt 94-playback-player.txt; do
             if [ -f "$p" ]; then files+=("$p"); fi
           done
           test "${#files[@]}" -gt 0
