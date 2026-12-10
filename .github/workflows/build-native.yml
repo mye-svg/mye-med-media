@@ -161,7 +161,7 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
-          script: timeout 15m bash /home/runner/work/mye-med-media/mye-med-media/android-native/tools/shots.sh $VERSION_NAME ${{ inputs.focused && 'focused' || 'full' }}
+          script: timeout 15m bash /home/runner/work/mye-med-media/mye-med-media/android-native/tools/shots.sh $VERSION_NAME focused
         env:
           VERSION_NAME: ${{ inputs.version }}
 
