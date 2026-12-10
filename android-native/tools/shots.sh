@@ -351,3 +351,15 @@ for scr in terms diseases video sticker windows; do
   shot "64-$scr.png"
   smoke "64-$scr"
 done
+
+# the whole menu, top to bottom, one frame after each scroll so nothing is missed
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen menu
+sleep 7
+for i in $(seq -w 1 14); do
+  shot "70-menu-$i.png"
+  adb shell input swipe 540 1700 540 500 400
+  sleep 2
+done
+shot "71-menu-end.png"
+smoke 71-menu-end
