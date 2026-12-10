@@ -7,7 +7,7 @@ import android.widget.LinearLayout;
 
 /**
  * One screen for everything that opens an outside page: if the address is set it opens the page in
- * the isolated viewer, and if it is not set yet it says so and offers the site meanwhile.
+ * the browser, and if it is not set yet it says so and offers the site meanwhile.
  */
 public class LinkActivity extends BaseActivity {
 
@@ -25,12 +25,7 @@ public class LinkActivity extends BaseActivity {
         String titleEn = getIntent().getStringExtra(TITLE_EN);
 
         if (Links.live(url)) {
-            Intent i = new Intent(this, AtlasViewActivity.class);
-            i.putExtra(AtlasViewActivity.URL, url);
-            i.putExtra(AtlasViewActivity.TITLE, S.t(this, titleAr, titleEn));
-            startActivity(i);
-            finish();
-            return;
+            if (openSite(url)) { finish(); return; }
         }
 
         setContentView(R.layout.activity_screen);
@@ -45,12 +40,19 @@ public class LinkActivity extends BaseActivity {
                 "This content opens from a single address, and that address is not connected in your copy. Once it is, the item opens the content straight away.")));
         host.addView(Blocks.btn(this, S.t(this, "افتح موقع MYE", "Open the MYE site"), true, new View.OnClickListener() {
             @Override public void onClick(View v) {
-                Intent i = new Intent(LinkActivity.this, AtlasViewActivity.class);
-                i.putExtra(AtlasViewActivity.URL, Links.SITE);
-                i.putExtra(AtlasViewActivity.TITLE, "MYE");
-                startActivity(i);
-                finish();
+                openSite(Links.SITE);
             }
         }));
+    }
+    private boolean openSite(String url) {
+        android.net.Uri uri = android.net.Uri.parse(url);
+        if (!"https".equals(uri.getScheme())) return false;
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            return true;
+        } catch (android.content.ActivityNotFoundException e) {
+            android.widget.Toast.makeText(this, S.t(this, "مفيش متصفح على الجهاز.", "No browser on this phone."), android.widget.Toast.LENGTH_SHORT).show();
+            return false;
+        }
     }
 }

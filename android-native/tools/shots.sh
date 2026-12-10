@@ -339,8 +339,14 @@ shot "62-drugs-list.png"
 smoke 62-drugs-list
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen drugs --es q panadol
-sleep 8
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen drugs
+sleep 5
+size=$(adb shell wm size | tail -1 | awk '{print $NF}')
+w=${size%x*}; h=${size#*x}
+adb shell input tap "$((w / 2))" "$((h * 18 / 100))"
+adb shell input text panadol
+adb shell input keyevent KEYCODE_BACK
+sleep 2
 shot "63-drugs-search.png"
 smoke 63-drugs-search
 
