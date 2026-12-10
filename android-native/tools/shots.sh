@@ -163,6 +163,34 @@ sleep 2
 shot 24-home-bottom.png
 smoke 24-home-bottom
 
+# the rebuilt home: top of the page, the middle (chips, continue, filters) and the end of the page
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity
+sleep 8
+shot 25-home-top.png
+smoke 25-home-top
+adb shell input swipe 360 1200 360 720 400
+sleep 2
+shot 26-home-mid.png
+smoke 26-home-mid
+adb shell input swipe 360 1200 360 720 400
+sleep 2
+shot 27-home-more.png
+smoke 27-home-more
+
+# the menu screen (every group the old ☰ had) and one "coming soon" screen
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen menu
+sleep 6
+shot 28-menu.png
+smoke 28-menu
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen soon
+sleep 6
+shot 29-soon.png
+smoke 29-soon
+
 # offline: cut the network, reopen the same part, the pictures come from the disk cache
 adb shell svc wifi disable || true
 adb shell svc data disable || true

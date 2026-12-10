@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/bg">
+
+    <include layout="@layout/view_header" />
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:fillViewport="true">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="20dp">
+
+            <TextView android:id="@+id/soon_no"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-condensed" android:textStyle="bold"
+                android:textColor="@color/accent" android:textSize="46sp" android:text="01" />
+
+            <TextView android:id="@+id/soon_title"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:textColor="@color/text"
+                android:textSize="22sp" android:textStyle="bold" />
+
+            <TextView android:id="@+id/soon_body"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:lineSpacingMultiplier="1.6"
+                android:textColor="@color/text_dim" android:textSize="14sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp"
+                android:layout_marginTop="18dp" android:background="@color/line" />
+
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:textColor="@color/text_faint"
+                android:textSize="12sp" android:text="@string/soon_note" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

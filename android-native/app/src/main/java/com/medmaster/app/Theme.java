@@ -46,6 +46,15 @@ final class Theme {
         }
     }
 
+
+    /** solid pill: chips, filter toggles and the accent call to action */
+    static Drawable pill(Context c, int color) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color);
+        g.setCornerRadius(Ui.dp(c, 18));
+        return g;
+    }
+
     /** rounded card surface shared by rows, cards and panels */
     static Drawable card(Context c) {
         GradientDrawable g = new GradientDrawable();

@@ -1,15 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The whole home page is one scroll: wordmark, numbers, tools, the six sections, the footer.
-     Nothing sits in its own little viewport, so no row is ever cut in half by the bottom nav. -->
+<!-- Home, rebuilt to carry every control the old app had: the top bar, the daily-goal hero,
+     the streak/level card, the seven quick chips, "continue", the section filters and rows,
+     the progress and backup rows. One page, one scroll. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="@color/bg">
 
+    <HorizontalScrollView
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:scrollbars="none" android:paddingStart="8dp" android:paddingEnd="8dp"
+        android:paddingTop="10dp">
+
+        <LinearLayout
+            android:id="@+id/topbar"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical" />
+    </HorizontalScrollView>
+
     <ScrollView
         android:id="@+id/scroll"
         android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:clipToPadding="false"
-        android:fillViewport="true"
+        android:layout_weight="1" android:clipToPadding="false" android:fillViewport="true"
         android:paddingBottom="@dimen/nav_inset">
 
         <LinearLayout
@@ -17,68 +28,48 @@
             android:orientation="vertical">
 
             <LinearLayout
+                android:id="@+id/hero"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="horizontal" android:gravity="bottom"
-                android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="18dp">
-
-                <TextView
-                    android:id="@+id/word"
-                    android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="sans-serif-condensed" android:textStyle="bold"
-                    android:textColor="@color/text" android:textSize="46sp"
-                    android:text="MYE_N" />
-
-                <TextView
-                    android:id="@+id/lang"
-                    android:layout_width="wrap_content" android:layout_height="36dp"
-                    android:layout_marginEnd="8dp" android:gravity="center"
-                    android:paddingStart="10dp" android:paddingEnd="10dp"
-                    android:textColor="@color/accent" android:textSize="12sp"
-                    android:text="@string/lang_switch_to" />
-
-                <ImageButton
-                    android:id="@+id/h_action"
-                    android:layout_width="36dp" android:layout_height="36dp"
-                    android:background="@null" android:scaleType="centerInside"
-                    android:src="@drawable/ic_search" android:contentDescription="search" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/tag"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingBottom="12dp"
-                android:textColor="@color/text_faint" android:textSize="11sp"
-                android:text="@string/app_tag" />
-
-            <View
-                android:layout_width="match_parent" android:layout_height="6dp"
-                android:layout_marginStart="16dp" android:layout_marginEnd="16dp"
-                android:background="@drawable/bg_grad" />
-
-            <TextView
-                android:id="@+id/lead"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="16dp"
-                android:textColor="@color/text_dim" android:textSize="13sp"
-                android:lineSpacingMultiplier="1.5" />
+                android:orientation="vertical"
+                android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="10dp" />
 
             <LinearLayout
-                android:id="@+id/stats"
+                android:id="@+id/stats_card"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp"
-                android:paddingTop="16dp" />
+                android:orientation="vertical"
+                android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="14dp" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:scrollbars="none" android:paddingTop="14dp">
+
+                <LinearLayout
+                    android:id="@+id/chips"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:paddingStart="16dp"
+                    android:paddingEnd="16dp" />
+            </HorizontalScrollView>
 
             <LinearLayout
-                android:id="@+id/tools"
+                android:id="@+id/cont"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp"
-                android:paddingTop="16dp" android:paddingBottom="10dp" />
+                android:orientation="vertical" android:paddingTop="6dp" />
+
+            <LinearLayout
+                android:id="@+id/filters"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:paddingStart="16dp"
+                android:paddingEnd="16dp" android:paddingTop="14dp" android:paddingBottom="4dp" />
 
             <LinearLayout
                 android:id="@+id/rows"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" />
+
+            <LinearLayout
+                android:id="@+id/more"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:paddingTop="10dp" />
 
             <TextView
                 android:id="@+id/foot"
