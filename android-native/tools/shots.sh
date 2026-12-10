@@ -330,3 +330,24 @@ for tr in en de; do
   shot "61-course-$tr.png"
   smoke "61-course-$tr"
 done
+
+# the drug list with rows on screen, and a real search result
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen drugs
+sleep 8
+shot "62-drugs-list.png"
+smoke 62-drugs-list
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen drugs --es q panadol
+sleep 8
+shot "63-drugs-search.png"
+smoke 63-drugs-search
+
+for scr in terms diseases video sticker windows; do
+  adb shell am force-stop com.medmaster.app
+  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen "$scr"
+  sleep 4
+  shot "64-$scr.png"
+  smoke "64-$scr"
+done

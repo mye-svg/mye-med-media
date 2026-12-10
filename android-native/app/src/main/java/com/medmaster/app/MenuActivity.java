@@ -45,14 +45,23 @@ public class MenuActivity extends BaseActivity {
         for (int g = 0; g < GROUPS.length; g++) {
             String[] group = GROUPS[g];
             if (group[0].length() > 0) heading(list, group[0]);
-            GridLayout grid = new GridLayout(this);
-            grid.setColumnCount(2);
-            grid.setAlignmentMode(GridLayout.ALIGN_BOUNDS);
-            LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            grid.setLayoutParams(glp);
-            for (int i = 1; i < group.length; i++) addCard(grid, group[i]);
-            list.addView(grid);
+            // two cards per line, and in an odd group the single card stays on the right in RTL
+            int n = group.length - 1;
+            for (int i = 1; i <= n; i += 2) {
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setLayoutParams(new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                row.addView(card(group[i]));
+                if (i + 1 <= n) {
+                    row.addView(card(group[i + 1]));
+                } else {
+                    View spacer = new View(this);
+                    spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
+                    row.addView(spacer);
+                }
+                list.addView(row);
+            }
         }
         footer(list);
     }
@@ -67,7 +76,7 @@ public class MenuActivity extends BaseActivity {
         list.addView(h);
     }
 
-    private void addCard(GridLayout grid, final String name) {
+    private TextView card(final String name) {
         TextView t = new TextView(this);
         t.setText(name);
         t.setTextSize(14);
@@ -77,15 +86,13 @@ public class MenuActivity extends BaseActivity {
         t.setPadding(Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16));
         t.setBackground(Theme.card(this));
         t.setMinHeight(Ui.dp(this, 72));
-        GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
-        lp.width = 0;
-        lp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         lp.setMargins(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6));
         t.setLayoutParams(lp);
         t.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { open(name); }
         });
-        grid.addView(t);
+        return t;
     }
 
     private void footer(LinearLayout list) {
@@ -162,6 +169,20 @@ public class MenuActivity extends BaseActivity {
     private void quran(String mode) {
         Intent i = new Intent(this, QuranActivity.class);
         i.putExtra(QuranActivity.MODE, mode);
+        startActivity(i);
+    }
+
+    private void glossary(String mode) {
+        Intent i = new Intent(this, GlossaryActivity.class);
+        i.putExtra(GlossaryActivity.MODE, mode);
+        startActivity(i);
+    }
+
+    private void link(String title, String url) {
+        Intent i = new Intent(this, LinkActivity.class);
+        i.putExtra(LinkActivity.TITLE_AR, title);
+        i.putExtra(LinkActivity.TITLE_EN, title);
+        i.putExtra(LinkActivity.URL, url);
         startActivity(i);
     }
 

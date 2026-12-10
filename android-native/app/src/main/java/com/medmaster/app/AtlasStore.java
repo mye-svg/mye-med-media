@@ -35,23 +35,25 @@ final class AtlasStore {
 
     static final class Atlas {
         final String id, title, url, root;
+        final int liteMb;
         final String[] prefixes;
 
-        Atlas(String id, String title, String url, String root, String[] prefixes) {
+        Atlas(String id, String title, String url, String root, int liteMb, String[] prefixes) {
             this.id = id;
             this.title = title;
             this.url = url;
             this.root = root;
+            this.liteMb = liteMb;
             this.prefixes = prefixes;
         }
     }
 
     static final Atlas ATLAS = new Atlas("atlas", "الأطلس ثلاثي الأبعاد — الجديد",
-            "https://mye-med.pages.dev/atlas/manifest-offline.json", "/atlas/",
+            "https://mye-med.pages.dev/atlas/manifest-offline.json", "/atlas/", 36,
             new String[]{"/atlas/data-lite/", "/atlas/data-f-lite/", "/atlas/path/"});
 
     static final Atlas ATLAS3D = new Atlas("atlas3d", "الأطلس ثلاثي الأبعاد — المتقدم",
-            "https://mye-med.pages.dev/atlas3d/manifest-offline.json", "/atlas3d/",
+            "https://mye-med.pages.dev/atlas3d/manifest-offline.json", "/atlas3d/", 32,
             new String[]{"/atlas3d/layers/", "/atlas3d/jsm/", "/atlas3d/utils/"});
 
     static Atlas[] all() { return new Atlas[]{ATLAS, ATLAS3D}; }

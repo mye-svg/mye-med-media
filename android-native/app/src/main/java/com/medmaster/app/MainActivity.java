@@ -632,6 +632,18 @@ public class MainActivity extends BaseActivity {
         } else if ("course".equals(screen)) {
             i = new Intent(this, CourseActivity.class);
             if (src != null) i.putExtra(CourseActivity.TRACK, src.getStringExtra("track"));
+        } else if ("terms".equals(screen) || "diseases".equals(screen)) {
+            i = new Intent(this, GlossaryActivity.class);
+            i.putExtra(GlossaryActivity.MODE, "diseases".equals(screen) ? "disease" : "terms");
+        } else if ("video".equals(screen)) {
+            i = new Intent(this, VideoStudioActivity.class);
+        } else if ("sticker".equals(screen)) {
+            i = new Intent(this, StickerActivity.class);
+        } else if ("windows".equals(screen)) {
+            i = new Intent(this, LinkActivity.class);
+            i.putExtra(LinkActivity.TITLE_AR, "ويندوز");
+            i.putExtra(LinkActivity.TITLE_EN, "Windows");
+            i.putExtra(LinkActivity.URL, Links.WINDOWS);
         } else if ("search".equals(screen)) {
             i = new Intent(this, SearchActivity.class);
             if (src != null) i.putExtra("q", src.getStringExtra("q"));

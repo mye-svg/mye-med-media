@@ -47,7 +47,7 @@ jobs:
         run: |
           python3 tools/make_assets.py
           python3 tools/make_quran.py
-          python3 tools/make_glossary.py app/src/main/assets/glossary.json
+          cp content/glossary.json app/src/main/assets/glossary.json
           mkdir -p app/src/main/assets/data
           curl -sSL --fail -o app/src/main/assets/data/drugs.json https://mye-med.pages.dev/data/drugs.json
           ls -l app/src/main/assets/quran app/src/main/assets/data

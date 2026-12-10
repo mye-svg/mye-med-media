@@ -72,7 +72,10 @@ public class AtlasActivity extends BaseActivity {
 
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
-            TextView download = btn(ready ? S.t(this, "إعادة التنزيل", "Download again") : S.t(this, "تنزيل (٣٦ / ٣٢ ميجا)", "Download (36 / 32 MB)"), !ready);
+            String dlLabel = ready
+                    ? S.t(this, "إعادة التنزيل", "Download again")
+                    : S.t(this, "تنزيل — ", "Download — ") + a.liteMb + S.t(this, " ميجا", " MB");
+            TextView download = btn(dlLabel, !ready);
             TextView open = btn(S.t(this, "افتح", "Open"), ready);
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
             blp.setMarginEnd(Ui.dp(this, 8));
@@ -123,7 +126,7 @@ public class AtlasActivity extends BaseActivity {
                         ui.post(new Runnable() {
                             @Override public void run() {
                                 int pct = total <= 0 ? 0 : (int) (done * 100 / total);
-                                state.setText(pct + "%  ·  " + mb(done) + " / " + mb(total));
+                                state.setText(mb(done) + S.t(AtlasActivity.this, " من ", " of ") + mb(total) + "  ·  " + pct + "%");
                             }
                         });
                     }

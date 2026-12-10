@@ -47,6 +47,9 @@ public class DrugsActivity extends BaseActivity {
         box.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
         host.addView(box);
 
+        String prefill = getIntent().getStringExtra("q");
+        if (prefill != null) box.setText(prefill);
+
         status = new TextView(this);
         status.setTextColor(Theme.faint(this));
         status.setTextSize(12);
@@ -106,7 +109,10 @@ public class DrugsActivity extends BaseActivity {
     private void find(String q) {
         results.removeAllViews();
         String needle = q.trim().toLowerCase(Locale.ROOT);
-        if (rows == null || needle.length() < 2) return;
+        if (rows == null) return;
+        if (needle.length() == 0) {
+            status.setText(rows.length() + " " + S.t(this, "دواء — أول ٤٠ دواء، اكتب للبحث", "drugs — first 40, type to search"));
+        }
         int shown = 0;
         for (int i = 0; i < rows.length() && shown < 40; i++) {
             final JSONArray row = rows.optJSONArray(i);

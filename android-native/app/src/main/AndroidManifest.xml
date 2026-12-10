@@ -74,6 +74,10 @@
         <activity android:name=".ShareActivity" android:exported="false" />
         <activity android:name=".RateActivity" android:exported="false" />
         <activity android:name=".CourseActivity" android:exported="false" />
+        <activity android:name=".GlossaryActivity" android:exported="false" />
+        <activity android:name=".VideoStudioActivity" android:exported="false" />
+        <activity android:name=".StickerActivity" android:exported="false" />
+        <activity android:name=".LinkActivity" android:exported="false" />
         <activity android:name=".AtlasViewActivity" android:exported="false" />
 
 
