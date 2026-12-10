@@ -24,6 +24,7 @@ public class SearchActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        Theme.apply(this);
         setContentView(R.layout.activity_search);
         Ui.header(this, "بحث", "المواد والأجزاء والدروس", true);
         repo = Repo.get(this);

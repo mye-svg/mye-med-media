@@ -17,6 +17,7 @@ public class SubjectsActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        Theme.apply(this);
         setContentView(R.layout.activity_list);
         String sectionId = getIntent().getStringExtra("section");
         Repo repo = Repo.get(this);

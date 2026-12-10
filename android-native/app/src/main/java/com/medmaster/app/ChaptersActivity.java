@@ -17,6 +17,7 @@ public class ChaptersActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        Theme.apply(this);
         setContentView(R.layout.activity_list);
         final String subjectId = getIntent().getStringExtra("subject");
         final Repo repo = Repo.get(this);

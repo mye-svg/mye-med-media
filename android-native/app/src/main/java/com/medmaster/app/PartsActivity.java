@@ -17,6 +17,7 @@ public class PartsActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        Theme.apply(this);
         setContentView(R.layout.activity_list);
         final String subjectId = getIntent().getStringExtra("subject");
         final int chapNum = getIntent().getIntExtra("chap", 1);

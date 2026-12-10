@@ -118,7 +118,6 @@ public class LessonActivity extends Activity {
                 no = (TextView) v.findViewById(R.id.no);
                 t = (TextView) v.findViewById(R.id.t);
                 sub = (TextView) v.findViewById(R.id.sub);
-                Theme.card(v);
             }
 
             void bind(String[] l, int n) {

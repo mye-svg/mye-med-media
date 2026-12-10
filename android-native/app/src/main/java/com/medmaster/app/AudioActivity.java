@@ -106,7 +106,8 @@ public class AudioActivity extends Activity {
             if (mp != null) { mp.release(); mp = null; }
             Repo.Track tr = tracks.get(i);
             mp = new MediaPlayer();
-            AssetFileDescriptor afd = getAssets().openFd("audio/" + tr.file);
+            String path = tr.file.startsWith("audio/") ? tr.file : ("audio/" + tr.file);
+            AssetFileDescriptor afd = getAssets().openFd(path);
             mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
             afd.close();
             mp.prepare();
@@ -163,7 +164,6 @@ public class AudioActivity extends Activity {
                 now = (TextView) v.findViewById(R.id.now);
                 t = (TextView) v.findViewById(R.id.t);
                 sub = (TextView) v.findViewById(R.id.sub);
-                Theme.card(v);
             }
 
             void bind(final Repo.Track tr, final int pos) {

@@ -36,6 +36,8 @@ final class Theme {
 
     /** call first in onCreate: window background, status bar and navigation bar */
     static void apply(Activity a) {
+        // Arabic-first UI: lay the whole window out right to left whatever the device locale is
+        a.getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         a.getWindow().setBackgroundDrawable(new ColorDrawable(bg(a)));
         if (Build.VERSION.SDK_INT >= 21) {
             a.getWindow().setStatusBarColor(bg(a));
