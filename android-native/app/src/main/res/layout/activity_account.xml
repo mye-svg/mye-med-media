@@ -31,6 +31,9 @@
             android:clipToPadding="false" android:paddingBottom="@dimen/nav_inset" />
 
         <View android:layout_width="match_parent" android:layout_height="26dp"
+            android:layout_gravity="top" android:background="@drawable/bg_fade_top" />
+
+        <View android:layout_width="match_parent" android:layout_height="26dp"
             android:layout_gravity="bottom" android:background="@drawable/bg_fade_bottom" />
     </FrameLayout>
 
