@@ -14,6 +14,7 @@ final class Bidi {
 
     private static boolean inRun(char ch) {
         if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')) return true;
+        if (ch == '\u03bc' || ch == '\u00b5') return true; // the micro sign in /μL
         switch (ch) {
             case ' ': case '.': case ',': case ':': case ';': case '/': case '\\':
             case '%': case '-': case '\u2013': case '\u2014': case '+': case '\u00b0':
