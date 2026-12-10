@@ -138,6 +138,7 @@ jobs:
           api-level: 30
           target: default
           arch: x86_64
+          profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
           script: bash /home/runner/work/mye-med-media/mye-med-media/android-native/tools/shots.sh ${{ inputs.version }}

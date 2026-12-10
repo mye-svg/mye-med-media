@@ -177,6 +177,7 @@ final class Repo {
                     Chapter ch = new Chapter();
                     ch.num = toInt(ck, 0);
                     String cn = co.optString("app_chapter_en", "");
+                    if (cn.isEmpty() || cn.equals("null")) cn = "";
                     ch.nameEn = cn.isEmpty() ? ("Chapter " + ck) : cn;
                     JSONObject ps = co.optJSONObject("parts");
                     if (ps != null) {
@@ -189,6 +190,7 @@ final class Repo {
                             p.num = toInt(pk, 0);
                             p.key = sid + "/" + ck + "/" + pk;
                             String pn = po.optString("part_en", "");
+                            if (pn.isEmpty() || pn.equals("null")) pn = "";
                             p.nameEn = pn.isEmpty() ? ("Part " + pk) : pn;
                             StringBuilder sb = new StringBuilder(p.nameEn.toLowerCase(Locale.ROOT));
                             JSONArray ls = po.optJSONArray("lessons");
