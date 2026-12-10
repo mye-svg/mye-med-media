@@ -304,7 +304,7 @@ for pair in "ospe:48-ospe" "games:49-games" "medsearch:50-medsearch" "plan:51-pl
   smoke "$name"
 done
 
-for pair in "drugs:53-drugs" "telegram:54-telegram"; do
+for pair in "drugs:53-drugs" "atlas:54-atlas"; do
   scr="${pair%%:*}"; name="${pair##*:}"
   adb shell am force-stop com.medmaster.app
   adb shell am start -W -n com.medmaster.app/.MainActivity --es screen "$scr"

@@ -24,7 +24,7 @@ public class MenuActivity extends BaseActivity {
         "#mg_quran", "it_quran", "it_qhifz", "it_prayer", "it_qiraat", "it_qaudio", "it_tajweed",
         "it_hadith", "it_tafsir", "it_prophets", "it_sakina", "it_horror", "it_qlessons",
         "#mg_tools", "it_drugs", "it_medtrans", "it_ecg", "it_diseases", "it_anat3d", "it_calc",
-        "it_games", "it_tgbots", "it_boards", "it_german", "it_english", "it_import", "it_progress",
+        "it_games", "it_boards", "it_german", "it_english", "it_import", "it_progress",
         "it_aimodels", "it_aichat", "it_mindmap", "it_ospe", "it_install", "it_website", "it_backup",
         "#mg_appearance", "it_appearance",
         "#mg_below", "it_studio", "it_filetools", "it_drugguide", "it_sticker", "it_look"
@@ -140,12 +140,11 @@ public class MenuActivity extends BaseActivity {
         if ("it_games".equals(name)) { startActivity(new Intent(this, GamesActivity.class)); return; }
         if ("it_research".equals(name)) { startActivity(new Intent(this, MedSearchActivity.class)); return; }
         if ("it_plan".equals(name)) { startActivity(new Intent(this, PlanActivity.class)); return; }
-        if ("it_anat3d".equals(name)) { startActivity(new Intent(this, AnatomyActivity.class)); return; }
+        if ("it_anat3d".equals(name)) { startActivity(new Intent(this, AtlasActivity.class)); return; }
         if ("it_drugs".equals(name) || "it_drugsearch".equals(name) || "it_drugguide".equals(name)) {
             startActivity(new Intent(this, DrugsActivity.class));
             return;
         }
-        if ("it_tgbots".equals(name)) { startActivity(new Intent(this, TelegramActivity.class)); return; }
         if ("it_appearance".equals(name) || "it_look".equals(name)) {
             startActivity(new Intent(this, SettingsActivity.class));
             return;
