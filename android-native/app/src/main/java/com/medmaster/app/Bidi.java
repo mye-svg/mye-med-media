@@ -50,7 +50,9 @@ final class Bidi {
                 i++;
             }
             if (end > start && alnum) {
-                out.append(LRI).append(text, start, end).append(PDI);
+                // a value and its unit must not split at a space or at the slash in mg/dL
+                String run = text.substring(start, end).replace(" ", "\u00a0").replace("/", "\u2060/\u2060");
+                out.append(LRI).append(run).append(PDI);
                 if (end < i) out.append(text, end, i);
             } else {
                 out.append(text, start, i);
