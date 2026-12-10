@@ -467,7 +467,13 @@ for variant in new advanced; do
   if [ "$variant" = new ]; then atlas_tap 30 35; else atlas_tap 30 51; fi
   sleep 20
   shot "92-atlas-$variant-airplane.png"
-  adb shell input swipe "$((w * 62 / 100))" "$((h * 54 / 100))" "$((w * 42 / 100))" "$((h * 49 / 100))" 650
+  if [ "$variant" = new ]; then
+    adb shell input swipe "$((w * 62 / 100))" "$((h * 54 / 100))" "$((w * 30 / 100))" "$((h * 54 / 100))" 900
+  else
+    adb shell input swipe "$((w * 55 / 100))" "$((h * 45 / 100))" "$((w * 20 / 100))" "$((h * 45 / 100))" 900
+    sleep 1
+    adb shell input swipe "$((w * 55 / 100))" "$((h * 45 / 100))" "$((w * 20 / 100))" "$((h * 45 / 100))" 900
+  fi
   sleep 2
   shot "93-atlas-$variant-rotated.png"
   adb shell dumpsys activity activities | grep -m1 mResumedActivity || true
