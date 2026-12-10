@@ -613,6 +613,25 @@ public class MainActivity extends BaseActivity {
             i = new Intent(this, AccountActivity.class);
         } else if ("allsubjects".equals(screen)) {
             i = new Intent(this, AllSubjectsActivity.class);
+        } else if ("reference".equals(screen)) {
+            i = new Intent(this, ReferenceActivity.class);
+        } else if ("compare".equals(screen)) {
+            i = new Intent(this, CompareActivity.class);
+        } else if ("case".equals(screen)) {
+            i = new Intent(this, CaseActivity.class);
+        } else if ("match".equals(screen)) {
+            i = new Intent(this, MatchActivity.class);
+        } else if ("import".equals(screen)) {
+            i = new Intent(this, ImportActivity.class);
+        } else if ("pin".equals(screen)) {
+            i = new Intent(this, PinActivity.class);
+        } else if ("share".equals(screen)) {
+            i = new Intent(this, ShareActivity.class);
+        } else if ("rate".equals(screen)) {
+            i = new Intent(this, RateActivity.class);
+        } else if ("course".equals(screen)) {
+            i = new Intent(this, CourseActivity.class);
+            if (src != null) i.putExtra(CourseActivity.TRACK, src.getStringExtra("track"));
         } else if ("search".equals(screen)) {
             i = new Intent(this, SearchActivity.class);
             if (src != null) i.putExtra("q", src.getStringExtra("q"));

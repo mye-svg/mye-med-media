@@ -140,6 +140,16 @@ public class MenuActivity extends BaseActivity {
         if (name.equals("التجويد") || name.equals("دروس القرآن والتجويد")) { go(TajweedActivity.class); return; }
         if (name.equals("مكتبة الحديث")) { go(HadithActivity.class); return; }
         if (name.equals("تغيير الشكل")) { go(SettingsActivity.class); return; }
+        if (name.equals("القيم المرجعية للتحاليل")) { go(ReferenceActivity.class); return; }
+        if (name.equals("جداول مقارنة")) { go(CompareActivity.class); return; }
+        if (name.equals("حالة اليوم")) { go(CaseActivity.class); return; }
+        if (name.equals("المعادلة الأمريكية")) { go(MatchActivity.class); return; }
+        if (name.equals("استيراد ملفات") || name.equals("أدوات الملفات (PDF وصور)")) { go(ImportActivity.class); return; }
+        if (name.equals("تسبيت التطبيق")) { go(PinActivity.class); return; }
+        if (name.equals("أوصي الصور")) { go(ShareActivity.class); return; }
+        if (name.equals("قيّم التطبيق")) { go(RateActivity.class); return; }
+        if (name.equals("كورس الإنجليزية")) { course("en"); return; }
+        if (name.equals("كورس الألمانية")) { course("de"); return; }
         startActivity(SoonActivity.intent(this, name, getString(R.string.soon_body)));
     }
 
@@ -152,6 +162,12 @@ public class MenuActivity extends BaseActivity {
     private void quran(String mode) {
         Intent i = new Intent(this, QuranActivity.class);
         i.putExtra(QuranActivity.MODE, mode);
+        startActivity(i);
+    }
+
+    private void course(String track) {
+        Intent i = new Intent(this, CourseActivity.class);
+        i.putExtra(CourseActivity.TRACK, track);
         startActivity(i);
     }
 

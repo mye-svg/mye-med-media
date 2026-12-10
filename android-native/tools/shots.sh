@@ -312,3 +312,21 @@ for pair in "drugs:53-drugs" "atlas:54-atlas"; do
   shot "$name.png"
   smoke "$name"
 done
+
+# the newer native screens: reference values, comparison tables, case of the day, USMLE, import,
+# pin, share, rate and the two language courses
+for scr in reference compare case match import pin share rate; do
+  adb shell am force-stop com.medmaster.app
+  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen "$scr"
+  sleep 4
+  shot "60-$scr.png"
+  smoke "60-$scr"
+done
+
+for tr in en de; do
+  adb shell am force-stop com.medmaster.app
+  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen course --es track "$tr"
+  sleep 4
+  shot "61-course-$tr.png"
+  smoke "61-course-$tr"
+done

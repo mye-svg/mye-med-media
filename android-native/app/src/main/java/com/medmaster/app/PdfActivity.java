@@ -32,6 +32,7 @@ import java.util.concurrent.Executors;
 public class PdfActivity extends BaseActivity {
 
     private static final String TAG = "MYE_PDF";
+    public static final String FILE = "file";
     private static final String LIB_BASE = "https://mye-med.pages.dev/packs/library/";
 
     private final ExecutorService bg = Executors.newSingleThreadExecutor();
@@ -66,6 +67,14 @@ public class PdfActivity extends BaseActivity {
 
         Ui.header(this, getString(R.string.pdf_title), getString(R.string.pdf_loading), true);
         msg.setText(R.string.pdf_preparing);
+
+        final String localPath = getIntent().getStringExtra(FILE);
+        if (localPath != null) {
+            File lf = new File(localPath);
+            if (lf.exists()) { openFile(lf); return; }
+            msg.setText(R.string.pdf_missing);
+            return;
+        }
 
         final String subjectId = getIntent().getStringExtra("subject");
         final int chapNum = getIntent().getIntExtra("chap", 1);
