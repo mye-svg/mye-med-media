@@ -124,8 +124,11 @@ jobs:
             gh release create "$TAG" --target main --repo mye-svg/mye-med --draft \
               --title "MYE_N ${{ inputs.version }} (native Java)" \
               --notes "Native Java build, no WebView. Draft for review."
-          gh release upload "$TAG" "mye-n-native-${{ inputs.version }}.apk" evidence.txt --repo mye-svg/mye-med --clobber || \
-            { sleep 10; gh release upload "$TAG" "mye-n-native-${{ inputs.version }}.apk" evidence.txt --repo mye-svg/mye-med --clobber; }
+          for attempt in 1 2 3 4 5; do
+            if gh release upload "$TAG" "mye-n-native-${{ inputs.version }}.apk" evidence.txt --repo mye-svg/mye-med --clobber; then break; fi
+            echo "apk upload retry $attempt"; sleep $((attempt * 5))
+          done
+          gh release view "$TAG" --repo mye-svg/mye-med --json assets --jq '.assets[].name'
 
   shots:
     timeout-minutes: 22
@@ -175,5 +178,14 @@ jobs:
             if [ -f "$p" ]; then files+=("$p"); fi
           done
           test "${#files[@]}" -gt 0
-          gh release upload "v${{ inputs.version }}-native" "${files[@]}" --repo mye-svg/mye-med --clobber
+          failed=""
+          for f in "${files[@]}"; do
+            ok=""
+            for attempt in 1 2 3 4 5; do
+              if gh release upload "v${{ inputs.version }}-native" "$f" --repo mye-svg/mye-med --clobber; then ok=1; break; fi
+              echo "retry $attempt for $f"; sleep $((attempt * 5))
+            done
+            if [ -z "$ok" ]; then echo "UPLOAD FAILED: $f"; failed="$failed $f"; fi
+          done
           echo "uploaded:"; ls -l
+          if [ -n "$failed" ]; then echo "missing:$failed"; exit 1; fi
