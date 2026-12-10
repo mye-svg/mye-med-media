@@ -70,9 +70,9 @@ def reciters():
 
 def hadith():
     base = "https://raw.githubusercontent.com/AhmedBaset/hadith-json/main/db/by_book/"
-    for slug, path, out in [
-        ("other_books/riyad_assalihin.json", "hadith/riyad.json", "رياض الصالحين"),
-        ("forties/nawawi40.json", "hadith/nawawi40.json", "الأربعون النووية"),
+    for slug, out in [
+        ("other_books/riyad_assalihin.json", "hadith/riyad.json"),
+        ("forties/nawawi40.json", "hadith/nawawi40.json"),
     ]:
         d = get(base + slug)
         chapters = [{"id": c["id"], "ar": c.get("arabic", ""), "en": c.get("english", "")}
@@ -85,7 +85,7 @@ def hadith():
                 "ar": (h.get("arabic") or "").strip(),
                 "en": (h.get("english") or "").strip() if isinstance(h.get("english"), str) else "",
             })
-        write(out, {"title": out and d.get("metadata", {}).get("arabic", {}).get("title", ""),
+        write(out, {"title": d.get("metadata", {}).get("arabic", {}).get("title", ""),
                     "author": d.get("metadata", {}).get("arabic", {}).get("author", ""),
                     "chapters": chapters, "hadiths": hadiths})
         print(out, "hadiths:", len(hadiths))
