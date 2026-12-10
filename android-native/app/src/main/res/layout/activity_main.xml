@@ -67,6 +67,15 @@
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" android:paddingTop="6dp" />
 
+            <EditText
+                android:id="@+id/hq"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:layout_marginTop="14dp"
+                android:background="@color/surface" android:padding="12dp"
+                android:hint="@string/home_search_hint" android:textColor="@color/text"
+                android:textColorHint="@color/text_faint" android:textSize="14sp"
+                android:inputType="text" android:maxLines="1" />
+
             <LinearLayout
                 android:id="@+id/filters"
                 android:layout_width="match_parent" android:layout_height="wrap_content"

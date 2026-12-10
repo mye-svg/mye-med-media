@@ -296,4 +296,5 @@
     <string name="it_sticker">Sticker maker</string>
     <string name="it_look">Change look</string>
     <string name="it_whatsnew">What\'s new</string>
+    <string name="home_search_hint">Search a subject, module or round</string>
 </resources>

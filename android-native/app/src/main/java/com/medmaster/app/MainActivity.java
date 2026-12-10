@@ -27,6 +27,7 @@ public class MainActivity extends BaseActivity {
     private BroadcastReceiver receiver;
     private boolean routed;
     private String filter = "all";
+    private String query = "";
     private Repo repo;
 
     @Override protected void onCreate(Bundle state) {
@@ -48,6 +49,15 @@ public class MainActivity extends BaseActivity {
         chips = (LinearLayout) findViewById(R.id.chips);
         cont = (LinearLayout) findViewById(R.id.cont);
         filters = (LinearLayout) findViewById(R.id.filters);
+        final android.widget.EditText hq = (android.widget.EditText) findViewById(R.id.hq);
+        hq.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c2) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c2) { }
+            @Override public void afterTextChanged(android.text.Editable e) {
+                query = e == null ? "" : e.toString();
+                fill(repo == null ? Repo.get(MainActivity.this).sections() : repo.sections());
+            }
+        });
         rows = (LinearLayout) findViewById(R.id.rows);
         rows2 = (LinearLayout) findViewById(R.id.rows2);
         extra = (LinearLayout) findViewById(R.id.extra);
@@ -297,7 +307,7 @@ public class MainActivity extends BaseActivity {
         for (int i = 0; i < secs.size(); i++) {
             final Repo.Section s = secs.get(i);
             if ("path".equals(s.id)) continue;          // the site hides path on the home too
-            if (!matches(s.id)) continue;
+            if (!matches(s.id) || !matchesQuery(s)) continue;
             n++;
             LinearLayout host = ("bms".equals(s.id) || "sys".equals(s.id)) ? rows : rows2;
             sectionRow(host, n, s);
@@ -333,6 +343,19 @@ public class MainActivity extends BaseActivity {
             @Override public void onClick(View view) { openSection(s.id); }
         });
         host.addView(v);
+    }
+
+    private boolean matchesQuery(Repo.Section s) {
+        String q = query == null ? "" : query.trim().toLowerCase();
+        if (q.isEmpty()) return true;
+        if (s.nameAr != null && s.nameAr.toLowerCase().contains(q)) return true;
+        if (s.nameEn != null && s.nameEn.toLowerCase().contains(q)) return true;
+        for (int i = 0; i < s.subjects.size(); i++) {
+            Repo.Subject su = s.subjects.get(i);
+            if ((su.nameAr != null && su.nameAr.toLowerCase().contains(q))
+                    || (su.nameEn != null && su.nameEn.toLowerCase().contains(q))) return true;
+        }
+        return false;
     }
 
     private boolean matches(String id) {
