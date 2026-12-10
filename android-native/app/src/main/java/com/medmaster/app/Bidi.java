@@ -40,14 +40,16 @@ final class Bidi {
             }
             int start = i;
             int end = i;
+            boolean alnum = false;
             while (i < n) {
                 char c = text.charAt(i);
                 if (c == LRI || c == PDI) break;
                 if (!inRun(c)) break;
                 if (c != ' ') end = i + 1;
+                if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) alnum = true;
                 i++;
             }
-            if (end > start) {
+            if (end > start && alnum) {
                 out.append(LRI).append(text, start, end).append(PDI);
                 if (end < i) out.append(text, end, i);
             } else {
