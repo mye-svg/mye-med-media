@@ -12,6 +12,7 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.content.pm.PackageInfo;
 import android.provider.Settings;
 import android.util.Log;
 import android.widget.Toast;
@@ -22,6 +23,7 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -135,5 +137,67 @@ final class Updater {
             Log.w(TAG, "install failed: " + t);
             Toast.makeText(act, "مش قادر أفتح المثبّت", Toast.LENGTH_LONG).show();
         }
+    }
+
+    interface VersionCb {
+        void onVersion(int code, String name, String apk);
+        void onError(String message);
+    }
+
+    /** Reads version.json and hands the numbers back, without downloading anything. */
+    static void fetchVersion(final Activity act, final VersionCb cb) {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    JSONObject v = new JSONObject(get(VERSION_URL));
+                    final int code = v.optInt("versionCode", 0);
+                    final String name = v.optString("versionName", "");
+                    final String apk = v.optString("apk", "");
+                    act.runOnUiThread(new Runnable() {
+                        @Override public void run() { cb.onVersion(code, name, apk); }
+                    });
+                } catch (final Throwable t) {
+                    act.runOnUiThread(new Runnable() {
+                        @Override public void run() { cb.onError(String.valueOf(t)); }
+                    });
+                }
+            }
+        }, "mye-version").start();
+    }
+
+    /** Proves the install half of the self-update: FileProvider URI + a package installer that answers. */
+    static String installPathReport(Activity act) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            PackageInfo pi = act.getPackageManager().getPackageInfo(act.getPackageName(), 0);
+            sb.append("النسخة: ").append(pi.versionName).append(" (").append(pi.versionCode).append(")\n");
+        } catch (Throwable ignored) { }
+        try {
+            File dir = act.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            if (dir != null && !dir.exists()) dir.mkdirs();
+            File probe = new File(dir, "mye-n-update.apk");
+            if (!probe.exists()) {
+                FileOutputStream o = new FileOutputStream(probe);
+                o.write(new byte[]{0x50, 0x4b, 0x03, 0x04});
+                o.close();
+            }
+            Uri uri = FileProvider.getUriForFile(act, act.getPackageName() + ".fileprovider", probe);
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(uri, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            int handlers = act.getPackageManager().queryIntentActivities(i, 0).size();
+            sb.append("FileProvider: ").append(uri).append("\n");
+            sb.append("مثبّتات جاهزة للـAPK: ").append(handlers).append("\n");
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                sb.append("مسموح بالتثبيت من التطبيق: ")
+                        .append(act.getPackageManager().canRequestPackageInstalls()).append("\n");
+            }
+            sb.append("مسار التنزيل: ").append(probe.getAbsolutePath()).append("\n");
+            sb.append("DownloadManager: ")
+                    .append(act.getSystemService(Context.DOWNLOAD_SERVICE) != null ? "موجود" : "مش موجود");
+        } catch (Throwable t) {
+            sb.append("فشل الاختبار: ").append(t);
+        }
+        return sb.toString();
     }
 }

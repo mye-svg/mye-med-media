@@ -24,4 +24,20 @@
             android:text="@string/loading"
             android:textColor="@color/text_dim" android:textSize="14sp" />
     </FrameLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:padding="12dp">
+        <TextView android:id="@+id/b_lessons" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginEnd="8dp" android:gravity="center"
+            android:paddingTop="14dp" android:paddingBottom="14dp" android:textSize="14sp"
+            android:text="@string/act_lessons" />
+        <TextView android:id="@+id/b_pdf" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginEnd="8dp" android:gravity="center"
+            android:paddingTop="14dp" android:paddingBottom="14dp" android:textSize="14sp"
+            android:text="@string/act_pdf" />
+        <TextView android:id="@+id/b_audio" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:gravity="center"
+            android:paddingTop="14dp" android:paddingBottom="14dp" android:textSize="14sp"
+            android:text="@string/act_audio" />
+    </LinearLayout>
 </LinearLayout>

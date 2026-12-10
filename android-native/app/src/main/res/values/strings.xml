@@ -5,4 +5,33 @@
     <string name="search_hint">ابحث في المواد والأجزاء والدروس</string>
     <string name="loading">جارٍ تجهيز المحتوى…</string>
     <string name="empty">مفيش نتائج</string>
+
+    <string name="lessons_title">الدروس</string>
+    <string name="audio_title">الصوتيات</string>
+    <string name="pdf_title">قارئ PDF</string>
+    <string name="update_title">التحديث</string>
+
+    <string name="act_cards">الكروت</string>
+    <string name="act_pdf">PDF</string>
+    <string name="act_audio">صوت</string>
+    <string name="act_lessons">الدروس</string>
+
+    <string name="pdf_preparing">جارٍ تجهيز الصفحات…</string>
+    <string name="pdf_loading">جارٍ التحميل…</string>
+    <string name="pdf_missing">مفيش PDF متاح للجزء ده</string>
+    <string name="pdf_failed">مش قادر أفتح الملف</string>
+    <string name="pdf_page_of">صفحة %1$d من %2$d</string>
+    <string name="no_lessons">مفيش دروس مسجلة للجزء ده</string>
+
+    <string name="play">▶</string>
+    <string name="pause">❚❚</string>
+    <string name="nothing_playing">اختر مقطع من تحت</string>
+    <string name="no_tracks">مفيش مقاطع صوتية</string>
+
+    <string name="check_update">تحقق من التحديث</string>
+    <string name="test_install_path">اختبر مسار التثبيت</string>
+    <string name="tool_lessons">الدروس</string>
+    <string name="tool_audio">الصوتيات</string>
+    <string name="tool_pdf">قارئ PDF</string>
+    <string name="tool_update">التحديث</string>
 </resources>

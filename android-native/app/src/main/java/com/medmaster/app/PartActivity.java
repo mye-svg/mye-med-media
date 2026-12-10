@@ -2,6 +2,7 @@ package com.medmaster.app;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.content.Intent;
 import android.view.View;
 import android.widget.TextView;
 
@@ -19,6 +20,36 @@ public class PartActivity extends Activity {
         final String subjectId = getIntent().getStringExtra("subject");
         final int chapNum = getIntent().getIntExtra("chap", 1);
         final int partNum = getIntent().getIntExtra("part", 1);
+        TextView bLessons = (TextView) findViewById(R.id.b_lessons);
+        TextView bPdf = (TextView) findViewById(R.id.b_pdf);
+        TextView bAudio = (TextView) findViewById(R.id.b_audio);
+        Theme.primary(bLessons);
+        Theme.secondary(bPdf);
+        Theme.secondary(bAudio);
+        bLessons.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Intent i = new Intent(PartActivity.this, LessonActivity.class);
+                i.putExtra("subject", subjectId);
+                i.putExtra("chap", chapNum);
+                i.putExtra("part", partNum);
+                startActivity(i);
+            }
+        });
+        bPdf.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Intent i = new Intent(PartActivity.this, PdfActivity.class);
+                i.putExtra("subject", subjectId);
+                i.putExtra("chap", chapNum);
+                i.putExtra("part", partNum);
+                startActivity(i);
+            }
+        });
+        bAudio.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                startActivity(new Intent(PartActivity.this, AudioActivity.class));
+            }
+        });
+
         final Repo repo = Repo.get(this);
 
         RecyclerView list = (RecyclerView) findViewById(R.id.list);

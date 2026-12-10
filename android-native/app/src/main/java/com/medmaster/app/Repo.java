@@ -43,12 +43,17 @@ final class Repo {
     static final class Chapter {
         int num;
         String nameEn;
-        final List<Part> parts = new ArrayList<Part>();
+        final List<String[]> lessonTitles = new ArrayList<String[]>();
     }
 
     static final class Part {
         String key, nameEn, search;
         int num, lessons;
+        final List<String[]> lessonTitles = new ArrayList<String[]>();
+    }
+
+    static final class Track {
+        String id, en, ar, file;
     }
 
     static final class Card {
@@ -69,6 +74,9 @@ final class Repo {
     private final List<Section> sections = new ArrayList<Section>();
     private final Map<String, List<Chapter>> chapters = new HashMap<String, List<Chapter>>();
     private final Map<String, Map<String, List<Card>>> cards = new HashMap<String, Map<String, List<Card>>>();
+    private final Map<String, String> partPdf = new HashMap<String, String>();
+    private final Map<String, String> partLibFile = new HashMap<String, String>();
+    private final List<Track> tracks = new ArrayList<Track>();
     private volatile boolean indexReady;
     private boolean loading;
     private boolean navLoaded;
@@ -86,6 +94,7 @@ final class Repo {
         if (!navLoaded) {
             navLoaded = true;
             try { loadNav(); } catch (Throwable t) { Log.w(TAG, "nav failed: " + t); }
+            try { loadExtras(); } catch (Throwable t) { Log.w(TAG, "extras failed: " + t); }
         }
         withIndex(null);
     }
@@ -157,6 +166,94 @@ final class Repo {
         }
     }
 
+    /** Bundled PDF map, the library file map for downloads, and the audio track list. */
+    private void loadExtras() {
+        try {
+            JSONObject m = new JSONObject(asset("pdf/index.json"));
+            Iterator<String> it = m.keys();
+            while (it.hasNext()) {
+                String k = it.next();
+                partPdf.put(k, m.optString(k));
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "pdf index: " + t);
+        }
+        try {
+            JSONArray a = new JSONArray(asset("audio/index.json"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.optJSONObject(i);
+                if (o == null) continue;
+                Track tr = new Track();
+                tr.id = o.optString("id");
+                tr.en = o.optString("en");
+                tr.ar = o.optString("ar");
+                tr.file = o.optString("file");
+                tracks.add(tr);
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "audio index: " + t);
+        }
+        try {
+            JSONObject lib = new JSONObject(asset("library.json"));
+            JSONArray sections = lib.optJSONArray("sections");
+            Map<String, String> idByName = new HashMap<String, String>();
+            for (int i = 0; i < sections.length(); i++) {
+                JSONObject sec = sections.optJSONObject(i);
+                if (sec == null) continue;
+                JSONArray subs = sec.optJSONArray("subjects");
+                if (subs == null) continue;
+                for (int j = 0; j < subs.length(); j++) {
+                    JSONObject su = subs.optJSONObject(j);
+                    if (su == null) continue;
+                    String sid = null;
+                    for (int k = 0; k < this.sections.size(); k++) {
+                        List<Subject> list = this.sections.get(k).subjects;
+                        for (int z = 0; z < list.size(); z++) {
+                            if (list.get(z).nameEn.equals(su.optString("name"))) sid = list.get(z).id;
+                        }
+                    }
+                    if (sid == null) continue;
+                    JSONArray chs = su.optJSONArray("chapters");
+                    if (chs == null) continue;
+                    for (int c = 0; c < chs.length(); c++) {
+                        JSONObject ch = chs.optJSONObject(c);
+                        if (ch == null) continue;
+                        JSONArray ps = ch.optJSONArray("parts");
+                        if (ps == null) continue;
+                        for (int q = 0; q < ps.length(); q++) {
+                            JSONObject po = ps.optJSONObject(q);
+                            if (po == null) continue;
+                            int pn = po.optInt("pn", q + 1);
+                            partLibFile.put(sid + "/" + (c + 1) + "/" + pn, po.optString("file"));
+                        }
+                    }
+                }
+            }
+            Log.i(TAG, "library map: " + partLibFile.size() + " parts");
+        } catch (Throwable t) {
+            Log.w(TAG, "library: " + t);
+        }
+    }
+
+    /** assets path of a bundled PDF for this part, or null. */
+    String bundledPdf(String partKey) {
+        return partPdf.get(partKey);
+    }
+
+    /** path inside /packs/library/ for this part, or null when the library has no PDF for it. */
+    String libraryPdf(String partKey) {
+        return partLibFile.get(partKey);
+    }
+
+    List<Track> tracks() {
+        return tracks;
+    }
+
+    List<String[]> lessonTitles(String subjectId, int chapNum, int partNum) {
+        Part p = partOf(subjectId, chapNum, partNum);
+        return p == null ? new ArrayList<String[]>() : p.lessonTitles;
+    }
+
     private void loadIndex() throws Exception {
         JSONObject root = new JSONObject(asset("content-index.json"));
         JSONObject subs = root.optJSONObject("subjects");
@@ -199,8 +296,11 @@ final class Repo {
                                 for (int k = 0; k < ls.length(); k++) {
                                     JSONObject lo = ls.optJSONObject(k);
                                     if (lo == null) continue;
-                                    sb.append(' ').append(lo.optString("title_en", "").toLowerCase(Locale.ROOT));
-                                    sb.append(' ').append(lo.optString("title_ar", "").toLowerCase(Locale.ROOT));
+                                    String te = lo.optString("title_en", "");
+                                    String ta = lo.optString("title_ar", "");
+                                    p.lessonTitles.add(new String[]{te, ta});
+                                    sb.append(' ').append(te.toLowerCase(Locale.ROOT));
+                                    sb.append(' ').append(ta.toLowerCase(Locale.ROOT));
                                 }
                             }
                             p.search = sb.toString();

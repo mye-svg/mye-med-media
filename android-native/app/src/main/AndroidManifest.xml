@@ -29,6 +29,11 @@
         <activity android:name=".PartsActivity" android:exported="false" />
         <activity android:name=".PartActivity" android:exported="false" />
         <activity android:name=".SearchActivity" android:exported="false" />
+        <activity android:name=".LessonActivity" android:exported="false" />
+        <activity android:name=".PdfActivity" android:exported="false" />
+        <activity android:name=".AudioActivity" android:exported="false" />
+        <activity android:name=".UpdateActivity" android:exported="false" />
+
 
         <provider
             android:name="androidx.core.content.FileProvider"

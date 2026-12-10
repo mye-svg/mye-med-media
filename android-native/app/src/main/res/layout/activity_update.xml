@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/bg">
+
+    <include layout="@layout/view_header" />
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="16dp">
+
+            <TextView android:id="@+id/tv_local" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textColor="@color/text" android:textSize="15sp" />
+            <TextView android:id="@+id/tv_remote" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:textColor="@color/text_dim" android:textSize="14sp" />
+            <TextView android:id="@+id/tv_install" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:textColor="@color/text_dim" android:textSize="14sp" />
+
+            <TextView android:id="@+id/b_check" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="20dp"
+                android:gravity="center" android:paddingTop="16dp" android:paddingBottom="16dp"
+                android:textSize="15sp" android:text="@string/check_update" />
+            <TextView android:id="@+id/b_test" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                android:gravity="center" android:paddingTop="16dp" android:paddingBottom="16dp"
+                android:textSize="15sp" android:text="@string/test_install_path" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

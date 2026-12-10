@@ -45,6 +45,26 @@ adb shell am start -W -n com.medmaster.app/.MainActivity --es screen search --es
 sleep 6
 shot 6-search.png
 
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen lessons --es subj anat --ei chap 1 --ei part 1
+sleep 6
+shot 8-lessons.png
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen pdf --es subj anat --ei chap 1 --ei part 1
+sleep 14
+shot 9-pdf.png
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen audio --ei track 0
+sleep 8
+shot 10-audio.png
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen update --ez probe true --ez check true
+sleep 8
+shot 11-update.png
+
 # offline: cut the network, reopen the same part, the pictures come from the disk cache
 adb shell svc wifi disable || true
 adb shell svc data disable || true
@@ -55,5 +75,5 @@ sleep 10
 shot 7-part-offline.png
 adb shell svc wifi enable || true
 
-adb logcat -d -s MYE_REPO:W MYE_IMG:W MYE_UPDATER:W > "$OUT/logcat.txt" || true
+adb logcat -d -s MYE_REPO:W MYE_IMG:W MYE_UPDATER:W MYE_PDF:W MYE_AUDIO:W > "$OUT/logcat.txt" || true
 ls -l "$OUT"
