@@ -229,4 +229,6 @@
     <string name="foot_update">تحديث</string>
     <string name="subj_count">%1$d مادة</string>
     <string name="chip_dis">الأمراض</string>
+    <string name="chip_practical">العملي</string>
+    <string name="chip_practical_body">العملي في الموقع بيعرض كروت الحالات والصور العملية لكل جزء. في النسخة الأصلية الكروت دي بتفتح من داخل الجزء (زر الكروت)، وشاشة «العملي» المستقلة جاية في تحديث قادم.</string>
 </resources>

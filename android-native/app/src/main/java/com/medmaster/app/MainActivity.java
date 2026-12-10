@@ -213,6 +213,9 @@ public class MainActivity extends BaseActivity {
     // ---------------------------------------------------------------- strips
 
     private void buildChips() {
+        chip(chips, getString(R.string.chip_practical), new View.OnClickListener() {
+            @Override public void onClick(View v) { soon(R.string.chip_practical, R.string.chip_practical_body); }
+        });
         chip(chips, getString(R.string.chip_modules), new View.OnClickListener() {
             @Override public void onClick(View v) { jump(rows); }
         });
