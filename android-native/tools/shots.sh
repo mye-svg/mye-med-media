@@ -397,7 +397,7 @@ MP4=$(curl -sSL --fail --max-time 30 https://mye-med.pages.dev/data/sakina-video
 if [ -n "$MP4" ] && [ "$MP4" != "null" ]; then
   echo "playback url=$MP4"
   adb shell am force-stop com.medmaster.app
-  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen player --es url "$MP4" --es title "sakina"
+  adb shell "am start -W -n com.medmaster.app/.MainActivity --es screen player --es url '$MP4' --es title sakina"
   sleep 14
   shot 94-playback-1.png
   sleep 6
