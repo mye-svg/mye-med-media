@@ -4,16 +4,21 @@ import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-/** Home: the app's sections, all read from assets/nav.json. */
+import java.util.Locale;
+
+/** Home: wordmark, the numbers, the tools row and the numbered index of sections. */
 public class MainActivity extends Activity {
 
     private SectionAdapter adapter;
@@ -23,7 +28,13 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_main);
-        Ui.header(this, "MYE_N", getString(R.string.home_sub), false);
+
+        TextView word = (TextView) findViewById(R.id.word);
+        word.setTypeface(Theme.display(this));
+        SpannableString mark = new SpannableString("MYE_N");
+        mark.setSpan(new ForegroundColorSpan(Theme.accent(this)), 4, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        word.setText(mark);
+
         Ui.action(this, new View.OnClickListener() {
             @Override public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, SearchActivity.class));
@@ -33,7 +44,7 @@ public class MainActivity extends Activity {
         buildTools();
 
         RecyclerView list = (RecyclerView) findViewById(R.id.list);
-        list.setLayoutManager(new GridLayoutManager(this, 2));
+        list.setLayoutManager(new LinearLayoutManager(this));
         adapter = new SectionAdapter(new SectionAdapter.Listener() {
             @Override public void onClick(Repo.Section s) {
                 Intent i = new Intent(MainActivity.this, SubjectsActivity.class);
@@ -59,6 +70,7 @@ public class MainActivity extends Activity {
                     subs += s.subjects.size();
                     for (int j = 0; j < s.subjects.size(); j++) parts += s.subjects.get(j).parts;
                 }
+                showNumbers(repo.sections().size(), subs, parts);
                 foot.setText("v" + versionName() + " · " + subs + " مادة · " + parts + " جزء · أوفلاين");
                 route();
             }
@@ -66,6 +78,42 @@ public class MainActivity extends Activity {
 
         receiver = Updater.receiver(this);
         Updater.check(this);
+    }
+
+    private void showNumbers(int sections, int subjects, int parts) {
+        TextView lead = (TextView) findViewById(R.id.lead);
+        lead.setText("كل التشريح والفسيولوجي في جيبك: " + sections + " أقسام، " + subjects
+                + " مادة و" + String.format(Locale.US, "%,d", parts) + " جزء، كلها تشتغل بدون إنترنت.");
+
+        LinearLayout row = (LinearLayout) findViewById(R.id.stats);
+        row.removeAllViews();
+        addStat(row, sections, "أقسام");
+        addStat(row, subjects, "مادة");
+        addStat(row, parts, "جزء");
+    }
+
+    private void addStat(LinearLayout row, int value, String label) {
+        LinearLayout cell = new LinearLayout(this);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMarginEnd(Ui.dp(this, 14));
+        cell.setLayoutParams(lp);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setPadding(0, Ui.dp(this, 12), 0, 0);
+
+        TextView v = new TextView(this);
+        v.setText(String.format(Locale.US, "%,d", value));
+        v.setTypeface(Theme.display(this));
+        v.setTextSize(26);
+        v.setTextColor(Theme.text(this));
+        cell.addView(v);
+
+        TextView l = new TextView(this);
+        l.setText(label);
+        l.setTextSize(10);
+        l.setTextColor(Theme.text_faint(this));
+        cell.addView(l);
+
+        row.addView(cell);
     }
 
     /** The tools row: the screens that are not a drill-down of a subject. */
@@ -86,9 +134,9 @@ public class MainActivity extends Activity {
             t.setLayoutParams(lp);
             t.setText(labels[i]);
             t.setGravity(Gravity.CENTER);
-            t.setTextSize(13);
+            t.setTextSize(12);
             t.setPadding(0, Ui.dp(this, 10), 0, Ui.dp(this, 10));
-            Theme.secondary(t);
+            Theme.chip(t);
             final String screen = screens[i];
             t.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { open(screen, null); }

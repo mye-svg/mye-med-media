@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 final class RowAdapter extends RecyclerView.Adapter<RowAdapter.VH> {
 
@@ -37,21 +38,25 @@ final class RowAdapter extends RecyclerView.Adapter<RowAdapter.VH> {
         return new VH(v);
     }
 
-    @Override public void onBindViewHolder(VH h, int pos) { h.bind(items.get(pos)); }
+    @Override public void onBindViewHolder(VH h, int pos) { h.bind(items.get(pos), pos); }
 
     @Override public int getItemCount() { return items.size(); }
 
     static final class VH extends RecyclerView.ViewHolder {
-        final TextView title, sub, badge;
+        final TextView no, title, sub, badge;
 
         VH(View v) {
             super(v);
+            no = (TextView) v.findViewById(R.id.no);
             title = (TextView) v.findViewById(R.id.title);
             sub = (TextView) v.findViewById(R.id.sub);
             badge = (TextView) v.findViewById(R.id.badge);
+            no.setTypeface(Theme.display(v.getContext()));
+            badge.setTypeface(Theme.display(v.getContext()));
         }
 
-        void bind(final Row r) {
+        void bind(final Row r, int pos) {
+            no.setText(String.format(Locale.US, "%02d", pos + 1));
             title.setText(r.title);
             sub.setText(r.sub == null ? "" : r.sub);
             if (r.badge == null || r.badge.length() == 0) {

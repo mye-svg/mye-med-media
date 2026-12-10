@@ -2,6 +2,7 @@ package com.medmaster.app;
 
 import android.app.Activity;
 import android.content.Context;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -68,10 +69,30 @@ final class Theme {
     static void secondary(TextView b) {
         Context c = b.getContext();
         GradientDrawable g = new GradientDrawable();
-        g.setColor(surface2(c));
+        g.setColor(Color.TRANSPARENT);
         g.setCornerRadius(Ui.dp(c, 14));
         g.setStroke(Math.max(1, Ui.dp(c, 1)), line(c));
         b.setBackground(g);
         b.setTextColor(text(c));
+    }
+
+    /** condensed heavy face for numbers, counts and labels */
+    static Typeface display(Context c) { return Typeface.create("sans-serif-condensed", Typeface.BOLD); }
+
+    /** serif face for the big Arabic headings */
+    static Typeface serif(Context c) { return Typeface.create("serif", Typeface.BOLD); }
+
+    static Typeface body(Context c) { return Typeface.create("sans-serif", Typeface.NORMAL); }
+
+    /** small outlined chip: the tools row on the home screen */
+    static void chip(TextView t) {
+        Context c = t.getContext();
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(Color.TRANSPARENT);
+        g.setCornerRadius(Ui.dp(c, 10));
+        g.setStroke(Math.max(1, Ui.dp(c, 1)), line(c));
+        t.setBackground(g);
+        t.setTextColor(text(c));
+        t.setTypeface(body(c));
     }
 }

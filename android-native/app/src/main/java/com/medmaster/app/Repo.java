@@ -43,7 +43,7 @@ final class Repo {
     static final class Chapter {
         int num;
         String nameEn;
-        final List<String[]> lessonTitles = new ArrayList<String[]>();
+        final List<Part> parts = new ArrayList<Part>();
     }
 
     static final class Part {

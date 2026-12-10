@@ -1,43 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/bg">
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/bg">
 
     <include layout="@layout/view_header" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:scrollbars="none" android:clipToPadding="false"
+        android:paddingStart="16dp" android:paddingEnd="16dp"
+        android:paddingTop="12dp" android:paddingBottom="12dp">
+
+        <LinearLayout
+            android:id="@+id/strip"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+    <View android:layout_width="match_parent" android:layout_height="1dp"
+        android:background="@color/line" />
 
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/list"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:paddingStart="12dp" android:paddingEnd="12dp"
+            android:layout_width="match_parent" android:layout_height="match_parent"
             android:clipToPadding="false" />
 
         <TextView
             android:id="@+id/empty"
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center"
-            android:padding="24dp"
+            android:layout_gravity="center" android:gravity="center" android:padding="24dp"
             android:text="@string/loading"
             android:textColor="@color/text_dim" android:textSize="14sp" />
     </FrameLayout>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:padding="12dp">
+
         <TextView android:id="@+id/b_lessons" android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:layout_marginEnd="8dp" android:gravity="center"
-            android:paddingTop="14dp" android:paddingBottom="14dp" android:textSize="14sp"
+            android:paddingTop="14dp" android:paddingBottom="14dp" android:textSize="13sp"
             android:text="@string/act_lessons" />
         <TextView android:id="@+id/b_pdf" android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:layout_marginEnd="8dp" android:gravity="center"
-            android:paddingTop="14dp" android:paddingBottom="14dp" android:textSize="14sp"
+            android:paddingTop="14dp" android:paddingBottom="14dp" android:textSize="13sp"
             android:text="@string/act_pdf" />
         <TextView android:id="@+id/b_audio" android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:gravity="center"
-            android:paddingTop="14dp" android:paddingBottom="14dp" android:textSize="14sp"
+            android:paddingTop="14dp" android:paddingBottom="14dp" android:textSize="13sp"
             android:text="@string/act_audio" />
     </LinearLayout>
 </LinearLayout>

@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 final class SectionAdapter extends RecyclerView.Adapter<SectionAdapter.VH> {
 
@@ -30,28 +31,30 @@ final class SectionAdapter extends RecyclerView.Adapter<SectionAdapter.VH> {
         return new VH(v);
     }
 
-    @Override public void onBindViewHolder(VH h, int pos) { h.bind(items.get(pos), listener); }
+    @Override public void onBindViewHolder(VH h, int pos) { h.bind(items.get(pos), pos, listener); }
 
     @Override public int getItemCount() { return items.size(); }
 
     static final class VH extends RecyclerView.ViewHolder {
-        final TextView icon, nameAr, nameEn, count;
+        final TextView no, nameAr, nameEn, count;
 
         VH(View v) {
             super(v);
-            icon = (TextView) v.findViewById(R.id.icon);
+            no = (TextView) v.findViewById(R.id.no);
             nameAr = (TextView) v.findViewById(R.id.name_ar);
             nameEn = (TextView) v.findViewById(R.id.name_en);
             count = (TextView) v.findViewById(R.id.count);
+            no.setTypeface(Theme.display(v.getContext()));
+            count.setTypeface(Theme.display(v.getContext()));
         }
 
-        void bind(final Repo.Section s, final Listener l) {
-            icon.setText(s.icon == null || s.icon.length() == 0 ? "📘" : s.icon);
+        void bind(final Repo.Section s, int pos, final Listener l) {
+            no.setText(String.format(Locale.US, "%02d", pos + 1));
             nameAr.setText(s.nameAr);
             nameEn.setText(s.nameEn);
             int parts = 0;
             for (int i = 0; i < s.subjects.size(); i++) parts += s.subjects.get(i).parts;
-            count.setText(s.subjects.size() + " مادة · " + parts + " جزء");
+            count.setText(String.valueOf(parts));
             itemView.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { if (l != null) l.onClick(s); }
             });
