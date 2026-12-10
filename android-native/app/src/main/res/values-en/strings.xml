@@ -99,7 +99,7 @@
     <string name="tb_badges">Badges</string>
     <string name="tb_badges_value">0</string>
     <string name="tb_badges_body">The full badges screen is coming in a later update.</string>
-    <string name="hero_goal">Today's goal</string>
+    <string name="hero_goal">Today\'s goal</string>
     <string name="hero_goal_sub">Read one part and keep the streak going</string>
     <string name="hero_open">Open</string>
     <string name="stat_streak">Day streak</string>
