@@ -91,8 +91,20 @@ def hadith():
         print(out, "hadiths:", len(hadiths))
 
 
+def tajweed():
+    src = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "content", "tajweed.json")
+    dst = os.path.join(ASSETS, "quran", "tajweed.json")
+    with open(src, encoding="utf-8") as f:
+        data = f.read()
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with open(dst, "w", encoding="utf-8") as f:
+        f.write(data)
+    print("%-34s %6.2f MB" % ("quran/tajweed.json", os.path.getsize(dst) / 1048576.0))
+
+
 if __name__ == "__main__":
     quran()
+    tajweed()
     tafsir()
     reciters()
     hadith()

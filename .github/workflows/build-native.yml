@@ -44,7 +44,12 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-34" "build-tools;34.0.0" > /dev/null || true
 
       - name: Content from the live site
-        run: python3 tools/make_assets.py
+        run: |
+          python3 tools/make_assets.py
+          python3 tools/make_quran.py
+          mkdir -p app/src/main/assets/data
+          curl -sSL --fail -o app/src/main/assets/data/drugs.json https://mye-med.pages.dev/data/drugs.json
+          ls -l app/src/main/assets/quran app/src/main/assets/data app/src/main/assets/hadith
 
       - name: Signing key
         id: key
