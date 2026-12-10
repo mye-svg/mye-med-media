@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- height of view_bottomnav: 60dp bar + 1dp rule + 8dp so the last row is never clipped -->
+    <dimen name="nav_inset">69dp</dimen>
+</resources>

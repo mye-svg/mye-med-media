@@ -101,6 +101,12 @@ adb shell dumpsys activity activities | grep -m3 -i "mResumedActivity\|ResumedAc
 adb shell pm list packages | grep -i packageinstaller >> "$OUT/resumed.txt" || true
 
 
+# the whole index in one frame: scroll the home list to its end
+adb shell input swipe 360 1250 360 350 300
+sleep 2
+shot 24-home-bottom.png
+smoke 24-home-bottom
+
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen account
 sleep 6
