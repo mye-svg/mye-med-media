@@ -41,7 +41,7 @@ final class CardAdapter extends RecyclerView.Adapter<CardAdapter.VH> {
 
     @Override public int getItemCount() { return items.size(); }
 
-    static final class VH extends RecyclerView.ViewHolder {
+    final class VH extends RecyclerView.ViewHolder {
         final ImageView img;
         final TextView no, label, q, a, reveal, meta, fav;
 

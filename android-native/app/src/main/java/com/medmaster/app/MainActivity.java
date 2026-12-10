@@ -572,6 +572,17 @@ public class MainActivity extends BaseActivity {
             i.putExtra(BankActivity.MODE, "quiz".equals(screen) ? "quiz" : ("exam".equals(screen) ? "exam" : "cards"));
         } else if ("fav".equals(screen)) {
             i = new Intent(this, FavoritesActivity.class);
+        } else if ("quran".equals(screen)) {
+            i = new Intent(this, QuranActivity.class);
+            if (src != null) i.putExtra(QuranActivity.MODE, src.getStringExtra("mode"));
+        } else if ("qiraat".equals(screen)) {
+            i = new Intent(this, QiraatActivity.class);
+        } else if ("tajweed".equals(screen)) {
+            i = new Intent(this, TajweedActivity.class);
+        } else if ("hadith".equals(screen)) {
+            i = new Intent(this, HadithActivity.class);
+        } else if ("prayer".equals(screen)) {
+            i = new Intent(this, PrayerActivity.class);
         } else if ("settings".equals(screen)) {
             i = new Intent(this, SettingsActivity.class);
         } else if ("account".equals(screen)) {

@@ -115,6 +115,43 @@ sleep 6
 shot 36-settings.png
 smoke 36-settings
 
+# --- Quran, reciters, tajweed, hadith, prayer times ---
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen quran
+sleep 6
+shot 37-quran.png
+smoke 37-quran
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen quran --es mode hifz
+sleep 6
+shot 38-hifz.png
+smoke 38-hifz
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen qiraat
+sleep 6
+shot 39-qiraat.png
+smoke 39-qiraat
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen tajweed
+sleep 6
+shot 40-tajweed.png
+smoke 40-tajweed
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen hadith
+sleep 6
+shot 41-hadith.png
+smoke 41-hadith
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen prayer
+sleep 6
+shot 42-prayer.png
+smoke 42-prayer
+
 shot 11-update.png
 smoke 11-update
 

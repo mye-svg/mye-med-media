@@ -120,6 +120,17 @@ public class MenuActivity extends BaseActivity {
         if ("it_qbank".equals(name)) { bank("cards"); return; }
         if ("it_mock".equals(name)) { bank("exam"); return; }
         if ("it_fav".equals(name)) { startActivity(new Intent(this, FavoritesActivity.class)); return; }
+        if ("it_quran".equals(name) || "it_tafsir".equals(name)) { startActivity(new Intent(this, QuranActivity.class)); return; }
+        if ("it_qhifz".equals(name)) {
+            Intent i = new Intent(this, QuranActivity.class);
+            i.putExtra(QuranActivity.MODE, "hifz");
+            startActivity(i);
+            return;
+        }
+        if ("it_qiraat".equals(name) || "it_qaudio".equals(name)) { startActivity(new Intent(this, QiraatActivity.class)); return; }
+        if ("it_tajweed".equals(name)) { startActivity(new Intent(this, TajweedActivity.class)); return; }
+        if ("it_hadith".equals(name)) { startActivity(new Intent(this, HadithActivity.class)); return; }
+        if ("it_prayer".equals(name)) { startActivity(new Intent(this, PrayerActivity.class)); return; }
         if ("it_appearance".equals(name) || "it_look".equals(name)) {
             startActivity(new Intent(this, SettingsActivity.class));
             return;
