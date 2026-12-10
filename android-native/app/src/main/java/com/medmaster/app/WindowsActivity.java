@@ -23,8 +23,8 @@ public class WindowsActivity extends BaseActivity {
     private long id = -1;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
-    @Override protected void onCreate(Bundle state) {
-        super.onCreate(state);
+    @Override protected void onCreate(Bundle savedState) {
+        super.onCreate(savedState);
         Theme.apply(this);
         setContentView(R.layout.activity_screen);
         LinearLayout host = (LinearLayout) findViewById(R.id.host);
@@ -87,8 +87,8 @@ public class WindowsActivity extends BaseActivity {
                         int st = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
                         c.close();
                         if (st == DownloadManager.STATUS_SUCCESSFUL) {
-                            state.setText(S.t(this, "اتنزّل — في مجلد التنزيلات.", "Downloaded, in the downloads folder."));
-                            button.setText(S.t(this, "افتح الملف", "Open the file"));
+                            state.setText(S.t(WindowsActivity.this, "اتنزّل — في مجلد التنزيلات.", "Downloaded, in the downloads folder."));
+                            button.setText(S.t(WindowsActivity.this, "افتح الملف", "Open the file"));
                             button.setOnClickListener(new View.OnClickListener() {
                                 @Override public void onClick(View v) {
                                     try {
@@ -99,8 +99,8 @@ public class WindowsActivity extends BaseActivity {
                             return;
                         }
                         if (st == DownloadManager.STATUS_FAILED) {
-                            state.setText(S.t(this, "التنزيل وقف. جرّب تاني.", "The download stopped. Try again."));
-                            button.setText(S.t(this, "جرّب تاني", "Try again"));
+                            state.setText(S.t(WindowsActivity.this, "التنزيل وقف. جرّب تاني.", "The download stopped. Try again."));
+                            button.setText(S.t(WindowsActivity.this, "جرّب تاني", "Try again"));
                             return;
                         }
                         int pct = total > 0 ? (int) (done * 100 / total) : 0;
