@@ -84,7 +84,7 @@ jobs:
             "$BT/aapt" dump badging "$OUT" | grep -E "^package|^sdkVersion|^targetSdkVersion|^application-label" || true
             echo
             echo "== signing"
-            "$BT/apksigner" verify --print-certs "$OUT" 2>&1 | grep -E "Signer #1 certificate SHA-256|Verified using" || true
+            "$BT/apksigner" verify --verbose --print-certs "$OUT" 2>&1 || true
             echo
             echo "== assets in the APK (no assets/www)"
             unzip -l "$OUT" | awk '{print $4}' | grep -E "^assets/" | sed 's|^assets/||' | cut -d/ -f1 | sort | uniq -c
@@ -99,15 +99,7 @@ jobs:
           } > evidence.txt 2>&1
           cat evidence.txt
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: mye-n-native-apk
-          path: |
-            android-native/${{ steps.apk.outputs.name }}
-            android-native/evidence.txt
-
-      - name: Draft release
-        if: inputs.release == 'true'
+      - name: Draft release with the APK
         working-directory: android-native
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
@@ -117,16 +109,20 @@ jobs:
             gh release create "$TAG" --repo mye-svg/mye-med --draft \
               --title "MYE_N ${{ inputs.version }} (native Java)" \
               --notes "Native Java build, no WebView. Draft for review."
-          gh release upload "$TAG" "mye-n-native-${{ inputs.version }}.apk" --repo mye-svg/mye-med --clobber
+          gh release upload "$TAG" "mye-n-native-${{ inputs.version }}.apk" evidence.txt --repo mye-svg/mye-med --clobber
 
   shots:
     needs: build
     if: inputs.screenshots == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: mye-n-native-apk
+      - name: Fetch the APK from the draft release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          gh release download "v${{ inputs.version }}-native" --repo mye-svg/mye-med \
+            --pattern "mye-n-native-*.apk" --dir . --clobber
+          ls -l
 
       - name: Enable KVM
         run: |
@@ -191,7 +187,10 @@ jobs:
             adb logcat -d -s MYE_REPO:W MYE_IMG:W MYE_UPDATER:W > shots/logcat.txt || true
             ls -l shots
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: mye-n-native-shots
-          path: shots/
+      - name: Publish the screenshots on the draft release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          cd shots
+          gh release upload "v${{ inputs.version }}-native" *.png logcat.txt --repo mye-svg/mye-med --clobber
+          echo "uploaded:"; ls -l
