@@ -344,7 +344,7 @@ sleep 8
 shot "63-drugs-search.png"
 smoke 63-drugs-search
 
-for scr in terms diseases video sticker windows; do
+for scr in terms diseases video sticker windows qibla; do
   adb shell am force-stop com.medmaster.app
   adb shell am start -W -n com.medmaster.app/.MainActivity --es screen "$scr"
   sleep 4

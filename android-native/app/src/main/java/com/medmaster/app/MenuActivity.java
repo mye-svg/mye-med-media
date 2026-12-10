@@ -157,6 +157,17 @@ public class MenuActivity extends BaseActivity {
         if (name.equals("قيّم التطبيق")) { go(RateActivity.class); return; }
         if (name.equals("كورس الإنجليزية")) { course("en"); return; }
         if (name.equals("كورس الألمانية")) { course("de"); return; }
+        if (name.equals("ترجمة طبية")) { glossary("terms"); return; }
+        if (name.equals("الأمراض")) { glossary("disease"); return; }
+        if (name.equals("استوديو الفيديو")) { go(VideoStudioActivity.class); return; }
+        if (name.equals("صانع الاستيكر")) { go(StickerActivity.class); return; }
+        if (name.equals("ويندوز")) { link(name, Links.WINDOWS); return; }
+        if (name.equals("الموقع والبود")) { link(name, Links.PODCAST); return; }
+        if (name.equals("فيديوهات الدروس")) { link(name, Links.LESSON_VIDEOS); return; }
+        if (name.equals("فيديوهات سكينة")) { link(name, Links.SAKEENA); return; }
+        if (name.equals("قصص رعب")) { link(name, Links.HORROR); return; }
+        if (name.equals("قصص الأنبياء")) { link(name, Links.PROPHETS); return; }
+        if (name.equals("المساعد الذكي") || name.equals("نماذج الذكاء")) { link(name, Links.ASSISTANT); return; }
         startActivity(SoonActivity.intent(this, name, getString(R.string.soon_body)));
     }
 

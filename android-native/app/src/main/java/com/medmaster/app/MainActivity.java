@@ -644,6 +644,8 @@ public class MainActivity extends BaseActivity {
             i.putExtra(LinkActivity.TITLE_AR, "ويندوز");
             i.putExtra(LinkActivity.TITLE_EN, "Windows");
             i.putExtra(LinkActivity.URL, Links.WINDOWS);
+        } else if ("qibla".equals(screen)) {
+            i = new Intent(this, QiblaActivity.class);
         } else if ("search".equals(screen)) {
             i = new Intent(this, SearchActivity.class);
             if (src != null) i.putExtra("q", src.getStringExtra("q"));
