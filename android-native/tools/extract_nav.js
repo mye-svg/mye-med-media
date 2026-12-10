@@ -7,6 +7,7 @@ const fs = require('fs');
 const src = fs.readFileSync(process.argv[2], 'utf8');
 const index = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
 const out = process.argv[4];
+const packPath = process.argv[5];
 
 function block(startIdx) {
   let depth = 0;
@@ -62,13 +63,27 @@ function subj(id) {
 const MAP = JSON.parse(fs.readFileSync(__dirname + '/subject-map.json', 'utf8'));
 const CARDS = MAP.sections || [];
 
-// parts/chapters per subject live in the CSV companion of the same mapping
+// the CSV companion of the mapping is the fallback; the live pack index the site loads wins, so a
+// part added on the site shows up in the app on the next build
 const counts = {};
 fs.readFileSync(__dirname + '/subject-map.csv', 'utf8').split(/\r?\n/).slice(1).forEach(line => {
   if (!line.trim()) return;
   const c = line.split(',');
   counts[c[3]] = { parts: parseInt(c[6], 10) || 0, chapters: parseInt(c[7], 10) || 0 };
 });
+let packParts = 0;
+if (packPath && fs.existsSync(packPath)) {
+  const pack = JSON.parse(fs.readFileSync(packPath, 'utf8')).subjects || {};
+  Object.keys(pack).forEach(sid => {
+    const chs = pack[sid].chapters || {};
+    let parts = 0;
+    Object.keys(chs).forEach(ck => { parts += Object.keys(chs[ck].parts || {}).length; });
+    counts[sid] = { parts: parts, chapters: Object.keys(chs).length };
+    packParts += parts;
+  });
+  console.log('counters from the live pack index: ' + Object.keys(pack).length + ' subjects, ' +
+              packParts + ' parts');
+}
 
 const nav = [];
 CARDS.forEach(sec => {
@@ -100,7 +115,10 @@ console.log('nav sections=' + nav.length + ' rows=' + total + ' distinct subject
 nav.forEach(s => console.log('  ' + s.id + ' ' + s.n.ar + ' -> ' + s.s.length + ' rows'));
 const partsTotal = nav.reduce((a, s) => a + s.s.reduce((b, x) => b + x.parts, 0), 0);
 console.log('parts=' + partsTotal);
-if (nav.length !== 6 || distinct.size !== 94 || total !== 94 || partsTotal !== 1993) {
+const unlistedParts = Object.keys(idx).filter(id => !nav.some(s => s.s.some(x => x.id === id)))
+  .reduce((a, id) => a + ((counts[id] || {}).parts || 0), 0);
+if (unlistedParts) console.log('parts in no section (not shown, same as the site): ' + unlistedParts);
+if (nav.length !== 6 || distinct.size !== 94 || total !== 94) {
   throw new Error('nav must be the site\'s 6 sections and 94 subjects; got ' + nav.length +
                   ' sections, ' + total + ' rows, ' + distinct.size + ' distinct');
 }

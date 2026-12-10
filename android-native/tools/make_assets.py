@@ -46,7 +46,7 @@ def main():
     index = get('content-index.json')
     with open(os.path.join(ASSETS, 'content-index.json'), 'w', encoding='utf-8') as f:
         f.write(index)
-    # the pack index the site itself loads: same chapters, but every part (1,993 across 94 subjects)
+    # the pack index the site itself loads: every part, and the counters the app shows come from it
     core = get('packs/index-core.json')
     core_json = json.loads(core)
     core_parts = sum(len(ch.get('parts') or {})
@@ -59,7 +59,8 @@ def main():
         f.write(core)
     subprocess.check_call(['node', os.path.join(ROOT, 'tools', 'extract_nav.js'), tmp,
                            os.path.join(ASSETS, 'content-index.json'),
-                           os.path.join(ASSETS, 'nav.json')])
+                           os.path.join(ASSETS, 'nav.json'),
+                           os.path.join(ASSETS, 'index-core.json')])
     idx = json.loads(index)
     subjects = idx.get('subjects') or {}
     parts = sum(len(ch.get('parts') or {}) for s in subjects.values() for ch in (s.get('chapters') or {}).values())
