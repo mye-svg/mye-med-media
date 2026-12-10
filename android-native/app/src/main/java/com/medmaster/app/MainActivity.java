@@ -214,6 +214,9 @@ public class MainActivity extends BaseActivity {
                 i.putExtra("check", src.getBooleanExtra("check", false));
                 i.putExtra("download", src.getBooleanExtra("download", false));
             }
+        } else if ("subjects".equals(screen)) {
+            i = new Intent(this, SubjectsActivity.class);
+            i.putExtra("section", src == null ? "bms" : src.getStringExtra("section"));
         } else if ("account".equals(screen)) {
             i = new Intent(this, AccountActivity.class);
         } else if ("allsubjects".equals(screen)) {

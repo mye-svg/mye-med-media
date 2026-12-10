@@ -131,6 +131,37 @@ sleep 6
 shot 18-home-ar-again.png
 smoke 18-home-ar-again
 
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen subjects --es section path
+sleep 6
+shot 19-subjects-path.png
+smoke 19-subjects-path
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen subjects --es section sys
+sleep 6
+shot 20-subjects-sys.png
+smoke 20-subjects-sys
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen subjects --es section intern
+sleep 6
+shot 21-subjects-intern.png
+smoke 21-subjects-intern
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen subjects --es section rounds
+sleep 6
+shot 22-subjects-rounds.png
+smoke 22-subjects-rounds
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen subjects --es section pgm
+sleep 6
+shot 23-subjects-pgm.png
+smoke 23-subjects-pgm
+
 # offline: cut the network, reopen the same part, the pictures come from the disk cache
 adb shell svc wifi disable || true
 adb shell svc data disable || true
