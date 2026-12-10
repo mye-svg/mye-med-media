@@ -7,8 +7,28 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** The ☰ sheet of the old app, as a native screen: every group and every entry it had. */
+/**
+ * The ☰ drawer, with every group and every entry the live drawer has, in the same order:
+ * Get the app, Question bank &amp; exams, Account, Study, Quran &amp; Sunnah, Tools &amp; extras,
+ * Appearance, the entries below the divider, and the version footer.
+ */
 public class MenuActivity extends BaseActivity {
+
+    private static final String[] FLOW = {
+        "#mg_getapp", "it_apk", "it_windows",
+        "#mg_qbank", "it_qbank", "it_mock",
+        "#mg_account", "it_account", "it_sync", "it_rate",
+        "#mg_study", "it_subjects", "it_modules", "it_rounds", "it_intern", "it_flash", "it_plan",
+        "it_labs", "it_fav", "it_research", "it_library", "it_drugsearch", "it_timer",
+        "it_cotd", "it_ctab", "it_orglib", "it_lessonvids",
+        "#mg_quran", "it_quran", "it_qhifz", "it_prayer", "it_qiraat", "it_qaudio", "it_tajweed",
+        "it_hadith", "it_tafsir", "it_prophets", "it_sakina", "it_horror", "it_qlessons",
+        "#mg_tools", "it_drugs", "it_medtrans", "it_ecg", "it_diseases", "it_anat3d", "it_calc",
+        "it_games", "it_tgbots", "it_boards", "it_german", "it_english", "it_import", "it_progress",
+        "it_aimodels", "it_aichat", "it_mindmap", "it_ospe", "it_install", "it_website", "it_backup",
+        "#mg_appearance", "it_appearance",
+        "#mg_below", "it_studio", "it_filetools", "it_drugguide", "it_sticker", "it_look"
+    };
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -18,57 +38,24 @@ public class MenuActivity extends BaseActivity {
         Ui.bottomNav(this, "home");
 
         LinearLayout list = (LinearLayout) findViewById(R.id.menu_list);
-
-        addGroup(list, R.string.mg_qbank);
-        addItem(list, R.string.mi_qbank, R.string.mi_qbank_body);
-        addItem(list, R.string.mi_mock, R.string.mi_mock_body);
-
-        addGroup(list, R.string.mg_account);
-        addItem(list, R.string.mi_account, 0);
-        addItem(list, R.string.mi_sync, R.string.mi_sync_body);
-        addItem(list, R.string.mi_rate, R.string.mi_rate_body);
-
-        addGroup(list, R.string.mg_study);
-        addItem(list, R.string.mi_subjects, 0);
-        addItem(list, R.string.mi_modules, 0);
-        addItem(list, R.string.mi_rounds, 0);
-        addItem(list, R.string.mi_intern, 0);
-        addItem(list, R.string.mi_cards, R.string.mi_cards_body);
-        addItem(list, R.string.mi_plan, R.string.mi_plan_body);
-        addItem(list, R.string.mi_labs, R.string.mi_labs_body);
-        addItem(list, R.string.mi_fav, R.string.mi_fav_body);
-        addItem(list, R.string.mi_research, R.string.mi_research_body);
-        addItem(list, R.string.mi_library, R.string.mi_library_body);
-        addItem(list, R.string.mi_drugsearch, R.string.mi_drugsearch_body);
-        addItem(list, R.string.mi_timer, R.string.mi_timer_body);
-        addItem(list, R.string.mi_cotd, R.string.mi_cotd_body);
-        addItem(list, R.string.mi_ctab, R.string.mi_ctab_body);
-
-        addGroup(list, R.string.mg_quran);
-        addItem(list, R.string.mi_quran, R.string.mi_quran_body);
-        addItem(list, R.string.mi_qhub, R.string.mi_qhub_body);
-        addItem(list, R.string.mi_prayer, R.string.mi_prayer_body);
-        addItem(list, R.string.mi_readings, R.string.mi_readings_body);
-        addItem(list, R.string.mi_qaudio, R.string.mi_qaudio_body);
-        addItem(list, R.string.mi_tajweed, R.string.mi_tajweed_body);
-        addItem(list, R.string.mi_hadith, R.string.mi_hadith_body);
-        addItem(list, R.string.mi_tafsir, R.string.mi_tafsir_body);
-
-        addGroup(list, R.string.mg_tools);
-        addItem(list, R.string.mi_drugs, R.string.mi_drugs_body);
-        addItem(list, R.string.mi_medtrans, R.string.mi_medtrans_body);
-        addItem(list, R.string.mi_ecg, R.string.mi_ecg_body);
-        addItem(list, R.string.mi_dis, R.string.mi_dis_body);
-        addItem(list, R.string.mi_anat3d, R.string.mi_anat3d_body);
-        addItem(list, R.string.mi_calc, R.string.mi_calc_body);
-        addItem(list, R.string.mi_games, R.string.mi_games_body);
-        addItem(list, R.string.mi_backup, R.string.mi_backup_body);
-        addItem(list, R.string.mi_update, 0);
+        for (int i = 0; i < FLOW.length; i++) {
+            String key = FLOW[i];
+            if (key.startsWith("#")) {
+                addGroup(list, key.substring(1));
+            } else {
+                addItem(list, key);
+            }
+        }
+        addFooter(list);
     }
 
-    private void addGroup(LinearLayout list, int titleRes) {
+    private int id(String name) {
+        return getResources().getIdentifier(name, "string", getPackageName());
+    }
+
+    private void addGroup(LinearLayout list, String name) {
         TextView h = new TextView(this);
-        h.setText(titleRes);
+        h.setText(id(name));
         h.setTextColor(Theme.accent(this));
         h.setTextSize(12);
         h.setTypeface(Theme.display(this));
@@ -76,15 +63,15 @@ public class MenuActivity extends BaseActivity {
         list.addView(h);
     }
 
-    private void addItem(LinearLayout list, final int titleRes, final int bodyRes) {
+    private void addItem(LinearLayout list, final String name) {
         TextView t = new TextView(this);
-        t.setText(titleRes);
+        t.setText(id(name));
         t.setTextColor(Theme.text(this));
         t.setTextSize(16);
         t.setGravity(Gravity.CENTER_VERTICAL);
-        t.setPadding(Ui.dp(this, 18), Ui.dp(this, 16), Ui.dp(this, 18), Ui.dp(this, 16));
+        t.setPadding(Ui.dp(this, 18), Ui.dp(this, 15), Ui.dp(this, 18), Ui.dp(this, 15));
         t.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { open(titleRes, bodyRes); }
+            @Override public void onClick(View v) { open(name); }
         });
         list.addView(t);
         View line = new View(this);
@@ -93,18 +80,44 @@ public class MenuActivity extends BaseActivity {
         list.addView(line);
     }
 
-    private void open(int titleRes, int bodyRes) {
-        if (titleRes == R.string.mi_update) { startActivity(new Intent(this, UpdateActivity.class)); return; }
-        if (titleRes == R.string.mi_account || titleRes == R.string.mi_sync || titleRes == R.string.mi_rate) {
-            startActivity(new Intent(this, AccountActivity.class)); return;
+    private void addFooter(LinearLayout list) {
+        TextView f = new TextView(this);
+        String v;
+        try {
+            v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Throwable t) {
+            v = "";
         }
-        if (titleRes == R.string.mi_subjects) { startActivity(new Intent(this, AllSubjectsActivity.class)); return; }
-        if (titleRes == R.string.mi_modules) { openSection("bms"); return; }
-        if (titleRes == R.string.mi_rounds) { openSection("rounds"); return; }
-        if (titleRes == R.string.mi_intern) { openSection("intern"); return; }
-        String title = getString(titleRes);
-        String body = bodyRes == 0 ? getString(R.string.soon_body) : getString(bodyRes);
-        startActivity(SoonActivity.intent(this, title, body));
+        f.setText("MYE_N v" + v + " \u00b7 " + getString(R.string.offline) + " \u00b7 ");
+        f.append(getString(R.string.foot_update));
+        f.append(" \u00b7 ");
+        f.append(getString(R.string.it_whatsnew));
+        f.setTextColor(Theme.faint(this));
+        f.setTextSize(11);
+        f.setPadding(Ui.dp(this, 18), Ui.dp(this, 20), Ui.dp(this, 18), Ui.dp(this, 20));
+        f.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View x) { startActivity(new Intent(MenuActivity.this, UpdateActivity.class)); }
+        });
+        list.addView(f);
+    }
+
+    private void open(String name) {
+        if ("it_update".equals(name) || "it_whatsnew".equals(name)) {
+            startActivity(new Intent(this, UpdateActivity.class));
+            return;
+        }
+        if ("it_account".equals(name) || "it_sync".equals(name) || "it_rate".equals(name)
+                || "it_progress".equals(name) || "it_backup".equals(name)) {
+            startActivity(new Intent(this, AccountActivity.class));
+            return;
+        }
+        if ("it_subjects".equals(name)) { startActivity(new Intent(this, AllSubjectsActivity.class)); return; }
+        if ("it_modules".equals(name)) { openSection("bms"); return; }
+        if ("it_rounds".equals(name)) { openSection("rounds"); return; }
+        if ("it_intern".equals(name)) { openSection("intern"); return; }
+        if ("it_flash".equals(name)) { startActivity(new Intent(this, PracticalActivity.class)); return; }
+        if ("it_apk".equals(name) || "it_install".equals(name)) { startActivity(new Intent(this, UpdateActivity.class)); return; }
+        startActivity(SoonActivity.intent(this, getString(id(name)), getString(R.string.soon_body)));
     }
 
     private void openSection(String id) {
