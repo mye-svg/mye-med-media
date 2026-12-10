@@ -66,8 +66,9 @@ public class DrugsActivity extends BaseActivity {
                 load();
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
-                        status.setText(rows == null ? S.t(DrugsActivity.this, "تعذّر تحميل القاعدة", "Could not load")
-                                : rows.length() + " " + S.t(DrugsActivity.this, "دواء", "drugs"));
+                        if (isFinishing() || isDestroyed()) return;
+                        if (rows == null) status.setText(S.t(DrugsActivity.this, "تعذّر تحميل القاعدة", "Could not load"));
+                        else find(box.getText().toString());
                     }
                 });
             }
@@ -156,6 +157,7 @@ public class DrugsActivity extends BaseActivity {
             results.addView(t);
             shown++;
         }
+        if (!needle.isEmpty()) status.setText(shown + S.t(this, " نتيجة معروضة", " results shown"));
         if (shown == 0) {
             TextView t = new TextView(this);
             t.setText(S.t(this, "مفيش دواء بالاسم ده.", "No drug with that name."));

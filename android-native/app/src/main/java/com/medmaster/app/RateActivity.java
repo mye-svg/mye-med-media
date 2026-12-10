@@ -23,8 +23,8 @@ public class RateActivity extends BaseActivity {
         Ui.header(this, S.t(this, "قيّم التطبيق", "Rate the app"),
                 S.t(this, "رأيك بيحدد اللي جاي", "your view shapes what comes next"), true);
         host.addView(Blocks.p(this, S.t(this,
-                "قول لنا التطبيق بيخدمك ولا لأ. التقييم بيتحفظ على جهازك، ولما الصفحة تبقى على جوجل بلاي الزر تحت بيفتحها.",
-                "Tell us whether the app serves you. The rating stays on your phone, and once the listing is on Google Play the button below opens it.")));
+                "التقييم بيتحفظ على جهازك بس. تقدر تفتح موقع MYE من الزر اللي تحت.",
+                "Your rating stays on your phone. Use the button below to open the MYE site.")));
         stars = Blocks.row(this);
         stars.setGravity(Gravity.CENTER);
         host.addView(stars);
@@ -36,17 +36,10 @@ public class RateActivity extends BaseActivity {
         host.addView(Blocks.btn(this, S.t(this, "افتح صفحة التطبيق", "Open the app page"), true, new View.OnClickListener() {
             @Override public void onClick(View v) {
                 try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + getPackageName())));
-                } catch (Throwable t) {
-                    if (!Links.live(Links.STORE)) {
-                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Links.SITE)));
-                        return;
-                    }
-                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName()))); }
-                    catch (Throwable t2) {
-                        android.widget.Toast.makeText(RateActivity.this,
-                                S.t(RateActivity.this, "مفيش متجر على الجهاز.", "No store on this phone."), android.widget.Toast.LENGTH_SHORT).show();
-                    }
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Links.SITE)));
+                } catch (android.content.ActivityNotFoundException e) {
+                    android.widget.Toast.makeText(RateActivity.this,
+                            S.t(RateActivity.this, "مفيش متصفح على الجهاز.", "No browser on this phone."), android.widget.Toast.LENGTH_SHORT).show();
                 }
             }
         }));

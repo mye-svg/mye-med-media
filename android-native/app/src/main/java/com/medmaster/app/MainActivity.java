@@ -605,6 +605,7 @@ public class MainActivity extends BaseActivity {
             i = new Intent(this, AnatomyActivity.class);
         } else if ("drugs".equals(screen)) {
             i = new Intent(this, DrugsActivity.class);
+            i.putExtra("q", src.getStringExtra("q"));
         } else if ("atlas".equals(screen)) {
             i = new Intent(this, AtlasActivity.class);
         } else if ("settings".equals(screen)) {

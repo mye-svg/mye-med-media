@@ -29,7 +29,7 @@ public class QiblaActivity extends BaseActivity implements SensorEventListener {
     private TextView status;
     private Needle needle;
     private SensorManager sensors;
-    private double bearing;
+    private double bearing = Double.NaN;
     private float azimuth = Float.NaN;
 
     @Override protected void onCreate(Bundle state) {
@@ -142,7 +142,7 @@ public class QiblaActivity extends BaseActivity implements SensorEventListener {
     /** A circle with a lime needle that turns to the qibla. */
     static final class Needle extends View {
         private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        private double bearing;
+        private double bearing = Double.NaN;
         private float azimuth = Float.NaN;
 
         Needle(Context c) { super(c); }
@@ -172,7 +172,7 @@ public class QiblaActivity extends BaseActivity implements SensorEventListener {
             p.lineTo(cx - 14, cy);
             p.lineTo(cx + 14, cy);
             p.close();
-            c.drawPath(p, paint);
+            if (!Double.isNaN(bearing)) c.drawPath(p, paint);
             c.restore();
             paint.setColor(Theme.text(getContext()));
             paint.setTextSize(r * 0.14f);

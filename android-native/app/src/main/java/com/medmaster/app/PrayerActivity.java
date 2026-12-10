@@ -33,10 +33,6 @@ public class PrayerActivity extends BaseActivity {
         Theme.apply(this);
         setContentView(R.layout.activity_screen);
         host = (LinearLayout) findViewById(R.id.host);
-        TextView qibla = Blocks.btn(this, S.t(this, "اتجاه القبلة من مكانك", "Qibla from your position"), true, new View.OnClickListener() {
-            @Override public void onClick(View v) { startActivity(new android.content.Intent(PrayerActivity.this, QiblaActivity.class)); }
-        });
-        host.addView(qibla);
         Ui.header(this, S.t(this, "مواقيت الصلاة", "Prayer times"), S.t(this, "محسوبة على الجهاز من موقعك", "Computed on the phone"), true);
         askLocation();
         draw();
@@ -72,6 +68,10 @@ public class PrayerActivity extends BaseActivity {
 
     private void draw() {
         host.removeAllViews();
+        TextView qibla = Blocks.btn(this, S.t(this, "اتجاه القبلة من مكانك", "Qibla from your position"), true, new View.OnClickListener() {
+            @Override public void onClick(View v) { startActivity(new android.content.Intent(PrayerActivity.this, QiblaActivity.class)); }
+        });
+        host.addView(qibla);
         Calendar now = Calendar.getInstance();
         double tz = now.getTimeZone().getOffset(now.getTimeInMillis()) / 3600000.0;
         double[] t = times(now, lat, lon, tz);
