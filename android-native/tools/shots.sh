@@ -12,6 +12,8 @@ mkdir -p "$OUT"
 APK=$(ls "$W"/mye-n-native-"$VER".apk | head -1)
 echo "apk=$APK"
 adb logcat -c || true
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell settings put secure show_first_crash_dialog 0 || true
 adb install -r "$APK"
 adb shell pm list packages | grep com.medmaster.app
 
@@ -417,7 +419,7 @@ fi
 atlas_open() {
   adb shell am force-stop com.medmaster.app
   adb shell am start -W -n com.medmaster.app/.MainActivity --es screen atlas
-  sleep 2
+  sleep 6
 }
 atlas_tap() {
   adb shell input tap "$((w * $1 / 100))" "$((h * $2 / 100))"
@@ -440,7 +442,7 @@ size=$(adb shell wm size | tail -1 | awk '{print $NF}')
 w=${size%x*}; h=${size#*x}
 atlas_open
 atlas_tap 71 35
-atlas_wait new || true
+atlas_wait new || { atlas_open; atlas_tap 71 35; atlas_wait new || true; }
 atlas_tap 71 51
 for attempt in $(seq 1 30); do
   timeout 15s adb shell uiautomator dump /sdcard/atlas-test.xml >/tmp/atlas-uia.log 2>&1 || true

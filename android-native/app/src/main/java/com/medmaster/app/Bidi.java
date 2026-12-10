@@ -26,8 +26,20 @@ final class Bidi {
         }
     }
 
+    private static boolean hasArabic(String text) {
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c >= '\u0600' && c <= '\u06ff') return true;
+            if (c >= '\u0750' && c <= '\u077f') return true;
+            if (c >= '\u08a0' && c <= '\u08ff') return true;
+            if (c >= '\ufb50' && c <= '\ufdff') return true;
+            if (c >= '\ufe70' && c <= '\ufeff') return true;
+        }
+        return false;
+    }
+
     static String wrap(String text) {
-        if (text == null || text.isEmpty()) return text;
+        if (text == null || text.isEmpty() || !hasArabic(text)) return text;
         StringBuilder out = new StringBuilder(text.length() + 8);
         int i = 0;
         int n = text.length();

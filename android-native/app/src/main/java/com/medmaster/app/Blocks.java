@@ -15,7 +15,7 @@ final class Blocks {
 
     static TextView h1(Context c, String text) {
         TextView t = new TextView(c);
-        t.setText(text);
+        t.setText(Bidi.wrap(text));
         t.setTextColor(Theme.text(c));
         t.setTextSize(19);
         t.setTypeface(Theme.display(c));
@@ -25,7 +25,7 @@ final class Blocks {
 
     static TextView h2(Context c, String text) {
         TextView t = new TextView(c);
-        t.setText(text);
+        t.setText(Bidi.wrap(text));
         t.setTextColor(Theme.accent(c));
         t.setTextSize(12);
         t.setTypeface(Theme.display(c));
@@ -35,7 +35,7 @@ final class Blocks {
 
     static TextView p(Context c, String text) {
         TextView t = new TextView(c);
-        t.setText(text);
+        t.setText(Bidi.wrap(text));
         t.setTextColor(Theme.dim(c));
         t.setTextSize(13);
         t.setLineSpacing(0, 1.55f);
@@ -64,7 +64,7 @@ final class Blocks {
 
     static TextView btn(Context c, String text, boolean primary, View.OnClickListener l) {
         TextView t = new TextView(c);
-        t.setText(text);
+        t.setText(Bidi.wrap(text));
         t.setTextSize(13);
         t.setGravity(Gravity.CENTER);
         t.setPadding(Ui.dp(c, 10), Ui.dp(c, 12), Ui.dp(c, 10), Ui.dp(c, 12));
