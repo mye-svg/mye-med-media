@@ -27,7 +27,7 @@ public class MedSearchActivity extends BaseActivity {
 
     private LinearLayout host;
     private LinearLayout results;
-    private TextView state;
+    private TextView status;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -46,12 +46,12 @@ public class MedSearchActivity extends BaseActivity {
         box.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
         host.addView(box);
 
-        state = new TextView(this);
-        state.setTextColor(Theme.faint(this));
-        state.setTextSize(12);
-        state.setPadding(0, Ui.dp(this, 12), 0, 0);
-        state.setText(S.t(this, "بنجهّز الفهرس…", "Building the index…"));
-        host.addView(state);
+        status = new TextView(this);
+        status.setTextColor(Theme.faint(this));
+        status.setTextSize(12);
+        status.setPadding(0, Ui.dp(this, 12), 0, 0);
+        status.setText(S.t(this, "بنجهّز الفهرس…", "Building the index…"));
+        host.addView(status);
 
         results = new LinearLayout(this);
         results.setOrientation(LinearLayout.VERTICAL);
@@ -61,7 +61,7 @@ public class MedSearchActivity extends BaseActivity {
         repo.withIndex(new Repo.Ready() {
             @Override public void onReady() {
                 if (index != null) {
-                    state.setText(index.size() + " " + S.t(MedSearchActivity.this, "سؤال في الفهرس", "questions indexed"));
+                    status.setText(index.size() + " " + S.t(MedSearchActivity.this, "سؤال في الفهرس", "questions indexed"));
                     return;
                 }
                 new Thread(new Runnable() {
@@ -94,7 +94,7 @@ public class MedSearchActivity extends BaseActivity {
                         index = built;
                         runOnUiThread(new Runnable() {
                             @Override public void run() {
-                                state.setText(built.size() + " " + S.t(MedSearchActivity.this, "سؤال في الفهرس", "questions indexed"));
+                                status.setText(built.size() + " " + S.t(MedSearchActivity.this, "سؤال في الفهرس", "questions indexed"));
                             }
                         });
                     }

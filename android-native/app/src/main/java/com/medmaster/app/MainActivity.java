@@ -603,6 +603,10 @@ public class MainActivity extends BaseActivity {
             i = new Intent(this, PlanActivity.class);
         } else if ("anatomy".equals(screen)) {
             i = new Intent(this, AnatomyActivity.class);
+        } else if ("drugs".equals(screen)) {
+            i = new Intent(this, DrugsActivity.class);
+        } else if ("telegram".equals(screen)) {
+            i = new Intent(this, TelegramActivity.class);
         } else if ("settings".equals(screen)) {
             i = new Intent(this, SettingsActivity.class);
         } else if ("account".equals(screen)) {

@@ -62,6 +62,8 @@
         <activity android:name=".PlanActivity" android:exported="false" />
         <activity android:name=".AnatomyActivity" android:exported="false" />
         <activity android:name=".AnatomyViewActivity" android:exported="false" />
+        <activity android:name=".DrugsActivity" android:exported="false" />
+        <activity android:name=".TelegramActivity" android:exported="false" />
 
 
         <provider

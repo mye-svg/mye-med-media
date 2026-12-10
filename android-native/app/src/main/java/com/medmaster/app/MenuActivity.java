@@ -141,6 +141,11 @@ public class MenuActivity extends BaseActivity {
         if ("it_research".equals(name)) { startActivity(new Intent(this, MedSearchActivity.class)); return; }
         if ("it_plan".equals(name)) { startActivity(new Intent(this, PlanActivity.class)); return; }
         if ("it_anat3d".equals(name)) { startActivity(new Intent(this, AnatomyActivity.class)); return; }
+        if ("it_drugs".equals(name) || "it_drugsearch".equals(name) || "it_drugguide".equals(name)) {
+            startActivity(new Intent(this, DrugsActivity.class));
+            return;
+        }
+        if ("it_tgbots".equals(name)) { startActivity(new Intent(this, TelegramActivity.class)); return; }
         if ("it_appearance".equals(name) || "it_look".equals(name)) {
             startActivity(new Intent(this, SettingsActivity.class));
             return;

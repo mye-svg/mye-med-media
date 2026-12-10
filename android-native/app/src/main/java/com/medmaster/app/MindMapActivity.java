@@ -97,20 +97,20 @@ public class MindMapActivity extends BaseActivity {
                     if (kids.getChildCount() == 0) {
                         for (int j = 0; j < ch.parts.size(); j++) {
                             Repo.Part p = ch.parts.get(j);
-                            TextView pt = new TextView(this);
+                            TextView pt = new TextView(MindMapActivity.this);
                             pt.setText("  ├ " + p.nameEn);
                             pt.setTextSize(13);
-                            pt.setTextColor(Theme.dim(this));
-                            pt.setPadding(Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8));
+                            pt.setTextColor(Theme.dim(MindMapActivity.this));
+                            pt.setPadding(Ui.dp(MindMapActivity.this, 10), Ui.dp(MindMapActivity.this, 8), Ui.dp(MindMapActivity.this, 10), Ui.dp(MindMapActivity.this, 8));
                             kids.addView(pt);
                             for (int k = 0; k < p.lessonTitles.size() && k < 8; k++) {
-                                TextView lt = new TextView(this);
+                                TextView lt = new TextView(MindMapActivity.this);
                                 String[] t = p.lessonTitles.get(k);
                                 String title = t.length > 0 && t[0] != null && t[0].length() > 0 ? t[0] : (t.length > 1 ? t[1] : "");
                                 lt.setText("  │   · " + title);
                                 lt.setTextSize(12);
-                                lt.setTextColor(Theme.faint(this));
-                                lt.setPadding(Ui.dp(this, 18), Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4));
+                                lt.setTextColor(Theme.faint(MindMapActivity.this));
+                                lt.setPadding(Ui.dp(MindMapActivity.this, 18), Ui.dp(MindMapActivity.this, 4), Ui.dp(MindMapActivity.this, 4), Ui.dp(MindMapActivity.this, 4));
                                 kids.addView(lt);
                             }
                         }
