@@ -226,4 +226,8 @@
     <string name="chip_dis">Diseases</string>
     <string name="chip_practical">Practical</string>
     <string name="chip_practical_body">On the site, Practical shows each part\'s case cards and practical images. In the native app those cards open inside the part (the Cards button); the standalone Practical screen is coming in a later update.</string>
+    <string name="practical_title">Practical</string>
+    <string name="practical_sub">Case cards and practical images - offline</string>
+    <string name="practical_search">Search the cards: question, answer or part name</string>
+    <string name="practical_count">%1$d practical cards</string>
 </resources>

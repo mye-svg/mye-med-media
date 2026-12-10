@@ -231,4 +231,8 @@
     <string name="chip_dis">الأمراض</string>
     <string name="chip_practical">العملي</string>
     <string name="chip_practical_body">العملي في الموقع بيعرض كروت الحالات والصور العملية لكل جزء. في النسخة الأصلية الكروت دي بتفتح من داخل الجزء (زر الكروت)، وشاشة «العملي» المستقلة جاية في تحديث قادم.</string>
+    <string name="practical_title">العملي</string>
+    <string name="practical_sub">كروت الحالات والصور العملية · أوفلاين</string>
+    <string name="practical_search">ابحث في الكروت: السؤال أو الإجابة أو اسم الجزء</string>
+    <string name="practical_count">%1$d كارت عملي</string>
 </resources>

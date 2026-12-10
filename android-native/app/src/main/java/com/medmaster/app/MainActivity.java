@@ -214,7 +214,7 @@ public class MainActivity extends BaseActivity {
 
     private void buildChips() {
         chip(chips, getString(R.string.chip_practical), new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.chip_practical, R.string.chip_practical_body); }
+            @Override public void onClick(View v) { startActivity(new Intent(MainActivity.this, PracticalActivity.class)); }
         });
         chip(chips, getString(R.string.chip_modules), new View.OnClickListener() {
             @Override public void onClick(View v) { jump(rows); }
@@ -538,6 +538,8 @@ public class MainActivity extends BaseActivity {
                 i.putExtra("check", src.getBooleanExtra("check", false));
                 i.putExtra("download", src.getBooleanExtra("download", false));
             }
+        } else if ("practical".equals(screen)) {
+            i = new Intent(this, PracticalActivity.class);
         } else if ("soon".equals(screen)) {
             i = SoonActivity.intent(this, getString(R.string.mi_cards), getString(R.string.mi_cards_body));
         } else if ("menu".equals(screen)) {

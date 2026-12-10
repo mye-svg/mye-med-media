@@ -191,6 +191,13 @@ sleep 6
 shot 29-soon.png
 smoke 29-soon
 
+# العملي: the practical cards, with the search box and the section filters
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen practical
+sleep 14
+shot 30-practical.png
+smoke 30-practical
+
 # offline: cut the network, reopen the same part, the pictures come from the disk cache
 adb shell svc wifi disable || true
 adb shell svc data disable || true
