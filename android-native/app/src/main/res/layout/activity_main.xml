@@ -1,93 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The whole home page is one scroll: wordmark, numbers, tools, the six sections, the footer.
+     Nothing sits in its own little viewport, so no row is ever cut in half by the bottom nav. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="@color/bg">
 
-    <LinearLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="bottom"
-        android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="18dp">
-
-        <TextView
-            android:id="@+id/word"
-            android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:fontFamily="sans-serif-condensed" android:textStyle="bold"
-            android:textColor="@color/text" android:textSize="46sp"
-            android:text="MYE_N" />
-
-        <TextView
-            android:id="@+id/lang"
-            android:layout_width="wrap_content" android:layout_height="36dp"
-            android:layout_marginEnd="8dp" android:gravity="center"
-            android:paddingStart="10dp" android:paddingEnd="10dp"
-            android:textColor="@color/accent" android:textSize="12sp"
-            android:text="@string/lang_switch_to" />
-
-        <ImageButton
-            android:id="@+id/h_action"
-            android:layout_width="36dp" android:layout_height="36dp"
-            android:background="@null" android:scaleType="centerInside"
-            android:src="@drawable/ic_search" android:contentDescription="search" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/tag"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingBottom="12dp"
-        android:textColor="@color/text_faint" android:textSize="11sp"
-        android:text="@string/app_tag" />
-
-    <View
-        android:layout_width="match_parent" android:layout_height="6dp"
-        android:layout_marginStart="16dp" android:layout_marginEnd="16dp"
-        android:background="@drawable/bg_grad" />
-
-    <TextView
-        android:id="@+id/lead"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="16dp"
-        android:textColor="@color/text_dim" android:textSize="13sp"
-        android:lineSpacingMultiplier="1.5" />
-
-    <LinearLayout
-        android:id="@+id/stats"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp"
-        android:paddingTop="16dp" />
-
-    <LinearLayout
-        android:id="@+id/tools"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp"
-        android:paddingTop="16dp" android:paddingBottom="6dp" />
-
-    <FrameLayout
+    <ScrollView
+        android:id="@+id/scroll"
         android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:layout_marginBottom="6dp">
+        android:layout_weight="1" android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingBottom="@dimen/nav_inset">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/list"
-            android:layout_width="match_parent" android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingBottom="@dimen/nav_inset" />
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-        <View
-            android:layout_width="match_parent" android:layout_height="26dp"
-            android:layout_gravity="top"
-            android:background="@drawable/bg_fade_top" />
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="bottom"
+                android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="18dp">
 
-        <View
-            android:layout_width="match_parent" android:layout_height="26dp"
-            android:layout_gravity="bottom"
-            android:background="@drawable/bg_fade_bottom" />
-    </FrameLayout>
+                <TextView
+                    android:id="@+id/word"
+                    android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-condensed" android:textStyle="bold"
+                    android:textColor="@color/text" android:textSize="46sp"
+                    android:text="MYE_N" />
 
-    <TextView
-        android:id="@+id/foot"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:padding="12dp" android:gravity="center"
-        android:textColor="@color/text_faint" android:textSize="10sp" />
+                <TextView
+                    android:id="@+id/lang"
+                    android:layout_width="wrap_content" android:layout_height="36dp"
+                    android:layout_marginEnd="8dp" android:gravity="center"
+                    android:paddingStart="10dp" android:paddingEnd="10dp"
+                    android:textColor="@color/accent" android:textSize="12sp"
+                    android:text="@string/lang_switch_to" />
+
+                <ImageButton
+                    android:id="@+id/h_action"
+                    android:layout_width="36dp" android:layout_height="36dp"
+                    android:background="@null" android:scaleType="centerInside"
+                    android:src="@drawable/ic_search" android:contentDescription="search" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tag"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingBottom="12dp"
+                android:textColor="@color/text_faint" android:textSize="11sp"
+                android:text="@string/app_tag" />
+
+            <View
+                android:layout_width="match_parent" android:layout_height="6dp"
+                android:layout_marginStart="16dp" android:layout_marginEnd="16dp"
+                android:background="@drawable/bg_grad" />
+
+            <TextView
+                android:id="@+id/lead"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="16dp"
+                android:textColor="@color/text_dim" android:textSize="13sp"
+                android:lineSpacingMultiplier="1.5" />
+
+            <LinearLayout
+                android:id="@+id/stats"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp"
+                android:paddingTop="16dp" />
+
+            <LinearLayout
+                android:id="@+id/tools"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp"
+                android:paddingTop="16dp" android:paddingBottom="10dp" />
+
+            <LinearLayout
+                android:id="@+id/rows"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/foot"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:padding="12dp" android:gravity="center"
+                android:textColor="@color/text_faint" android:textSize="10sp" />
+        </LinearLayout>
+    </ScrollView>
 
     <include layout="@layout/view_bottomnav" />
 </LinearLayout>

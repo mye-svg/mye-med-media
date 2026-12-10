@@ -21,7 +21,6 @@ import java.util.Locale;
 /** Home: wordmark, the numbers, the tools row and the numbered index of sections. */
 public class MainActivity extends BaseActivity {
 
-    private SectionAdapter adapter;
     private BroadcastReceiver receiver;
     private boolean routed;
 
@@ -61,27 +60,16 @@ public class MainActivity extends BaseActivity {
         Ui.bottomNav(this, "home");
         buildTools();
 
-        RecyclerView list = (RecyclerView) findViewById(R.id.list);
-        list.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new SectionAdapter(new SectionAdapter.Listener() {
-            @Override public void onClick(Repo.Section s) {
-                Intent i = new Intent(MainActivity.this, SubjectsActivity.class);
-                i.putExtra("section", s.id);
-                startActivity(i);
-            }
-        });
-        list.setAdapter(adapter);
-
         final Repo repo = Repo.get(this);
         repo.start();
-        adapter.set(repo.sections());
+        fillRows(repo.sections());
 
         final TextView foot = (TextView) findViewById(R.id.foot);
         foot.setText("v" + versionName());
 
         repo.withIndex(new Repo.Ready() {
             @Override public void onReady() {
-                adapter.set(repo.sections());
+                fillRows(repo.sections());
                 int parts = 0, subs = 0;
                 for (int i = 0; i < repo.sections().size(); i++) {
                     Repo.Section s = repo.sections().get(i);
@@ -96,6 +84,33 @@ public class MainActivity extends BaseActivity {
 
         receiver = Updater.receiver(this);
         Updater.check(this);
+    }
+
+    /** the six sections, drawn straight into the page instead of into their own scrolling box */
+    private void fillRows(java.util.List<Repo.Section> secs) {
+        LinearLayout rows = (LinearLayout) findViewById(R.id.rows);
+        if (rows == null) return;
+        rows.removeAllViews();
+        for (int i = 0; i < secs.size(); i++) {
+            final Repo.Section s = secs.get(i);
+            View v = getLayoutInflater().inflate(R.layout.item_section, rows, false);
+            TextView no = (TextView) v.findViewById(R.id.no);
+            no.setText(String.format(Locale.US, "%02d", i + 1));
+            no.setTypeface(Theme.display(this));
+            ((TextView) v.findViewById(R.id.name_ar)).setText(s.nameAr);
+            ((TextView) v.findViewById(R.id.name_en)).setText(s.nameEn);
+            TextView count = (TextView) v.findViewById(R.id.count);
+            count.setText(String.valueOf(s.subjects.size()));
+            count.setTypeface(Theme.display(this));
+            v.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View view) {
+                    Intent i2 = new Intent(MainActivity.this, SubjectsActivity.class);
+                    i2.putExtra("section", s.id);
+                    startActivity(i2);
+                }
+            });
+            rows.addView(v);
+        }
     }
 
     private void showNumbers(int sections, int subjects, int parts) {
