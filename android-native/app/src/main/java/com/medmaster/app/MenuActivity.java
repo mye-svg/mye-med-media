@@ -161,12 +161,12 @@ public class MenuActivity extends BaseActivity {
         if (name.equals("الأمراض")) { glossary("disease"); return; }
         if (name.equals("استوديو الفيديو")) { go(VideoStudioActivity.class); return; }
         if (name.equals("صانع الاستيكر")) { go(StickerActivity.class); return; }
-        if (name.equals("ويندوز")) { link(name, Links.WINDOWS); return; }
+        if (name.equals("ويندوز")) { go(WindowsActivity.class); return; }
         if (name.equals("الموقع والبود")) { link(name, Links.PODCAST); return; }
-        if (name.equals("فيديوهات الدروس")) { link(name, Links.LESSON_VIDEOS); return; }
-        if (name.equals("فيديوهات سكينة")) { link(name, Links.SAKEENA); return; }
-        if (name.equals("قصص رعب")) { link(name, Links.HORROR); return; }
-        if (name.equals("قصص الأنبياء")) { link(name, Links.PROPHETS); return; }
+        if (name.equals("فيديوهات الدروس")) { catalog("lessons"); return; }
+        if (name.equals("فيديوهات سكينة")) { catalog("sakina"); return; }
+        if (name.equals("قصص رعب")) { catalog("drama"); return; }
+        if (name.equals("قصص الأنبياء")) { catalog("prophets"); return; }
         if (name.equals("المساعد الذكي") || name.equals("نماذج الذكاء")) { link(name, Links.ASSISTANT); return; }
         startActivity(SoonActivity.intent(this, name, getString(R.string.soon_body)));
     }
@@ -180,6 +180,12 @@ public class MenuActivity extends BaseActivity {
     private void quran(String mode) {
         Intent i = new Intent(this, QuranActivity.class);
         i.putExtra(QuranActivity.MODE, mode);
+        startActivity(i);
+    }
+
+    private void catalog(String mode) {
+        Intent i = new Intent(this, CatalogActivity.class);
+        i.putExtra(CatalogActivity.MODE, mode);
         startActivity(i);
     }
 

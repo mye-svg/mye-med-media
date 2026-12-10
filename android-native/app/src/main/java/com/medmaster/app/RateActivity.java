@@ -38,6 +38,10 @@ public class RateActivity extends BaseActivity {
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + getPackageName())));
                 } catch (Throwable t) {
+                    if (!Links.live(Links.STORE)) {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Links.SITE)));
+                        return;
+                    }
                     try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName()))); }
                     catch (Throwable t2) {
                         android.widget.Toast.makeText(RateActivity.this,

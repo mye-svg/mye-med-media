@@ -639,11 +639,11 @@ public class MainActivity extends BaseActivity {
             i = new Intent(this, VideoStudioActivity.class);
         } else if ("sticker".equals(screen)) {
             i = new Intent(this, StickerActivity.class);
+        } else if ("catalog".equals(screen)) {
+            i = new Intent(this, CatalogActivity.class);
+            if (src != null) i.putExtra(CatalogActivity.MODE, src.getStringExtra("mode"));
         } else if ("windows".equals(screen)) {
-            i = new Intent(this, LinkActivity.class);
-            i.putExtra(LinkActivity.TITLE_AR, "ويندوز");
-            i.putExtra(LinkActivity.TITLE_EN, "Windows");
-            i.putExtra(LinkActivity.URL, Links.WINDOWS);
+            i = new Intent(this, WindowsActivity.class);
         } else if ("qibla".equals(screen)) {
             i = new Intent(this, QiblaActivity.class);
         } else if ("search".equals(screen)) {

@@ -363,3 +363,18 @@ for i in $(seq -w 1 14); do
 done
 shot "71-menu-end.png"
 smoke 71-menu-end
+
+# the four manifest-driven lists and the desktop download
+for m in lessons sakina prophets drama; do
+  adb shell am force-stop com.medmaster.app
+  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen catalog --es mode "$m"
+  sleep 9
+  shot "80-$m.png"
+  smoke "80-$m"
+done
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen windows
+sleep 5
+shot "81-windows.png"
+smoke 81-windows
