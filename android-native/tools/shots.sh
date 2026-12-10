@@ -11,59 +11,80 @@ mkdir -p "$OUT"
 
 APK=$(ls "$W"/mye-n-native-"$VER".apk | head -1)
 echo "apk=$APK"
+adb logcat -c || true
 adb install -r "$APK"
 adb shell pm list packages | grep com.medmaster.app
 
 shot() { adb exec-out screencap -p > "$OUT/$1"; }
 
+# after every launch: if the process is gone the screen is the launcher, not the app
+smoke() {
+  local p
+  p="$(adb shell pidof com.medmaster.app || true)"
+  if [ -z "$p" ]; then
+    echo "APP NOT RUNNING after $1"
+    adb logcat -d -s AndroidRuntime:E | tail -60
+  fi
+}
+
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity
 sleep 10
 shot 1-home.png
+smoke 1-home
 
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen subjects --es section bms
 sleep 5
 shot 2-subjects.png
+smoke 2-subjects
 
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen chapters --es subj anat
 sleep 5
 shot 3-chapters.png
+smoke 3-chapters
 
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen part --es subj anat --ei chap 1 --ei part 1
 sleep 12
 shot 4-part-cards.png
+smoke 4-part-cards
 
 adb shell input swipe 540 1500 540 500 400
 sleep 3
 shot 5-part-scrolled.png
+smoke 5-part-scrolled
 
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen search --es q clavicle
 sleep 6
 shot 6-search.png
+smoke 6-search
 
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen lessons --es subj anat --ei chap 1 --ei part 1
 sleep 6
 shot 8-lessons.png
+smoke 8-lessons
 
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen pdf --es subj anat --ei chap 1 --ei part 1
 sleep 14
 shot 9-pdf.png
+smoke 9-pdf
 
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen audio --ei track 0
 sleep 8
 shot 10-audio.png
+smoke 10-audio
 
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen update --ez probe true --ez check true
 sleep 8
 shot 11-update.png
+smoke 11-update
 
 # offline: cut the network, reopen the same part, the pictures come from the disk cache
 adb shell svc wifi disable || true
@@ -73,7 +94,8 @@ adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen part --es subj anat --ei chap 1 --ei part 1
 sleep 10
 shot 7-part-offline.png
+smoke 7-part-offline
 adb shell svc wifi enable || true
 
-adb logcat -d -s MYE_REPO:W MYE_IMG:W MYE_UPDATER:W MYE_PDF:W MYE_AUDIO:W > "$OUT/logcat.txt" || true
+adb logcat -d -s AndroidRuntime:E MYE_REPO:W MYE_IMG:W MYE_UPDATER:W MYE_PDF:W MYE_AUDIO:W > "$OUT/logcat.txt" || true
 ls -l "$OUT"

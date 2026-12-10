@@ -38,6 +38,10 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
+    androidResources {
+        noCompress 'mp3', 'pdf'
+    }
+
     packagingOptions {
         jniLibs { useLegacyPackaging true }
     }

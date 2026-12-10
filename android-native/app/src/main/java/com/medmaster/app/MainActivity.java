@@ -32,7 +32,7 @@ public class MainActivity extends Activity {
         TextView word = (TextView) findViewById(R.id.word);
         word.setTypeface(Theme.display(this));
         SpannableString mark = new SpannableString("MYE_N");
-        mark.setSpan(new ForegroundColorSpan(Theme.accent(this)), 4, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        mark.setSpan(new ForegroundColorSpan(Theme.accent(this)), 4, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         word.setText(mark);
 
         Ui.action(this, new View.OnClickListener() {
