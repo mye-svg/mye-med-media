@@ -392,7 +392,7 @@ shot "81-windows.png"
 smoke 81-windows
 
 # Playback: a real mp4 from the live manifest, two frames apart, plus the audio state.
-MP4=$(curl -sSL --fail https://mye-med.pages.dev/data/sakina-videos.json \
+MP4=$(curl -sSL --fail --max-time 30 https://mye-med.pages.dev/data/sakina-videos.json \
   | jq -r '[.. | objects | select(.src? and (.src|startswith("http"))) | .src][0]' || true)
 if [ -n "$MP4" ] && [ "$MP4" != "null" ]; then
   echo "playback url=$MP4"
