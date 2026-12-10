@@ -9,21 +9,25 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
- * Home. It carries every control the old app's home had: the top bar (home, search, progress,
- * theme, text size, font, update, language, notifications, menu, badges), the daily-goal hero,
- * the streak/level card, the seven quick chips, "continue where you stopped", the section filters,
- * the section rows, progress and backup.
+ * Home, rebuilt to carry every control the live home has, in the same order: the top bar, the
+ * counters header, the streak/level card, the ten quick chips, "continue where you stopped",
+ * the filter chips, the modules and rounds blocks, the postgraduate and favorites blocks, the
+ * progress/backup buttons and the foot.
+ *
+ * The daily-goal card is deliberately absent: Mohammed asked for it to be removed from the design.
  */
 public class MainActivity extends BaseActivity {
 
-    private LinearLayout rows, cont, chips, topbar, hero, statsCard, more, filters;
+    private LinearLayout rows, rows2, extra, cont, chips, topbar, statsCard, more, filters, head;
     private ScrollView scroll;
     private BroadcastReceiver receiver;
     private boolean routed;
     private String filter = "all";
+    private Repo repo;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -39,39 +43,32 @@ public class MainActivity extends BaseActivity {
 
         topbar = (LinearLayout) findViewById(R.id.topbar);
         scroll = (ScrollView) findViewById(R.id.scroll);
-        hero = (LinearLayout) findViewById(R.id.hero);
+        head = (LinearLayout) findViewById(R.id.head);
         statsCard = (LinearLayout) findViewById(R.id.stats_card);
         chips = (LinearLayout) findViewById(R.id.chips);
         cont = (LinearLayout) findViewById(R.id.cont);
         filters = (LinearLayout) findViewById(R.id.filters);
         rows = (LinearLayout) findViewById(R.id.rows);
+        rows2 = (LinearLayout) findViewById(R.id.rows2);
+        extra = (LinearLayout) findViewById(R.id.extra);
         more = (LinearLayout) findViewById(R.id.more);
 
         buildTopBar();
-        buildHero();
+        buildHead();
         buildStats();
         buildChips();
         buildFilters();
         buildMore();
 
-        final Repo repo = Repo.get(this);
+        repo = Repo.get(this);
         repo.start();
         fill(repo.sections());
         fillContinue();
 
-        final TextView foot = (TextView) findViewById(R.id.foot);
-        foot.setText("v" + versionName());
         repo.withIndex(new Repo.Ready() {
             @Override public void onReady() {
+                buildHead();
                 fill(repo.sections());
-                int parts = 0, subs = 0;
-                for (int i = 0; i < repo.sections().size(); i++) {
-                    Repo.Section s = repo.sections().get(i);
-                    subs += s.subjects.size();
-                    for (int j = 0; j < s.subjects.size(); j++) parts += s.subjects.get(j).parts;
-                }
-                foot.setText(getString(R.string.foot_line, versionName(), subs,
-                        String.format(Locale.US, "%,d", parts)));
                 route();
             }
         });
@@ -79,6 +76,8 @@ public class MainActivity extends BaseActivity {
         receiver = Updater.receiver(this);
         Updater.check(this);
     }
+
+    // ---------------------------------------------------------------- top bar
 
     private void buildTopBar() {
         addIcon("\uD83C\uDFE0", getString(R.string.tb_home), new View.OnClickListener() {
@@ -129,55 +128,39 @@ public class MainActivity extends BaseActivity {
         topbar.addView(t);
     }
 
-    private void buildHero() {
+    // ---------------------------------------------------------------- header counters
+
+    private void buildHead() {
+        head.removeAllViews();
         TextView eyebrow = new TextView(this);
         eyebrow.setText("MYE_N");
         eyebrow.setTextColor(Theme.accent(this));
-        eyebrow.setTextSize(11);
+        eyebrow.setTextSize(12);
         eyebrow.setTypeface(Theme.display(this));
-        hero.addView(eyebrow);
+        head.addView(eyebrow);
 
-        TextView title = new TextView(this);
-        title.setText(R.string.hero_goal);
-        title.setTextColor(Theme.text(this));
-        title.setTextSize(26);
-        title.setTypeface(Theme.display(this));
-        title.setPadding(0, Ui.dp(this, 6), 0, 0);
-        hero.addView(title);
+        int secs = repo == null ? 0 : repo.sections().size();
+        int subs = 0, parts = 0;
+        if (repo != null) for (int i = 0; i < repo.sections().size(); i++) {
+            Repo.Section s = repo.sections().get(i);
+            subs += s.subjects.size();
+            for (int j = 0; j < s.subjects.size(); j++) parts += s.subjects.get(j).parts;
+        }
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        head.addView(row);
+        Ui.stat(this, row, secs, getString(R.string.stat_sections));
+        Ui.stat(this, row, subs, getString(R.string.stat_subjects));
+        Ui.stat(this, row, parts, getString(R.string.stat_parts));
 
         TextView sub = new TextView(this);
-        sub.setText(R.string.hero_goal_sub);
-        sub.setTextColor(Theme.dim(this));
-        sub.setTextSize(13);
-        sub.setPadding(0, Ui.dp(this, 6), 0, 0);
-        hero.addView(sub);
-
-        TextView open = new TextView(this);
-        open.setText(R.string.hero_open);
-        open.setTextColor(Theme.bg(this));
-        open.setTypeface(Theme.display(this));
-        open.setTextSize(15);
-        open.setGravity(Gravity.CENTER);
-        open.setBackground(Theme.pill(this, Theme.accent(this)));
-        open.setPadding(Ui.dp(this, 18), Ui.dp(this, 12), Ui.dp(this, 18), Ui.dp(this, 12));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = Ui.dp(this, 14);
-        open.setLayoutParams(lp);
-        open.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                String[][] rec = Recent.list(MainActivity.this);
-                if (rec.length > 0) {
-                    Intent i = new Intent(MainActivity.this, ChaptersActivity.class);
-                    i.putExtra("subject", rec[0][2]);
-                    startActivity(i);
-                } else {
-                    openSection("bms");
-                }
-            }
-        });
-        hero.addView(open);
+        sub.setText(R.string.app_tag);
+        sub.setTextColor(Theme.faint(this));
+        sub.setTextSize(12);
+        head.addView(sub);
     }
+
+    // ---------------------------------------------------------------- stats card
 
     private void buildStats() {
         LinearLayout row = new LinearLayout(this);
@@ -187,26 +170,60 @@ public class MainActivity extends BaseActivity {
         Ui.stat(this, row, 1, getString(R.string.stat_level));
         Ui.stat(this, row, 0, getString(R.string.stat_focus));
 
+        TextView xp = new TextView(this);
+        xp.setText(getString(R.string.xp_next, 50, 2));
+        xp.setTextColor(Theme.dim(this));
+        xp.setTextSize(12);
+        xp.setPadding(0, Ui.dp(this, 8), 0, 0);
+        statsCard.addView(xp);
+
         TextView badges = new TextView(this);
-        badges.setText(getString(R.string.badges_show, 0, 7));
+        badges.setText(getString(R.string.badges_show, 0, 7) + " \u25BE");
         badges.setTextColor(Theme.accent(this));
         badges.setTextSize(13);
-        badges.setPadding(0, Ui.dp(this, 12), 0, 0);
+        badges.setPadding(0, Ui.dp(this, 10), 0, 0);
         badges.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { soon(R.string.tb_badges, R.string.tb_badges_body); }
         });
         statsCard.addView(badges);
+
+        LinearLayout locks = new LinearLayout(this);
+        locks.setOrientation(LinearLayout.HORIZONTAL);
+        locks.setPadding(0, Ui.dp(this, 6), 0, 0);
+        statsCard.addView(locks);
+        lock(locks, R.string.badge_quiz1);
+        lock(locks, R.string.badge_quiz10);
+        lock(locks, R.string.badge_streak30);
     }
+
+    private void lock(LinearLayout host, int label) {
+        TextView t = new TextView(this);
+        t.setText("\uD83D\uDD12 " + getString(label));
+        t.setTextSize(11);
+        t.setTextColor(Theme.faint(this));
+        t.setPadding(Ui.dp(this, 10), Ui.dp(this, 6), Ui.dp(this, 10), Ui.dp(this, 6));
+        t.setBackground(Theme.pill(this, Theme.surface2(this)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMarginEnd(Ui.dp(this, 6));
+        t.setLayoutParams(lp);
+        host.addView(t);
+    }
+
+    // ---------------------------------------------------------------- strips
 
     private void buildChips() {
         chip(chips, getString(R.string.chip_modules), new View.OnClickListener() {
-            @Override public void onClick(View v) { openSection("bms"); }
+            @Override public void onClick(View v) { jump(rows); }
         });
         chip(chips, getString(R.string.chip_rounds), new View.OnClickListener() {
-            @Override public void onClick(View v) { openSection("rounds"); }
+            @Override public void onClick(View v) { jump(rows2); }
         });
         chip(chips, getString(R.string.chip_fav), new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.chip_fav, R.string.chip_fav_body); }
+            @Override public void onClick(View v) { jump(extra); }
+        });
+        chip(chips, getString(R.string.chip_dis), new View.OnClickListener() {
+            @Override public void onClick(View v) { soon(R.string.chip_dis, R.string.mi_dis_body); }
         });
         chip(chips, getString(R.string.chip_drama), new View.OnClickListener() {
             @Override public void onClick(View v) { soon(R.string.chip_drama, R.string.chip_drama_body); }
@@ -219,6 +236,12 @@ public class MainActivity extends BaseActivity {
         });
         chip(chips, getString(R.string.chip_qbank), new View.OnClickListener() {
             @Override public void onClick(View v) { soon(R.string.chip_qbank, R.string.chip_qbank_body); }
+        });
+        chip(chips, getString(R.string.chip_usmle), new View.OnClickListener() {
+            @Override public void onClick(View v) { soon(R.string.chip_usmle, R.string.chip_usmle_body); }
+        });
+        chip(chips, getString(R.string.chip_usmle_q), new View.OnClickListener() {
+            @Override public void onClick(View v) { soon(R.string.chip_usmle_q, R.string.chip_usmle_q_body); }
         });
     }
 
@@ -243,41 +266,69 @@ public class MainActivity extends BaseActivity {
                     filter = key;
                     filters.removeAllViews();
                     buildFilters();
-                    fill(Repo.get(MainActivity.this).sections());
+                    fill(repo == null ? Repo.get(MainActivity.this).sections() : repo.sections());
                 }
             });
             filters.addView(t);
         }
     }
 
-    private void fill(java.util.List<Repo.Section> secs) {
+    // ---------------------------------------------------------------- blocks
+
+    private void fill(List<Repo.Section> secs) {
         if (rows == null) return;
         rows.removeAllViews();
-        int shown = 0;
+        rows2.removeAllViews();
+        extra.removeAllViews();
+
+        heading(rows, R.string.sec_modules_title);
+        heading(rows2, R.string.sec_rounds_title);
+        int n = 0;
         for (int i = 0; i < secs.size(); i++) {
             final Repo.Section s = secs.get(i);
+            if ("path".equals(s.id)) continue;          // the site hides path on the home too
             if (!matches(s.id)) continue;
-            shown++;
-            View v = getLayoutInflater().inflate(R.layout.item_section, rows, false);
-            TextView no = (TextView) v.findViewById(R.id.no);
-            no.setText(String.format(Locale.US, "%02d", shown));
-            no.setTypeface(Theme.display(this));
-            ((TextView) v.findViewById(R.id.name_ar)).setText(s.nameAr);
-            ((TextView) v.findViewById(R.id.name_en)).setText(s.nameEn);
-            TextView count = (TextView) v.findViewById(R.id.count);
-            count.setText(String.valueOf(s.subjects.size()));
-            count.setTypeface(Theme.display(this));
-            v.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View view) { openSection(s.id); }
-            });
-            rows.addView(v);
+            n++;
+            LinearLayout host = ("bms".equals(s.id) || "sys".equals(s.id)) ? rows : rows2;
+            sectionRow(host, n, s);
         }
+
+        heading(extra, R.string.sec_pg_title);
+        card(extra, getString(R.string.sec_pg_title), getString(R.string.pg_card_sub), new View.OnClickListener() {
+            @Override public void onClick(View v) { soon(R.string.sec_pg_title, R.string.pg_card_body); }
+        });
+        heading(extra, R.string.sec_fav_title);
+        TextView none = new TextView(this);
+        none.setText(R.string.fav_empty);
+        none.setTextColor(Theme.faint(this));
+        none.setTextSize(13);
+        none.setPadding(Ui.dp(this, 16), Ui.dp(this, 4), Ui.dp(this, 16), Ui.dp(this, 14));
+        extra.addView(none);
+    }
+
+    private void sectionRow(LinearLayout host, int no, final Repo.Section s) {
+        int chapters = 0, parts = 0;
+        for (int j = 0; j < s.subjects.size(); j++) {
+            chapters += s.subjects.get(j).chapters;
+            parts += s.subjects.get(j).parts;
+        }
+        View v = getLayoutInflater().inflate(R.layout.item_section, host, false);
+        TextView num = (TextView) v.findViewById(R.id.no);
+        num.setText(String.format(Locale.US, "%02d", no));
+        num.setTypeface(Theme.display(this));
+        ((TextView) v.findViewById(R.id.name_ar)).setText(s.nameAr);
+        ((TextView) v.findViewById(R.id.name_en)).setText(s.nameEn);
+        ((TextView) v.findViewById(R.id.count)).setText(getString(R.string.sec_count, s.subjects.size(), chapters));
+        v.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) { openSection(s.id); }
+        });
+        host.addView(v);
     }
 
     private boolean matches(String id) {
         if ("all".equals(filter)) return true;
-        if ("basic".equals(filter)) return "bms".equals(id) || "path".equals(id);
-        if ("modules".equals(filter)) return "sys".equals(id);
+        if ("basic".equals(filter)) return "bms".equals(id) || "sys".equals(id) || "path".equals(id);
+        if ("modules".equals(filter)) return "bms".equals(id) || "sys".equals(id) || "pgm".equals(id);
         return "rounds".equals(id) || "intern".equals(id);
     }
 
@@ -286,20 +337,24 @@ public class MainActivity extends BaseActivity {
         cont.removeAllViews();
         String[][] rec = Recent.list(this);
         if (rec.length == 0) return;
-        TextView h = new TextView(this);
-        h.setText(R.string.continue_title);
-        h.setTextColor(Theme.accent(this));
-        h.setTextSize(12);
-        h.setTypeface(Theme.display(this));
-        h.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 4));
-        cont.addView(h);
+        heading(cont, R.string.continue_title);
+        LinearLayout strip = new LinearLayout(this);
+        strip.setOrientation(LinearLayout.HORIZONTAL);
+        strip.setPadding(Ui.dp(this, 16), 0, Ui.dp(this, 16), 0);
+        cont.addView(strip);
         for (int i = 0; i < rec.length; i++) {
             final String subject = rec[i][2];
             TextView t = new TextView(this);
             t.setText(rec[i][0]);
             t.setTextColor(Theme.text(this));
-            t.setTextSize(15);
-            t.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 12));
+            t.setTextSize(14);
+            t.setMaxWidth(Ui.dp(this, 190));
+            t.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
+            t.setBackground(Theme.card(this));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(Ui.dp(this, 10));
+            t.setLayoutParams(lp);
             t.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     Intent i2 = new Intent(MainActivity.this, ChaptersActivity.class);
@@ -307,30 +362,98 @@ public class MainActivity extends BaseActivity {
                     startActivity(i2);
                 }
             });
-            cont.addView(t);
+            strip.addView(t);
         }
     }
 
     private void buildMore() {
-        moreRow(getString(R.string.more_progress), new View.OnClickListener() {
+        heading(more, R.string.sec_prog_title);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(Ui.dp(this, 16), Ui.dp(this, 4), Ui.dp(this, 16), Ui.dp(this, 10));
+        more.addView(row);
+        pillButton(row, R.string.more_progress, new View.OnClickListener() {
             @Override public void onClick(View v) { startActivity(new Intent(MainActivity.this, AccountActivity.class)); }
         });
-        moreRow(getString(R.string.more_export), new View.OnClickListener() {
+        pillButton(row, R.string.more_export, new View.OnClickListener() {
             @Override public void onClick(View v) { soon(R.string.more_export, R.string.more_backup_body); }
         });
-        moreRow(getString(R.string.more_import), new View.OnClickListener() {
+        pillButton(row, R.string.more_import, new View.OnClickListener() {
             @Override public void onClick(View v) { soon(R.string.more_import, R.string.more_backup_body); }
         });
+
+        TextView foot = new TextView(this);
+        foot.setText("v" + versionName() + " \u00b7 " + getString(R.string.offline) + " \u00b7 ");
+        foot.append(clickable(getString(R.string.foot_update)));
+        foot.setTextColor(Theme.faint(this));
+        foot.setTextSize(11);
+        foot.setGravity(Gravity.CENTER);
+        foot.setPadding(Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 18));
+        more.addView(foot);
     }
 
-    private void moreRow(String label, View.OnClickListener l) {
+    private CharSequence clickable(String label) {
+        android.text.SpannableString s = new android.text.SpannableString(label);
+        s.setSpan(new android.text.style.ClickableSpan() {
+            @Override public void onClick(View w) { startActivity(new Intent(MainActivity.this, UpdateActivity.class)); }
+            @Override public void updateDrawState(android.text.TextPaint tp) {
+                tp.setColor(Theme.accent(MainActivity.this));
+                tp.setUnderlineText(true);
+            }
+        }, 0, label.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return s;
+    }
+
+    private void heading(LinearLayout host, int textRes) {
+        TextView h = new TextView(this);
+        h.setText(textRes);
+        h.setTextColor(Theme.accent(this));
+        h.setTextSize(13);
+        h.setTypeface(Theme.display(this));
+        h.setPadding(Ui.dp(this, 16), Ui.dp(this, 18), Ui.dp(this, 16), Ui.dp(this, 6));
+        host.addView(h);
+    }
+
+    private void card(LinearLayout host, String title, String sub, View.OnClickListener l) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackground(Theme.card(this));
+        box.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.leftMargin = Ui.dp(this, 16);
+        lp.rightMargin = Ui.dp(this, 16);
+        lp.bottomMargin = Ui.dp(this, 10);
+        box.setLayoutParams(lp);
+        TextView t = new TextView(this);
+        t.setText(title);
+        t.setTextColor(Theme.text(this));
+        t.setTextSize(16);
+        t.setTypeface(Theme.display(this));
+        box.addView(t);
+        TextView s = new TextView(this);
+        s.setText(sub);
+        s.setTextColor(Theme.faint(this));
+        s.setTextSize(12);
+        s.setPadding(0, Ui.dp(this, 4), 0, 0);
+        box.addView(s);
+        box.setOnClickListener(l);
+        host.addView(box);
+    }
+
+    private void pillButton(LinearLayout row, int label, View.OnClickListener l) {
         TextView t = new TextView(this);
         t.setText(label);
-        t.setTextColor(Theme.dim(this));
-        t.setTextSize(14);
-        t.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14));
+        t.setTextSize(13);
+        t.setTextColor(Theme.text(this));
+        t.setPadding(Ui.dp(this, 14), Ui.dp(this, 9), Ui.dp(this, 14), Ui.dp(this, 9));
+        t.setBackground(Theme.pill(this, Theme.surface2(this)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMarginEnd(Ui.dp(this, 8));
+        t.setLayoutParams(lp);
         t.setOnClickListener(l);
-        more.addView(t);
+        row.addView(t);
     }
 
     private void chip(LinearLayout host, String label, View.OnClickListener l) {
@@ -346,6 +469,11 @@ public class MainActivity extends BaseActivity {
         t.setLayoutParams(lp);
         t.setOnClickListener(l);
         host.addView(t);
+    }
+
+    private void jump(View target) {
+        if (scroll == null || target == null) return;
+        scroll.smoothScrollTo(0, Math.max(0, target.getTop() - Ui.dp(this, 40)));
     }
 
     private void openSection(String id) {
@@ -370,9 +498,8 @@ public class MainActivity extends BaseActivity {
         if (routed) return;
         Intent it = getIntent();
         String screen = it == null ? null : it.getStringExtra("screen");
-        if (screen == null) { routed = true; return; }
         routed = true;
-        open(screen, it);
+        if (screen != null) open(screen, it);
     }
 
     private void open(String screen, Intent src) {

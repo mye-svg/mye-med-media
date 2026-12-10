@@ -203,4 +203,25 @@
     <string name="mi_backup">Backup</string>
     <string name="mi_backup_body">Backing up and restoring progress is coming in a later update.</string>
     <string name="mi_update">Update the app</string>
+    <string name="sec_modules_title">Modules</string>
+    <string name="sec_rounds_title">Rounds / Clinical</string>
+    <string name="sec_pg_title">Postgraduate specialties</string>
+    <string name="sec_fav_title">Favorites</string>
+    <string name="sec_prog_title">Your progress</string>
+    <string name="fav_empty">No favorites yet. Open any lesson and tap the star to add it here.</string>
+    <string name="xp_next">%1$d XP to level %2$d</string>
+    <string name="badge_quiz1">First quiz</string>
+    <string name="badge_quiz10">10 quizzes</string>
+    <string name="badge_streak30">30 day streak</string>
+    <string name="chip_usmle">USMLE</string>
+    <string name="chip_usmle_q">USMLE Questions</string>
+    <string name="chip_usmle_q_body">The USMLE question bank PDF is coming in a later update.</string>
+    <string name="chip_usmle_body">The USMLE path is coming in a later update.</string>
+    <string name="pg_card_sub">Path, application, exams - books, videos, question banks</string>
+    <string name="pg_card_body">The postgraduate specialties screen is still being built in the native app.</string>
+    <string name="intern_card_sub">%1$d subjects - %2$d parts</string>
+    <string name="sec_count">%1$d subjects - %2$d chapters</string>
+    <string name="foot_update">Update</string>
+    <string name="subj_count">%1$d subjects</string>
+    <string name="chip_dis">Diseases</string>
 </resources>

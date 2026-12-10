@@ -208,4 +208,25 @@
     <string name="mi_backup">النسخ الاحتياطي</string>
     <string name="mi_backup_body">نسخ واسترجاع تقدمك جاي في تحديث قادم.</string>
     <string name="mi_update">تحديث التطبيق</string>
+    <string name="sec_modules_title">الموديولات</string>
+    <string name="sec_rounds_title">الراوندات / كلينيكال</string>
+    <string name="sec_pg_title">التخصصات العليا</string>
+    <string name="sec_fav_title">المفضلة</string>
+    <string name="sec_prog_title">تقدمك</string>
+    <string name="fav_empty">مفيش مفضلة بعد. افتح أي درس واضغط النجمة ☆ لإضافته هنا.</string>
+    <string name="xp_next">%1$d XP للمستوى التالي</string>
+    <string name="badge_quiz1">أول كويز</string>
+    <string name="badge_quiz10">١٠ كويزات</string>
+    <string name="badge_streak30">٣٠ يوم متتابع</string>
+    <string name="chip_usmle">المعادلة الأمريكية</string>
+    <string name="chip_usmle_q">أسئلة المعادلة</string>
+    <string name="chip_usmle_q_body">بنك أسئلة المعادلة الأمريكية PDF، جاي في تحديث قادم.</string>
+    <string name="chip_usmle_body">مسار المعادلة الأمريكية جاي في تحديث قادم.</string>
+    <string name="pg_card_sub">المسار والتقديم والامتحانات · كتب وفيديوهات وبنوك أسئلة</string>
+    <string name="pg_card_body">شاشة التخصصات العليا (المسار والتقديم والامتحانات) جاية في تحديث قادم.</string>
+    <string name="intern_card_sub">%1$d مادة · %2$d جزء</string>
+    <string name="sec_count">%1$d مادة · %2$d فصل</string>
+    <string name="foot_update">تحديث</string>
+    <string name="subj_count">%1$d مادة</string>
+    <string name="chip_dis">الأمراض</string>
 </resources>
