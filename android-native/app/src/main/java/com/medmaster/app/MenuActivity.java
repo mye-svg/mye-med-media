@@ -136,6 +136,11 @@ public class MenuActivity extends BaseActivity {
         if ("it_mindmap".equals(name)) { startActivity(new Intent(this, MindMapActivity.class)); return; }
         if ("it_timer".equals(name)) { startActivity(new Intent(this, TimerActivity.class)); return; }
         if ("it_library".equals(name) || "it_orglib".equals(name)) { startActivity(new Intent(this, LibraryActivity.class)); return; }
+        if ("it_ospe".equals(name)) { startActivity(new Intent(this, OspeActivity.class)); return; }
+        if ("it_games".equals(name)) { startActivity(new Intent(this, GamesActivity.class)); return; }
+        if ("it_research".equals(name)) { startActivity(new Intent(this, MedSearchActivity.class)); return; }
+        if ("it_plan".equals(name)) { startActivity(new Intent(this, PlanActivity.class)); return; }
+        if ("it_anat3d".equals(name)) { startActivity(new Intent(this, AnatomyActivity.class)); return; }
         if ("it_appearance".equals(name) || "it_look".equals(name)) {
             startActivity(new Intent(this, SettingsActivity.class));
             return;

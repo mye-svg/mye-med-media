@@ -293,3 +293,13 @@ adb shell svc wifi enable || true
 
 adb logcat -d -s AndroidRuntime:E MYE_REPO:W MYE_IMG:W MYE_UPDATER:W MYE_PDF:W MYE_AUDIO:W > "$OUT/logcat.txt" || true
 ls -l "$OUT"
+
+# --- OSPE, games, medical search, plan, anatomy explorer ---
+for pair in "ospe:48-ospe" "games:49-games" "medsearch:50-medsearch" "plan:51-plan" "anatomy:52-anatomy"; do
+  scr="${pair%%:*}"; name="${pair##*:}"
+  adb shell am force-stop com.medmaster.app
+  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen "$scr"
+  sleep 8
+  shot "$name.png"
+  smoke "$name"
+done

@@ -56,6 +56,12 @@
         <activity android:name=".MindMapActivity" android:exported="false" />
         <activity android:name=".TimerActivity" android:exported="false" />
         <activity android:name=".LibraryActivity" android:exported="false" />
+        <activity android:name=".OspeActivity" android:exported="false" />
+        <activity android:name=".GamesActivity" android:exported="false" />
+        <activity android:name=".MedSearchActivity" android:exported="false" />
+        <activity android:name=".PlanActivity" android:exported="false" />
+        <activity android:name=".AnatomyActivity" android:exported="false" />
+        <activity android:name=".AnatomyViewActivity" android:exported="false" />
 
 
         <provider

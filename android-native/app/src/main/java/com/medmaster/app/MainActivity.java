@@ -593,6 +593,16 @@ public class MainActivity extends BaseActivity {
             i = new Intent(this, TimerActivity.class);
         } else if ("library".equals(screen)) {
             i = new Intent(this, LibraryActivity.class);
+        } else if ("ospe".equals(screen)) {
+            i = new Intent(this, OspeActivity.class);
+        } else if ("games".equals(screen)) {
+            i = new Intent(this, GamesActivity.class);
+        } else if ("medsearch".equals(screen)) {
+            i = new Intent(this, MedSearchActivity.class);
+        } else if ("plan".equals(screen)) {
+            i = new Intent(this, PlanActivity.class);
+        } else if ("anatomy".equals(screen)) {
+            i = new Intent(this, AnatomyActivity.class);
         } else if ("settings".equals(screen)) {
             i = new Intent(this, SettingsActivity.class);
         } else if ("account".equals(screen)) {
