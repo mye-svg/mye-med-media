@@ -302,4 +302,6 @@
     <string name="it_look">تغيير الشكل</string>
     <string name="it_whatsnew">الجديد</string>
     <string name="home_search_hint">ابحث في مادة أو موديول أو راوند</string>
+    <string name="fav_added">اتحفظ في المفضلة</string>
+    <string name="fav_removed">اتشال من المفضلة</string>
 </resources>

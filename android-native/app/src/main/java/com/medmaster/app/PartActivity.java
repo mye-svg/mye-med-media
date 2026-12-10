@@ -85,6 +85,8 @@ public class PartActivity extends BaseActivity {
                         final List<Repo.Card> cs = repo.cards(subjectId, key);
                         runOnUiThread(new Runnable() {
                             @Override public void run() {
+                                ad.where(subjectId, key,
+                                        su == null ? subjectId : (Lang.isArabic(PartActivity.this) && su.nameAr != null && su.nameAr.length() > 0 ? su.nameAr : su.nameEn));
                                 ad.set(cs);
                                 empty.setVisibility(cs.isEmpty() ? View.VISIBLE : View.GONE);
                                 buildStrip(strip, cs, list);

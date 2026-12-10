@@ -297,4 +297,6 @@
     <string name="it_look">Change look</string>
     <string name="it_whatsnew">What\'s new</string>
     <string name="home_search_hint">Search a subject, module or round</string>
+    <string name="fav_added">Saved to favourites</string>
+    <string name="fav_removed">Removed from favourites</string>
 </resources>

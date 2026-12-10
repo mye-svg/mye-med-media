@@ -567,6 +567,13 @@ public class MainActivity extends BaseActivity {
             i = SoonActivity.intent(this, getString(R.string.mi_cards), getString(R.string.mi_cards_body));
         } else if ("menu".equals(screen)) {
             i = new Intent(this, MenuActivity.class);
+        } else if ("bank".equals(screen) || "quiz".equals(screen) || "exam".equals(screen)) {
+            i = new Intent(this, BankActivity.class);
+            i.putExtra(BankActivity.MODE, "quiz".equals(screen) ? "quiz" : ("exam".equals(screen) ? "exam" : "cards"));
+        } else if ("fav".equals(screen)) {
+            i = new Intent(this, FavoritesActivity.class);
+        } else if ("settings".equals(screen)) {
+            i = new Intent(this, SettingsActivity.class);
         } else if ("account".equals(screen)) {
             i = new Intent(this, AccountActivity.class);
         } else if ("allsubjects".equals(screen)) {

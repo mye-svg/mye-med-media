@@ -117,7 +117,20 @@ public class MenuActivity extends BaseActivity {
         if ("it_intern".equals(name)) { openSection("intern"); return; }
         if ("it_flash".equals(name)) { startActivity(new Intent(this, PracticalActivity.class)); return; }
         if ("it_apk".equals(name) || "it_install".equals(name)) { startActivity(new Intent(this, UpdateActivity.class)); return; }
+        if ("it_qbank".equals(name)) { bank("cards"); return; }
+        if ("it_mock".equals(name)) { bank("exam"); return; }
+        if ("it_fav".equals(name)) { startActivity(new Intent(this, FavoritesActivity.class)); return; }
+        if ("it_appearance".equals(name) || "it_look".equals(name)) {
+            startActivity(new Intent(this, SettingsActivity.class));
+            return;
+        }
         startActivity(SoonActivity.intent(this, getString(id(name)), getString(R.string.soon_body)));
+    }
+
+    private void bank(String mode) {
+        Intent i = new Intent(this, BankActivity.class);
+        i.putExtra(BankActivity.MODE, mode);
+        startActivity(i);
     }
 
     private void openSection(String id) {

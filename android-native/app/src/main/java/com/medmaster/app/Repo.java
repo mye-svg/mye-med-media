@@ -491,6 +491,34 @@ final class Repo {
         return l == null ? new ArrayList<Card>() : l;
     }
 
+    /** Every card of a subject (or of one chapter), in curriculum order. Call from a background thread. */
+    List<Card> allCards(String subjectId, int chapNum) {
+        List<Card> out = new ArrayList<Card>();
+        List<Chapter> chs = chaptersOf(subjectId);
+        for (int i = 0; i < chs.size(); i++) {
+            Chapter ch = chs.get(i);
+            if (chapNum > 0 && ch.num != chapNum) continue;
+            for (int j = 0; j < ch.parts.size(); j++) out.addAll(cards(subjectId, ch.parts.get(j).key));
+        }
+        return out;
+    }
+
+    /** Subject ids that ship a bundled practical-card file. */
+    List<String> cardSubjects() {
+        List<String> out = new ArrayList<String>();
+        try {
+            String[] files = app.getAssets().list("cards");
+            if (files != null) for (int i = 0; i < files.length; i++) {
+                String f = files[i];
+                if (f.endsWith(".json")) out.add(f.substring(0, f.length() - 5));
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "card list: " + t);
+        }
+        Collections.sort(out);
+        return out;
+    }
+
     /** Text search over parts and their lesson titles. */
     List<Hit> search(String query) {
         List<Hit> out = new ArrayList<Hit>();

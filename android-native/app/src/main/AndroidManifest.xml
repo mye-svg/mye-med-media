@@ -39,6 +39,10 @@
         <activity android:name=".PracticalActivity" android:exported="false" />
         <activity android:name=".MenuActivity" android:exported="false" />
         <activity android:name=".SoonActivity" android:exported="false" />
+        <activity android:name=".BankActivity" android:exported="false" />
+        <activity android:name=".QuizActivity" android:exported="false" />
+        <activity android:name=".FavoritesActivity" android:exported="false" />
+        <activity android:name=".SettingsActivity" android:exported="false" />
 
 
         <provider

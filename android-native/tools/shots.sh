@@ -80,6 +80,41 @@ sleep 8
 shot 10-audio.png
 smoke 10-audio
 
+# --- question bank, quiz, mock exam, saved items, settings ---
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen bank
+sleep 8
+shot 31-bank.png
+smoke 31-bank
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen quiz
+sleep 35
+shot 32-quiz.png
+smoke 32-quiz
+adb shell input tap 540 1000
+sleep 4
+shot 33-quiz-answered.png
+smoke 33-quiz-answered
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen exam
+sleep 35
+shot 34-exam.png
+smoke 34-exam
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen fav
+sleep 6
+shot 35-favorites.png
+smoke 35-favorites
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen settings
+sleep 6
+shot 36-settings.png
+smoke 36-settings
+
 shot 11-update.png
 smoke 11-update
 

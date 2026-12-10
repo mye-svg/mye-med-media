@@ -29,6 +29,14 @@ final class Recent {
         sp.edit().putString(KEY, out.toString()).apply();
     }
 
+    static int count(Context c) {
+        return list(c).length;
+    }
+
+    static void clear(Context c) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, "").apply();
+    }
+
     static String[][] list(Context c) {
         SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         String raw = sp.getString(KEY, "");

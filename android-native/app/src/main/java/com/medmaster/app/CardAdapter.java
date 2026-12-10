@@ -16,10 +16,19 @@ import java.util.Locale;
 final class CardAdapter extends RecyclerView.Adapter<CardAdapter.VH> {
 
     private final List<Repo.Card> items = new ArrayList<Repo.Card>();
+    private String subjectId = "", partKey = "", subjectName = "";
 
     void set(List<Repo.Card> cards) {
         items.clear();
         items.addAll(cards);
+        notifyDataSetChanged();
+    }
+
+    /** where these cards live, so the star can save them with their address */
+    void where(String subjectId, String partKey, String subjectName) {
+        this.subjectId = subjectId == null ? "" : subjectId;
+        this.partKey = partKey == null ? "" : partKey;
+        this.subjectName = subjectName == null ? "" : subjectName;
         notifyDataSetChanged();
     }
 
@@ -34,7 +43,7 @@ final class CardAdapter extends RecyclerView.Adapter<CardAdapter.VH> {
 
     static final class VH extends RecyclerView.ViewHolder {
         final ImageView img;
-        final TextView no, label, q, a, reveal, meta;
+        final TextView no, label, q, a, reveal, meta, fav;
 
         VH(View v) {
             super(v);
@@ -45,6 +54,7 @@ final class CardAdapter extends RecyclerView.Adapter<CardAdapter.VH> {
             a = (TextView) v.findViewById(R.id.a);
             reveal = (TextView) v.findViewById(R.id.reveal);
             meta = (TextView) v.findViewById(R.id.meta);
+            fav = (TextView) v.findViewById(R.id.fav);
             no.setTypeface(Theme.display(v.getContext()));
             label.setTypeface(Theme.display(v.getContext()));
         }
@@ -77,6 +87,26 @@ final class CardAdapter extends RecyclerView.Adapter<CardAdapter.VH> {
                 sb.append(c.lic);
             }
             meta.setText(sb.toString());
+
+            final Fav.Item item = new Fav.Item();
+            item.subject = subjectId;
+            item.part = partKey;
+            item.id = c.id == null ? String.valueOf(pos) : c.id;
+            item.q = c.q == null ? "" : c.q;
+            item.sub = subjectName + "  ·  " + (c.title == null ? "" : c.title);
+            final boolean saved = Fav.has(itemView.getContext(), item.subject, item.part, item.id);
+            fav.setText(saved ? "\u2605" : "\u2606");
+            fav.setTextColor(saved ? Theme.accent(itemView.getContext()) : Theme.dim(itemView.getContext()));
+            fav.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    boolean now = Fav.toggle(itemView.getContext(), item);
+                    fav.setText(now ? "\u2605" : "\u2606");
+                    fav.setTextColor(now ? Theme.accent(itemView.getContext()) : Theme.dim(itemView.getContext()));
+                    android.widget.Toast.makeText(itemView.getContext(),
+                            now ? R.string.fav_added : R.string.fav_removed,
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }
+            });
             if (c.img == null || c.img.length() == 0) {
                 img.setVisibility(View.GONE);
             } else {

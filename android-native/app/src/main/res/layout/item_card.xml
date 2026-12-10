@@ -49,13 +49,27 @@
             android:lineSpacingMultiplier="1.5"
             android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/reveal"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:paddingTop="6dp" android:paddingBottom="6dp" android:paddingEnd="14dp"
-            android:textColor="@color/accent" android:textSize="12sp" android:textStyle="bold"
-            android:text="@string/reveal_answer" />
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/reveal"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:paddingTop="6dp" android:paddingBottom="6dp" android:paddingEnd="14dp"
+                android:textColor="@color/accent" android:textSize="12sp" android:textStyle="bold"
+                android:text="@string/reveal_answer" />
+
+            <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/fav"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:paddingStart="14dp" android:paddingTop="6dp" android:paddingBottom="6dp"
+                android:textColor="@color/text_dim" android:textSize="13sp" android:textStyle="bold"
+                android:text="&#9734;" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/meta"
