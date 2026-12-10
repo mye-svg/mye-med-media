@@ -31,7 +31,9 @@ public class CatalogActivity extends BaseActivity {
     public static final String MODE = "mode";
 
     private static final class Item {
-        String title, sub, url, group;
+        String title, sub, url, group, pdf;
+        List<Item> episodes;
+        int prophetIndex = -1;
     }
 
     private final List<Item> items = new ArrayList<Item>();
@@ -52,7 +54,12 @@ public class CatalogActivity extends BaseActivity {
             @Override public void run() {
                 load();
                 runOnUiThread(new Runnable() {
-                    @Override public void run() { fill(); }
+                    @Override public void run() {
+                        if (isFinishing() || isDestroyed()) return;
+                        fill();
+                        int ep = getIntent().getIntExtra("episode_index", -1);
+                        if (ep >= 0 && ep < items.size()) open(items.get(ep));
+                    }
                 });
             }
         }, "mye-catalog").start();
@@ -81,7 +88,7 @@ public class CatalogActivity extends BaseActivity {
 
     private void drawShell() {
         host.removeAllViews();
-        Ui.header(this, title(), S.t(this, "من المانيفست الحي · بتتحفظ للاستخدام أوفلاين", "from the live manifest · kept for offline use"), true);
+        Ui.header(this, title(), S.t(this, "القائمة متاحة أوفلاين · التشغيل يحتاج إنترنت", "browse offline · playback needs internet"), true);
         status = Blocks.p(this, S.t(this, "بنجيب المحتوى…", "Loading…"));
         status.setTextColor(Theme.faint(this));
         status.setTextSize(12);
@@ -150,6 +157,10 @@ public class CatalogActivity extends BaseActivity {
                                 ? "https://www.youtube.com/shorts/" + id
                                 : "https://www.youtube.com/watch?v=" + id;
                     }
+                    String src = v.optString("src");
+                    if (!src.isEmpty()) it.url = src;
+                    JSONObject go = v.optJSONObject("go");
+                    if (go != null && "prophets".equals(go.optString("p"))) it.prophetIndex = go.optInt("e", -1);
                     items.add(it);
                 }
             } else if ("prophets".equals(mode)) {
@@ -182,9 +193,18 @@ public class CatalogActivity extends BaseActivity {
                     it.sub = d == null ? "" : d.optString("ar");
                     JSONArray eps = s.optJSONArray("episodes");
                     if (eps != null && eps.length() > 0) {
-                        JSONObject e0 = eps.optJSONObject(0);
-                        it.url = e0 == null ? null : e0.optString("audioUrl");
-                        it.group = eps.length() + S.t(this, " حلقة", " episodes");
+                        it.episodes = new ArrayList<>();
+                        for (int j = 0; j < eps.length(); j++) {
+                            JSONObject e = eps.optJSONObject(j);
+                            if (e == null) continue;
+                            Item ep = new Item();
+                            JSONObject title = e.optJSONObject("title");
+                            ep.title = title == null ? String.valueOf(e.optInt("number", j + 1))
+                                    : S.t(this, title.optString("ar"), title.optString("en"));
+                            ep.url = e.optString("audioUrl");
+                            if (!ep.url.isEmpty()) it.episodes.add(ep);
+                        }
+                        it.group = it.episodes.size() + S.t(this, " حلقة", " episodes");
                     }
                     items.add(it);
                 }
@@ -197,9 +217,13 @@ public class CatalogActivity extends BaseActivity {
                     Item it = new Item();
                     it.title = o.optString("t");
                     it.group = key;
-                    String v = o.optString("video");
-                    it.url = v.length() > 0 ? v : o.optString("p");
-                    it.sub = v.length() > 0 ? S.t(this, "فيديو", "video") : S.t(this, "ملف", "file");
+                    JSONObject video = o.optJSONObject("video");
+                    String v = video == null ? "" : video.optString("url");
+                    it.url = v;
+                    it.pdf = o.optString("p");
+                    if (it.url.isEmpty() && it.pdf.isEmpty()) continue;
+                    it.sub = v.isEmpty() ? "PDF" : S.t(this, "فيديو", "Video")
+                            + (it.pdf.isEmpty() ? "" : " + PDF");
                     items.add(it);
                 }
             }
@@ -243,18 +267,41 @@ public class CatalogActivity extends BaseActivity {
     }
 
     private void open(Item it) {
-        if (it.url == null || it.url.length() == 0) return;
-        if (it.url.contains("youtube.com") || it.url.contains("youtu.be")) {
-            try {
-                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(it.url));
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(i);
-                return;
-            } catch (Throwable ignored) { }
+        if (it.prophetIndex >= 0) {
+            Intent i = new Intent(this, CatalogActivity.class);
+            i.putExtra(MODE, "prophets");
+            i.putExtra("episode_index", it.prophetIndex);
+            startActivity(i);
+            return;
         }
-        Intent i = new Intent(this, AtlasViewActivity.class);
-        i.putExtra(AtlasViewActivity.URL, it.url);
-        i.putExtra(AtlasViewActivity.TITLE, it.title);
-        startActivity(i);
+        if (it.episodes != null && !it.episodes.isEmpty()) {
+            String[] names = new String[it.episodes.size()];
+            for (int j = 0; j < names.length; j++) names[j] = it.episodes.get(j).title;
+            new android.app.AlertDialog.Builder(this).setTitle(it.title)
+                    .setItems(names, (dialog, which) -> open(it.episodes.get(which))).show();
+            return;
+        }
+        if (it.pdf != null && !it.pdf.isEmpty() && it.url != null && !it.url.isEmpty()) {
+            new android.app.AlertDialog.Builder(this).setTitle(it.title)
+                    .setItems(new String[]{S.t(this, "فيديو", "Video"), "PDF"},
+                            (dialog, which) -> play(it.title, which == 0 ? it.url : it.pdf)).show();
+        } else play(it.title, it.url == null || it.url.isEmpty() ? it.pdf : it.url);
+    }
+
+    private void play(String title, String url) {
+        if (url == null || url.isEmpty()) return;
+        Uri uri = Uri.parse(url);
+        if (!"https".equals(uri.getScheme())) return;
+        String host = uri.getHost();
+        String file = "mye-med.pages.dev".equals(host) ? uri.getQueryParameter("f") : null;
+        if (file != null && (file.endsWith(".mp4") || file.endsWith(".mp3"))) {
+            startActivity(new Intent(this, CatalogPlayerActivity.class)
+                    .putExtra("url", url).putExtra("title", title));
+        } else {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
+            catch (android.content.ActivityNotFoundException e) {
+                android.widget.Toast.makeText(this, S.t(this, "مفيش تطبيق يفتح الرابط.", "No app can open this link."), android.widget.Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 }

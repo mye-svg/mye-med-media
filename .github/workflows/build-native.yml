@@ -47,12 +47,12 @@ jobs:
         run: |
           python3 tools/make_assets.py
           python3 tools/make_quran.py
+          mkdir -p app/src/main/assets/data
           cp content/glossary.json app/src/main/assets/glossary.json
           curl -sSL --fail -o app/src/main/assets/data/lesson-videos.json https://mye-med.pages.dev/packs/lesson-videos.json || echo "lesson videos missing"
           curl -sSL --fail -o app/src/main/assets/data/sakina.json https://mye-med.pages.dev/data/sakina-videos.json || echo "sakina missing"
           curl -sSL --fail -o app/src/main/assets/data/prophets.json https://mye-med.pages.dev/data/prophets.json || echo "prophets missing"
           curl -sSL --fail -o app/src/main/assets/data/drama.json https://mye-med.pages.dev/drama/manifest.json || echo "drama missing"
-          mkdir -p app/src/main/assets/data
           curl -sSL --fail -o app/src/main/assets/data/drugs.json https://mye-med.pages.dev/data/drugs.json
           ls -l app/src/main/assets/quran app/src/main/assets/data
           ls -l app/src/main/assets/hadith || true
