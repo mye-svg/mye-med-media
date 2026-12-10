@@ -142,13 +142,6 @@ public class MainActivity extends BaseActivity {
 
     private void buildHead() {
         head.removeAllViews();
-        TextView eyebrow = new TextView(this);
-        eyebrow.setText("MYE_N");
-        eyebrow.setTextColor(Theme.accent(this));
-        eyebrow.setTextSize(12);
-        eyebrow.setTypeface(Theme.display(this));
-        head.addView(eyebrow);
-
         int secs = repo == null ? 0 : repo.sections().size();
         int subs = 0, parts = 0;
         // seven pre-clinical subjects are listed inside two sections (the site does the same), so
