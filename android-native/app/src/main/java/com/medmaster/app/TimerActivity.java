@@ -12,7 +12,7 @@ import java.util.Locale;
 /** Study timer: 25 minutes of work, 5 minutes of rest, counted on the phone. */
 public class TimerActivity extends BaseActivity {
 
-    private TextView big, state, start;
+    private TextView big, phase, start;
     private CountDownTimer timer;
     private long left = 25 * 60 * 1000L;
     private boolean running, rest;
@@ -32,11 +32,11 @@ public class TimerActivity extends BaseActivity {
         big.setPadding(0, Ui.dp(this, 40), 0, 0);
         host.addView(big);
 
-        state = new TextView(this);
-        state.setTextSize(14);
-        state.setGravity(Gravity.CENTER);
-        state.setTextColor(Theme.dim(this));
-        host.addView(state);
+        phase = new TextView(this);
+        phase.setTextSize(14);
+        phase.setGravity(Gravity.CENTER);
+        phase.setTextColor(Theme.dim(this));
+        host.addView(phase);
 
         start = new TextView(this);
         start.setGravity(Gravity.CENTER);
@@ -98,7 +98,7 @@ public class TimerActivity extends BaseActivity {
     private void paint() {
         long s = left / 1000;
         big.setText(String.format(Locale.US, "%02d:%02d", s / 60, s % 60));
-        state.setText(rest ? S.t(this, "وقت الراحة", "Rest") : S.t(this, "وقت الشغل", "Work"));
+        phase.setText(rest ? S.t(this, "وقت الراحة", "Rest") : S.t(this, "وقت الشغل", "Work"));
         start.setText(running ? S.t(this, "إيقاف مؤقت", "Pause") : S.t(this, "ابدأ", "Start"));
     }
 
