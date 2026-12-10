@@ -384,3 +384,54 @@ adb shell am start -W -n com.medmaster.app/.MainActivity --es screen windows
 sleep 5
 shot "81-windows.png"
 smoke 81-windows
+
+# Real first-run downloads, then process restart with Wi-Fi and mobile data disabled.
+atlas_open() {
+  adb shell am force-stop com.medmaster.app
+  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen atlas
+  sleep 2
+}
+atlas_tap() {
+  adb shell input tap "$((w * $1 / 100))" "$((h * $2 / 100))"
+}
+atlas_wait() {
+  local tag=$1 attempt
+  for attempt in $(seq 1 30); do
+    adb shell uiautomator dump /sdcard/atlas-test.xml >/tmp/atlas-uia.log 2>&1 || true
+    if adb shell cat /sdcard/atlas-test.xml | grep -Eq 'جاهز على الجهاز|on the phone'; then
+      shot "90-atlas-$tag-downloaded.png"
+      return 0
+    fi
+    sleep 3
+  done
+  shot "90-atlas-$tag-download-not-confirmed.png"
+  return 1
+}
+size=$(adb shell wm size | tail -1 | awk '{print $NF}')
+w=${size%x*}; h=${size#*x}
+atlas_open
+atlas_tap 71 35
+atlas_wait new || true
+atlas_tap 71 51
+for attempt in $(seq 1 30); do
+  adb shell uiautomator dump /sdcard/atlas-test.xml >/tmp/atlas-uia.log 2>&1 || true
+  n=$(adb shell cat /sdcard/atlas-test.xml | grep -oE 'جاهز على الجهاز|on the phone' | wc -l || true)
+  if [ "$n" -ge 2 ]; then break; fi
+  sleep 3
+done
+shot "91-atlas-download-status.png"
+adb shell svc wifi disable
+adb shell svc data disable
+adb shell cmd connectivity airplane-mode enable
+adb shell dumpsys connectivity > "$OUT/atlas-network.txt"
+for variant in new advanced; do
+  atlas_open
+  if [ "$variant" = new ]; then atlas_tap 30 35; else atlas_tap 30 51; fi
+  sleep 12
+  shot "92-atlas-$variant-airplane.png"
+  adb shell dumpsys activity activities | grep -m1 mResumedActivity || true
+done
+adb logcat -d > "$OUT/logcat.txt"
+adb shell cmd connectivity airplane-mode disable
+adb shell svc wifi enable
+adb shell svc data enable

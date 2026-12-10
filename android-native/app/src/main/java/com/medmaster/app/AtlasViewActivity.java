@@ -1,72 +1,52 @@
 package com.medmaster.app;
 
+import android.net.Uri;
 import android.os.Bundle;
-import android.view.View;
-import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.TextView;
+import androidx.webkit.WebViewAssetLoader;
 
-/**
- * One isolated screen that shows a 3D atlas page. Nothing else in the app uses a WebView: this is
- * the only place, so it can be removed in one piece if a store ever objects to it.
- */
+/** The isolated atlas viewer reads only its downloaded app-private files. */
 public class AtlasViewActivity extends BaseActivity {
-
-    public static final String URL = "url";
-    public static final String LOCAL_DIR = "dir";
-    public static final String START = "start";
     public static final String TITLE = "title";
-
+    public static final String ATLAS_ID = "atlas_id";
     private WebView web;
 
-    @Override protected void onCreate(Bundle state) {
-        super.onCreate(state);
+    @Override protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
         Theme.apply(this);
         setContentView(R.layout.activity_atlas);
-        String url = getIntent().getStringExtra(URL);
-        String title = getIntent().getStringExtra(TITLE);
-        Ui.header(this, title == null ? S.t(this, "الأطلس", "Atlas") : title, S.t(this, "بيحمّل…", "Loading…"), true);
-
-        web = (WebView) findViewById(R.id.web);
-        WebSettings s = web.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setAllowFileAccess(true);
-        s.setLoadWithOverviewMode(true);
-        s.setUseWideViewPort(true);
+        AtlasStore.Atlas atlas = "atlas3d".equals(getIntent().getStringExtra(ATLAS_ID))
+                ? AtlasStore.ATLAS3D : AtlasStore.ATLAS;
+        Ui.header(this, atlas.title, S.t(this, "الطبقات الأساسية", "Core layers"), true);
+        if (!AtlasStore.ready(this, atlas)) { finish(); return; }
+        WebViewAssetLoader loader = new WebViewAssetLoader.Builder().addPathHandler("/offline/",
+                new WebViewAssetLoader.InternalStoragePathHandler(this, AtlasStore.dir(this, atlas))).build();
+        web = findViewById(R.id.web);
+        WebSettings settings = web.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
         web.setWebViewClient(new WebViewClient() {
-            @Override public void onPageFinished(WebView v, String u) {
-                TextView sub = (TextView) findViewById(R.id.h_sub);
-                if (sub != null) sub.setText(S.t(AtlasViewActivity.this, "اسحب بإصبعين للتقريب", "Pinch to zoom"));
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                WebResourceResponse response = loader.shouldInterceptRequest(request.getUrl());
+                return response == null ? new WebResourceResponse("text/plain", "UTF-8", null) : response;
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri url = request.getUrl();
+                return !"https".equals(url.getScheme()) || !"appassets.androidplatform.net".equals(url.getHost())
+                        || url.getPath() == null || !url.getPath().startsWith("/offline/");
             }
         });
-        web.setWebChromeClient(new WebChromeClient());
-        String dir = getIntent().getStringExtra(LOCAL_DIR);
-        String start = getIntent().getStringExtra(START);
-        if (dir != null) {
-            String base = AtlasServer.start(new java.io.File(dir));
-            if (base != null) web.loadUrl(base + (start == null ? "index.html" : start));
-        } else if (url != null) {
-            web.loadUrl(url);
-        }
+        web.loadUrl("https://appassets.androidplatform.net/offline/index.html" +
+                (atlas == AtlasStore.ATLAS ? "?lite=1" : ""));
     }
-
-    @Override public void onBackPressed() {
-        if (web != null && web.canGoBack()) {
-            web.goBack();
-            return;
-        }
-        super.onBackPressed();
-    }
-
     @Override protected void onDestroy() {
-        if (web != null) {
-            web.loadUrl("about:blank");
-            web.destroy();
-            web = null;
-        }
+        if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }
 }

@@ -15,57 +15,24 @@ import android.widget.TextView;
  */
 public class ReferenceActivity extends BaseActivity {
 
-    private static final String SOURCE = "المصدر: MSD Manual Professional — Reference Ranges؛ Harrison's Principles of Internal Medicine, 21st ed.؛ ومنظمة الصحة العالمية (WHO) للهيموجلوبين. المدى بيختلف شوية من معمل لمعمل، والمدى اللي على تقرير معملك هو المرجع.";
+    private static final String SOURCE = "https://www.abim.org/media/e2wdwdqu/laboratory-reference-ranges.pdf";
 
     private static final String[][] DATA = {
         {"صورة الدم الكاملة (CBC)",
-            "الهيموجلوبين — 13–17 g/dL (رجال) · 12–15 g/dL (نساء)",
-            "الهيماتوكريت — 40–50% (رجال) · 36–46% (نساء)",
-            "كريات الدم الحمراء — 4.5–5.9 ×10¹²/L (رجال) · 4.1–5.1 (نساء)",
-            "كريات الدم البيضاء — 4–11 ×10⁹/L",
-            "النيوتروفيل — 40–75% · الليمفوسيت — 20–45%",
-            "الصفائح — 150–400 ×10⁹/L",
-            "MCV — 80–100 fL · MCH — 27–32 pg · MCHC — 32–36 g/dL",
-            "الريتيكيولوسيت — 0.5–2.5% · ESR — أقل من 15 mm/h (رجال) وأقل من 20 (نساء)"},
-        {"التجلط",
-            "PT — 11–13.5 ثانية · INR — 0.8–1.2",
-            "APTT — 25–35 ثانية",
-            "الفايبرينوجين — 200–400 mg/dL",
-            "D-dimer — أقل من 500 ng/mL (FEU)"},
-        {"الكلى والأملاح",
-            "اليوريا — 15–40 mg/dL · الكرياتينين — 0.7–1.3 (رجال) · 0.6–1.1 (نساء) mg/dL",
-            "eGFR — أكثر من 90 mL/min/1.73m²",
-            "الصوديوم — 135–145 mEq/L · البوتاسيوم — 3.5–5.0 mEq/L",
-            "الكلوريد — 98–107 mEq/L · البيكربونات — 22–26 mEq/L",
-            "الكالسيوم الكلي — 8.6–10.2 mg/dL · الفوسفات — 2.5–4.5 mg/dL · الماغنيسيوم — 1.7–2.2 mg/dL",
-            "حمض اليوريك — 3.5–7.2 mg/dL (رجال) · 2.6–6.0 (نساء)"},
-        {"وظائف الكبد",
-            "ALT — 7–56 U/L · AST — 10–40 U/L",
-            "ALP — 44–147 U/L · GGT — 9–48 U/L",
-            "البيليروبين الكلي — 0.3–1.2 mg/dL · المباشر — أقل من 0.3 mg/dL",
-            "الألبومين — 3.5–5.0 g/dL · البروتين الكلي — 6.0–8.3 g/dL"},
-        {"السكر والدهون",
-            "سكر صائم — 70–99 mg/dL · HbA1c — 4.0–5.6%",
-            "الكوليسترول الكلي — أقل من 200 mg/dL · LDL — أقل من 100 mg/dL",
-            "HDL — أكثر من 40 (رجال) وأكثر من 50 (نساء) mg/dL · الدهون الثلاثية — أقل من 150 mg/dL"},
-        {"الغدة الدرقية",
-            "TSH — 0.4–4.0 mIU/L",
-            "Free T4 — 0.8–1.8 ng/dL · Free T3 — 2.3–4.2 pg/mL"},
-        {"غازات الدم (ABG)",
-            "pH — 7.35–7.45 · PaCO₂ — 35–45 mmHg · PaO₂ — 80–100 mmHg",
-            "HCO₃ — 22–26 mEq/L · SaO₂ — 95–100%"},
-        {"الالتهاب والقلب",
-            "CRP — أقل من 5 mg/L · hs-CRP — أقل من 1 (خطورة منخفضة) mg/L",
-            "Procalcitonin — أقل من 0.1 ng/mL",
-            "Troponin I — أقل من 0.04 ng/mL · CK — 30–200 U/L · LDH — 140–280 U/L",
-            "BNP — أقل من 100 pg/mL"},
-        {"الفيتامينات والحديد",
-            "الحديد (Ferritin) — 30–300 ng/mL (رجال) · 15–200 (نساء)",
-            "فيتامين B12 — 200–900 pg/mL · الفوليك — 3–17 ng/mL",
-            "فيتامين D (25-OH) — 30–100 ng/mL"},
-        {"التحليل العام للبول",
-            "الكثافة النوعية — 1.005–1.030 · pH — 4.5–8.0",
-            "البروتين — أقل من 150 mg/24 ساعة · كرات بيضاء — أقل من 5 في المجال"}
+            "الهيموجلوبين، الدم | Hemoglobin: 12–16 g/dL (إناث)؛ 14–18 g/dL (ذكور)",
+            "الهيماتوكريت، الدم | Hematocrit: 37–47% (إناث)؛ 42–50% (ذكور)",
+            "عدد الكريات البيضاء | Leukocyte count: 4,000–11,000/µL",
+            "عدد الصفائح | Platelet count: 150,000–450,000/µL",
+            "متوسط حجم الكرية | MCV: 80–98 fL"},
+        {"التجلط", "زمن الثرومبوبلاستين الجزئي المنشَّط | aPTT: 25–35 ثانية"},
+        {"الكلى والأملاح (المصل)",
+            "الكرياتينين | Creatinine: 0.50–1.10 mg/dL (إناث)؛ 0.70–1.30 mg/dL (ذكور)",
+            "الصوديوم | Sodium: 136–145 mEq/L", "البوتاسيوم | Potassium: 3.5–5.0 mEq/L",
+            "الكلوريد | Chloride: 98–106 mEq/L", "البيكربونات | Bicarbonate: 23–28 mEq/L",
+            "الكالسيوم | Calcium: 8.6–10.2 mg/dL"},
+        {"المصل", "الألبومين | Albumin: 3.5–5.5 g/dL"},
+        {"السكر التراكمي", "HbA1c: 4.0–5.6%"},
+        {"البول", "الكثافة النوعية | Specific gravity: 1.002–1.030"}
     };
 
     private LinearLayout host;
@@ -87,22 +54,28 @@ public class ReferenceActivity extends BaseActivity {
             @Override public void afterTextChanged(Editable s) { query = s.toString().trim(); render(); }
         });
         host.addView(search);
-        TextView src = Blocks.p(this, SOURCE);
+        TextView src = Blocks.btn(this, "ABIM Laboratory Test Reference Ranges · January 2026", false, v -> {
+            try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(SOURCE))); }
+            catch (android.content.ActivityNotFoundException ignored) { }
+        });
         src.setTextSize(11);
         src.setTextColor(Theme.faint(this));
         host.addView(src);
+        host.addView(Blocks.p(this, S.t(this,
+                "قيم تعليمية للبالغين. استخدم المدى المطبوع على تقرير معملك لتفسير النتيجة؛ المدى بيتغيّر حسب طريقة القياس والسياق.",
+                "Adult educational examples. Interpret results using the range on the lab report; ranges vary by assay and context.")));
         render();
     }
 
     private void render() {
-        while (host.getChildCount() > 2) host.removeViewAt(2);
+        while (host.getChildCount() > 3) host.removeViewAt(3);
         int shown = 0;
         for (int g = 0; g < DATA.length; g++) {
             String[] group = DATA[g];
             boolean groupHit = query.length() == 0 || group[0].contains(query);
             StringBuilder body = new StringBuilder();
             for (int i = 1; i < group.length; i++) {
-                if (query.length() == 0 || groupHit || group[i].contains(query)) {
+                if (query.length() == 0 || groupHit || group[i].toLowerCase(java.util.Locale.ROOT).contains(query.toLowerCase(java.util.Locale.ROOT))) {
                     if (body.length() > 0) body.append("\n");
                     body.append("· ").append(group[i]);
                 }

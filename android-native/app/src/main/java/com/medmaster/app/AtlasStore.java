@@ -65,8 +65,7 @@ final class AtlasStore {
     }
 
     static boolean ready(Context c, Atlas a) {
-        return new File(dir(c, a), "index.html").exists() || new File(dir(c, a), "atlas-viewer.js").exists()
-                || new File(dir(c, a), "fem.html").exists();
+        return new File(dir(c, a), ".complete").isFile() && new File(dir(c, a), "index.html").isFile();
     }
 
     static long sizeOnDisk(Context c, Atlas a) {
@@ -121,7 +120,10 @@ final class AtlasStore {
             if (path.length() == 0) continue;
             boolean keep = false;
             // the entry files that start the atlas
+            if (!path.startsWith(a.root)) continue;
             String rest = path.substring(a.root.length());
+            if (!rest.matches("[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*") ||
+                    rest.matches("(^|.*/)[.]{1,2}(/.*|$)")) continue;
             if (!rest.contains("/")) keep = true;
             for (int p = 0; p < a.prefixes.length && !keep; p++) {
                 if (path.startsWith(a.prefixes[p])) keep = true;
@@ -130,15 +132,18 @@ final class AtlasStore {
             Entry e = new Entry();
             e.path = path;
             e.size = f.optLong("size", 0);
-            out.add(e);
+            if (e.size > 0) out.add(e);
         }
         return out;
     }
 
     /** downloads the light copy; call from a background thread */
-    static void download(Context ctx, Atlas a, Progress p) {
+    static synchronized void download(Context ctx, Atlas a, Progress p) {
         try {
             List<Entry> files = plan(a);
+            if (files.isEmpty()) throw new java.io.IOException("No atlas files in manifest");
+            File marker = new File(dir(ctx, a), ".complete");
+            if (marker.exists() && !marker.delete()) throw new java.io.IOException("Cannot reset download status");
             long total = 0;
             for (int i = 0; i < files.size(); i++) total += files.get(i).size;
             long done = 0;
@@ -149,22 +154,34 @@ final class AtlasStore {
                 if (parent != null && !parent.exists()) parent.mkdirs();
                 if (!(out.exists() && out.length() == e.size)) {
                     HttpURLConnection c = (HttpURLConnection) new URL("https://mye-med.pages.dev" + e.path).openConnection();
-                    c.setConnectTimeout(20000);
-                    c.setReadTimeout(60000);
-                    c.connect();
-                    if (c.getResponseCode() / 100 != 2) throw new Exception("HTTP " + c.getResponseCode() + " " + e.path);
-                    InputStream in = c.getInputStream();
-                    FileOutputStream fo = new FileOutputStream(out);
-                    byte[] buf = new byte[32768];
-                    int r;
-                    while ((r = in.read(buf)) > 0) fo.write(buf, 0, r);
-                    fo.close();
-                    in.close();
-                    c.disconnect();
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(45000);
+                    File temp = new File(out.getPath() + ".part");
+                    try {
+                        if (c.getResponseCode() != 200 || !"mye-med.pages.dev".equals(c.getURL().getHost()))
+                            throw new java.io.IOException("Atlas file unavailable");
+                        try (InputStream in = c.getInputStream(); FileOutputStream fo = new FileOutputStream(temp)) {
+                            byte[] buf = new byte[32768];
+                            int r;
+                            long bytes = 0;
+                            while ((r = in.read(buf)) != -1) {
+                                bytes += r;
+                                if (bytes > e.size) throw new java.io.IOException("Atlas file larger than manifest");
+                                fo.write(buf, 0, r);
+                            }
+                        }
+                        if (temp.length() != e.size || !temp.renameTo(out))
+                            throw new java.io.IOException("Atlas file did not match manifest");
+                    } finally {
+                        c.disconnect();
+                        if (temp.exists()) temp.delete();
+                    }
                 }
                 done += e.size;
                 if (p != null) p.onProgress(done, total, e.path);
             }
+            if (!new File(dir(ctx, a), "index.html").isFile() || !marker.createNewFile())
+                throw new java.io.IOException("Atlas entry point unavailable");
             if (p != null) p.onDone(true, null);
         } catch (Throwable t) {
             Log.w(TAG, "download " + a.id + ": " + t);

@@ -161,5 +161,5 @@ jobs:
         run: |
           ls -l /tmp/shots
           cd /tmp/shots
-          gh release upload "v${{ inputs.version }}-native" *.png logcat.txt --repo mye-svg/mye-med --clobber
+          gh release upload "v${{ inputs.version }}-native" *.png logcat.txt atlas-network.txt --repo mye-svg/mye-med --clobber
           echo "uploaded:"; ls -l

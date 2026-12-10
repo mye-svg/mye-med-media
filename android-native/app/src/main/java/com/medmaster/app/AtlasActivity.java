@@ -34,8 +34,8 @@ public class AtlasActivity extends BaseActivity {
 
         TextView note = new TextView(this);
         note.setText(S.t(this,
-                "النسخة الخفيفة من الأطلسين حوالي ٦٩ ميجا (٣٦ + ٣٢). التنزيل بيحصل مرة واحدة وبيتحفظ على الجهاز، وبعدها بيفتح من غير إنترنت. الطبقات الثقيلة (motion و vh و hra) مش بتتنزّل.",
-                "The light copy of both atlases is about 69 MB (36 + 32). It downloads once, stays on the phone and opens without a connection. The heavy layers (motion, vh, hra) are not downloaded."));
+                "النسخة الخفيفة من الأطلسين حوالي ٦٩ ميجا (٣٦ + ٣٢). التنزيل بيحصل مرة واحدة وبيتحفظ على الجهاز، وبعدها بيفتح من غير إنترنت. الطبقات الثقيلة وشرائح الأشعة مش موجودة في النسخة دي.",
+                "The light copy of both atlases is about 69 MB (36 + 32). It downloads once, stays on the phone and opens without a connection. Heavy layers and scan slices are not included."));
         note.setTextColor(Theme.faint(this));
         note.setTextSize(12);
         note.setLineSpacing(0, 1.5f);
@@ -92,9 +92,7 @@ public class AtlasActivity extends BaseActivity {
                 @Override public void onClick(View v) {
                     if (!AtlasStore.ready(AtlasActivity.this, a)) return;
                     Intent i = new Intent(AtlasActivity.this, AtlasViewActivity.class);
-                    i.putExtra(AtlasViewActivity.TITLE, a.title);
-                    i.putExtra(AtlasViewActivity.LOCAL_DIR, AtlasStore.dir(AtlasActivity.this, a).getAbsolutePath());
-                    i.putExtra(AtlasViewActivity.START, a.id.equals("atlas3d") ? "fem.html" : "index.html");
+                    i.putExtra(AtlasViewActivity.ATLAS_ID, a.id);
                     startActivity(i);
                 }
             });
