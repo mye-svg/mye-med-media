@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Offline audio player. The mp3 files ship inside assets/audio, played with MediaPlayer. */
-public class AudioActivity extends Activity {
+public class AudioActivity extends BaseActivity {
 
     private static final String TAG = "MYE_AUDIO";
 
@@ -81,7 +81,7 @@ public class AudioActivity extends Activity {
         repo.start();
         tracks = repo.tracks();
         Ui.header(this, getString(R.string.audio_title),
-                tracks.isEmpty() ? getString(R.string.no_tracks) : (tracks.size() + " مقاطع · أوفلاين"), true);
+                tracks.isEmpty() ? getString(R.string.no_tracks) : getString(R.string.audio_sub, tracks.size()), true);
         ad.set(tracks);
         ui.post(tick);
 
@@ -118,7 +118,7 @@ public class AudioActivity extends Activity {
             ad.setCurrent(i);
         } catch (Throwable t) {
             Log.w(TAG, "play failed: " + t);
-            nowPlaying.setText("مش قادر أشغّل المقطع");
+            nowPlaying.setText(R.string.audio_fail);
         }
     }
 

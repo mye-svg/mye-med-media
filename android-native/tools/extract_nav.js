@@ -56,38 +56,51 @@ function subj(id) {
   return { id: id, n: { ar: n.ar, en: n.en } };
 }
 
-const used = {};
+// The section -> subject tree is the site's own mapping (tools/subject-map.json, taken from
+// js/app.js DATA/ROUNDS): 6 sections, 94 subjects, in the site's order, with the site's part
+// and chapter counters. Nothing is invented here and nothing is dropped.
+const MAP = JSON.parse(fs.readFileSync(__dirname + '/subject-map.json', 'utf8'));
+const CARDS = MAP.sections || [];
+
+// parts/chapters per subject live in the CSV companion of the same mapping
+const counts = {};
+fs.readFileSync(__dirname + '/subject-map.csv', 'utf8').split(/\r?\n/).slice(1).forEach(line => {
+  if (!line.trim()) return;
+  const c = line.split(',');
+  counts[c[3]] = { parts: parseInt(c[6], 10) || 0, chapters: parseInt(c[7], 10) || 0 };
+});
+
 const nav = [];
-[DATA, ROUNDS].forEach(table => {
-  table.forEach(sec => {
-    const subs = (sec.s || []).map(x => x.id).filter(id => {
-      if (used[id] || !(partCount[id] > 0)) return false;
-      used[id] = true;
-      return true;
-    }).map(subj);
-    if (subs.length) {
-      nav.push({ id: sec.id, ic: sec.ic || '📘', n: { ar: sec.n.ar, en: sec.n.en }, s: subs });
-    }
+CARDS.forEach(sec => {
+  const rows = (sec.subjects || []).map(x => ({
+    id: x.sid,
+    n: { ar: x.ar, en: x.en },
+    parts: (counts[x.sid] || {}).parts || 0,
+    ch: (counts[x.sid] || {}).chapters || 0
+  }));
+  if (!rows.length) return;
+  nav.push({
+    id: sec.section_id,
+    ic: sec.section_id === 'pgm' ? '\uD83C\uDF93' : '\uD83D\uDCD8',
+    n: { ar: sec.ar, en: sec.en },
+    s: rows
   });
 });
 
-const pg = Object.keys(idx).filter(id => id.indexOf('pg') === 0 && !used[id]).map(id => {
-  used[id] = true;
-  return subj(id);
-});
-if (pg.length) {
-  nav.push({ id: 'pg', ic: '🎓', n: { ar: 'الدراسات العليا', en: 'Postgraduate' }, s: pg });
-}
-
-const missing = Object.keys(idx).filter(id => !used[id]);
-if (missing.length) {
-  const host = nav.filter(s => s.id === 'pgm')[0];
-  const extra = missing.map(id => { used[id] = true; return subj(id); });
-  if (host) host.s = host.s.concat(extra);
-  else nav.push({ id: 'more', ic: '📚', n: { ar: 'مواد تانية', en: 'More subjects' }, s: extra });
-}
+// the pack index must be able to open every subject the site lists
+const unlisted = Object.keys(idx).filter(id => !nav.some(s => s.s.some(x => x.id === id)));
+if (unlisted.length) console.log('index subjects no section lists: ' + unlisted.join(','));
 
 fs.writeFileSync(out, JSON.stringify(nav));
 const total = nav.reduce((a, s) => a + s.s.length, 0);
-console.log('nav sections=' + nav.length + ' subjects=' + total + ' (index subjects=' + Object.keys(idx).length + ')');
-if (nav.length < 4 || total < 60) throw new Error('nav looks wrong: ' + nav.length + ' sections, ' + total + ' subjects');
+const distinct = new Set();
+nav.forEach(s => s.s.forEach(x => distinct.add(x.id)));
+console.log('nav sections=' + nav.length + ' rows=' + total + ' distinct subjects=' + distinct.size +
+            ' (index subjects=' + Object.keys(idx).length + ')');
+nav.forEach(s => console.log('  ' + s.id + ' ' + s.n.ar + ' -> ' + s.s.length + ' rows'));
+const partsTotal = nav.reduce((a, s) => a + s.s.reduce((b, x) => b + x.parts, 0), 0);
+console.log('parts=' + partsTotal);
+if (nav.length !== 6 || distinct.size !== 94 || total !== 94 || partsTotal !== 1993) {
+  throw new Error('nav must be the site\'s 6 sections and 94 subjects; got ' + nav.length +
+                  ' sections, ' + total + ' rows, ' + distinct.size + ' distinct');
+}

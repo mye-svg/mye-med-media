@@ -7,7 +7,7 @@ import android.view.View;
 import android.widget.TextView;
 
 /** Self-update screen: shows the installed version, asks version.json, and proves the install path. */
-public class UpdateActivity extends Activity {
+public class UpdateActivity extends BaseActivity {
 
     private TextView tvLocal, tvRemote, tvInstall;
 
@@ -16,7 +16,7 @@ public class UpdateActivity extends Activity {
         Theme.apply(this);
         setContentView(R.layout.activity_update);
 
-        Ui.header(this, getString(R.string.update_title), "تحديث ذاتي · DownloadManager + FileProvider", true);
+        Ui.header(this, getString(R.string.update_title), getString(R.string.update_sub), true);
 
         tvLocal = (TextView) findViewById(R.id.tv_local);
         tvRemote = (TextView) findViewById(R.id.tv_remote);
@@ -26,9 +26,9 @@ public class UpdateActivity extends Activity {
         Theme.primary(check);
         Theme.secondary(test);
 
-        tvLocal.setText("النسخة المثبتة: " + installed());
-        tvRemote.setText("آخر نسخة على السيرفر: —");
-        tvInstall.setText("لسه ما اتجربش");
+        tvLocal.setText(getString(R.string.update_installed, installed()));
+        tvRemote.setText(R.string.update_server_idle);
+        tvInstall.setText(R.string.update_untested);
 
         check.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { askServer(); }
@@ -42,21 +42,21 @@ public class UpdateActivity extends Activity {
         }
         if (getIntent().getBooleanExtra("check", false)) askServer();
         if (getIntent().getBooleanExtra("download", false)) {
-            tvRemote.setText("بينزّل الـAPK اللي على السيرفر…");
+            tvRemote.setText(R.string.update_downloading);
             Updater.testDownload(this, new Updater.VersionCb() {
                 @Override public void onVersion(int code, String name, String apk) {
-                    tvRemote.setText("السيرفر: " + name + " (" + code + ")\nبينزّل: " + apk);
+                    tvRemote.setText(getString(R.string.update_server, name + " (" + code + ")") + "\n" + apk);
                 }
 
                 @Override public void onError(String message) {
-                    tvRemote.setText("فشل التنزيل: " + message);
+                    tvRemote.setText(getString(R.string.update_unreachable, message));
                 }
             });
         }
     }
 
     private void askServer() {
-        tvRemote.setText("بيسأل السيرفر…");
+        tvRemote.setText(R.string.update_asking);
         Updater.fetchVersion(this, new Updater.VersionCb() {
             @Override public void onVersion(int code, String name, String apk) {
                 String newer = code > codeOf() ? " · فيه تحديث" : " · مفيش تحديث";
@@ -65,7 +65,7 @@ public class UpdateActivity extends Activity {
             }
 
             @Override public void onError(String message) {
-                tvRemote.setText("مش قادر أوصل للسيرفر: " + message);
+                tvRemote.setText(getString(R.string.update_unreachable, message));
             }
         });
     }

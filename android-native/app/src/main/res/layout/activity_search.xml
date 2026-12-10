@@ -30,4 +30,6 @@
             android:text="@string/empty"
             android:textColor="@color/text_dim" android:textSize="14sp" />
     </FrameLayout>
+
+    <include layout="@layout/view_bottomnav" />
 </LinearLayout>

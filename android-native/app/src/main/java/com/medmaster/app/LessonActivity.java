@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** The lessons of one part. Titles come from assets/content-index.json, nothing hits the network. */
-public class LessonActivity extends Activity {
+public class LessonActivity extends BaseActivity {
 
     private String subjectId;
     private int chapNum = 1;
@@ -126,7 +126,7 @@ public class LessonActivity extends Activity {
                 String ar = l.length > 1 && l[1] != null ? l[1] : "";
                 if (en.equals("null")) en = "";
                 if (ar.equals("null")) ar = "";
-                t.setText(ar.isEmpty() ? (en.isEmpty() ? "درس " + n : en) : ar);
+                t.setText(ar.isEmpty() ? (en.isEmpty() ? getString(R.string.lesson_n, n) : en) : ar);
                 sub.setText(en.isEmpty() ? "" : en);
             }
         }

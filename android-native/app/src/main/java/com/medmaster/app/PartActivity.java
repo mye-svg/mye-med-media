@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
 /** One part: the thumbnail strip of its cards, then the cards themselves. Answers stay hidden. */
-public class PartActivity extends Activity {
+public class PartActivity extends BaseActivity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -70,12 +70,12 @@ public class PartActivity extends Activity {
                 Repo.Subject su = repo.subjectOf(subjectId);
                 Repo.Chapter ch = repo.chapterOf(subjectId, chapNum);
                 final Repo.Part p = repo.partOf(subjectId, chapNum, partNum);
-                String title = p == null ? "الجزء" : p.nameEn;
+                String title = p == null ? getString(R.string.part_word) : p.nameEn;
                 String sub = (su == null ? subjectId : su.nameEn)
                         + (ch == null ? "" : " · " + ch.nameEn)
-                        + " · الجزء " + partNum;
+                        + " · " + getString(R.string.part_n, partNum);
                 Ui.header(PartActivity.this, title, sub, true);
-                empty.setText(p == null ? "الجزء مش موجود" : ("مفيش كروت عملية للجزء ده · " + p.lessons + " درس"));
+                empty.setText(p == null ? getString(R.string.part_missing) : getString(R.string.no_cards, p.lessons));
                 final String key = p == null ? "" : p.key;
                 new Thread(new Runnable() {
                     @Override public void run() {

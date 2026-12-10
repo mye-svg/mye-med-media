@@ -160,6 +160,8 @@ final class Repo {
                 su.id = so.optString("id");
                 JSONObject sn = so.optJSONObject("n");
                 if (sn != null) { su.nameAr = sn.optString("ar"); su.nameEn = sn.optString("en"); }
+                su.parts = so.optInt("parts", 0);
+                su.chapters = so.optInt("ch", 0);
                 s.subjects.add(su);
             }
             sections.add(s);
@@ -254,6 +256,76 @@ final class Repo {
         return p == null ? new ArrayList<String[]>() : p.lessonTitles;
     }
 
+    /**
+     * content-index.json carries lesson titles for part of the curriculum; the pack index the site
+     * loads carries every part. Add the parts only the pack index knows, so a subject's part list
+     * is as long as the counter on its row.
+     */
+    private void mergePackIndex() {
+        try {
+            JSONObject root = new JSONObject(asset("index-core.json"));
+            JSONObject subs = root.optJSONObject("subjects");
+            if (subs == null) return;
+            Iterator<String> it = subs.keys();
+            while (it.hasNext()) {
+                String sid = it.next();
+                JSONObject so = subs.optJSONObject(sid);
+                if (so == null) continue;
+                JSONObject chs = so.optJSONObject("chapters");
+                if (chs == null) continue;
+                List<Chapter> list = chapters.get(sid);
+                if (list == null) { list = new ArrayList<Chapter>(); chapters.put(sid, list); }
+                Iterator<String> cit = chs.keys();
+                while (cit.hasNext()) {
+                    String ck = cit.next();
+                    JSONObject co = chs.optJSONObject(ck);
+                    if (co == null) continue;
+                    int cnum = toInt(ck, 0);
+                    Chapter ch = null;
+                    for (int i = 0; i < list.size(); i++) if (list.get(i).num == cnum) ch = list.get(i);
+                    if (ch == null) {
+                        ch = new Chapter();
+                        ch.num = cnum;
+                        ch.nameEn = "Chapter " + ck;
+                        list.add(ch);
+                    }
+                    JSONObject ps = co.optJSONObject("parts");
+                    if (ps == null) continue;
+                    Iterator<String> pit = ps.keys();
+                    while (pit.hasNext()) {
+                        String pk = pit.next();
+                        JSONObject po = ps.optJSONObject(pk);
+                        if (po == null) continue;
+                        int pnum = toInt(pk, 0);
+                        boolean have = false;
+                        for (int i = 0; i < ch.parts.size(); i++) if (ch.parts.get(i).num == pnum) have = true;
+                        if (have) continue;
+                        Part p = new Part();
+                        p.num = pnum;
+                        p.key = sid + "/" + ck + "/" + pk;
+                        String pn = po.optString("part_en", "");
+                        if (pn.isEmpty() || pn.equals("null")) pn = "";
+                        p.nameEn = pn.isEmpty() ? ("Part " + pk) : pn;
+                        p.lessons = po.optInt("l", 0);
+                        p.search = (p.nameEn + " " + sid + " " + ck + " " + pk).toLowerCase(Locale.ROOT);
+                        ch.parts.add(p);
+                    }
+                }
+                Collections.sort(list, new Comparator<Chapter>() {
+                    @Override public int compare(Chapter a, Chapter b) { return a.num - b.num; }
+                });
+                for (int ci = 0; ci < list.size(); ci++) {
+                    final List<Part> pl = list.get(ci).parts;
+                    Collections.sort(pl, new Comparator<Part>() {
+                        @Override public int compare(Part a, Part b) { return a.num - b.num; }
+                    });
+                }
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "pack index merge failed: " + t);
+        }
+    }
+
     private void loadIndex() throws Exception {
         JSONObject root = new JSONObject(asset("content-index.json"));
         JSONObject subs = root.optJSONObject("subjects");
@@ -321,17 +393,23 @@ final class Repo {
             }
             chapters.put(sid, list);
         }
-        // fill the counts the subject rows show
+        mergePackIndex();
+
+        // the counters the subject rows show are the site's own numbers (nav.json); the chapter
+        // tree above is only a fallback for a subject the mapping does not count
         for (int i = 0; i < sections.size(); i++) {
             Section s = sections.get(i);
             for (int j = 0; j < s.subjects.size(); j++) {
                 Subject su = s.subjects.get(j);
+                if (su.parts > 0 && su.chapters > 0) continue;
                 List<Chapter> chs2 = chapters.get(su.id);
                 if (chs2 == null) continue;
-                su.chapters = chs2.size();
-                int n = 0;
-                for (int k = 0; k < chs2.size(); k++) n += chs2.get(k).parts.size();
-                su.parts = n;
+                if (su.chapters <= 0) su.chapters = chs2.size();
+                if (su.parts <= 0) {
+                    int n = 0;
+                    for (int k = 0; k < chs2.size(); k++) n += chs2.get(k).parts.size();
+                    su.parts = n;
+                }
             }
         }
     }

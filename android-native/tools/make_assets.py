@@ -46,6 +46,17 @@ def main():
     index = get('content-index.json')
     with open(os.path.join(ASSETS, 'content-index.json'), 'w', encoding='utf-8') as f:
         f.write(index)
+    # the pack index the site itself loads: same chapters, but every part (1,993 across 94 subjects)
+    core = get('packs/index-core.json')
+    core_json = json.loads(core)
+    core_parts = sum(len(ch.get('parts') or {})
+                     for sub in (core_json.get('subjects') or {}).values()
+                     for ch in (sub.get('chapters') or {}).values())
+    print('index-core: %d subjects, %d parts' % (len(core_json.get('subjects') or {}), core_parts))
+    if core_parts < 1900:
+        raise SystemExit('index-core looks incomplete: %d parts' % core_parts)
+    with open(os.path.join(ASSETS, 'index-core.json'), 'w', encoding='utf-8') as f:
+        f.write(core)
     subprocess.check_call(['node', os.path.join(ROOT, 'tools', 'extract_nav.js'), tmp,
                            os.path.join(ASSETS, 'content-index.json'),
                            os.path.join(ASSETS, 'nav.json')])

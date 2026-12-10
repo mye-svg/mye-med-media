@@ -1,0 +1,95 @@
+section_id,section_ar,section_en,sid,name_ar,name_en,parts,chapters
+bms,العلوم الطبية الأساسية,Basic Medical Sciences,anat,التشريح,Anatomy,24,8
+bms,العلوم الطبية الأساسية,Basic Medical Sciences,phys,الفسيولوجي,Physiology,35,8
+bms,العلوم الطبية الأساسية,Basic Medical Sciences,bio,الكيمياء الحيوية,Biochemistry,33,11
+bms,العلوم الطبية الأساسية,Basic Medical Sciences,hist,الهيستولوجي,Histology,13,4
+bms,العلوم الطبية الأساسية,Basic Medical Sciences,metab,Metabolism,Metabolism,18,6
+path,العلوم ما قبل الإكلينيكية,Paraclinical Sciences,pat,الباثولوجي,Pathology,21,7
+path,العلوم ما قبل الإكلينيكية,Paraclinical Sciences,pharm,الفارماكولوجي,Pharmacology,21,7
+path,العلوم ما قبل الإكلينيكية,Paraclinical Sciences,micro,الميكروبيولوجي,Microbiology,22,6
+path,العلوم ما قبل الإكلينيكية,Paraclinical Sciences,parasit,الطفيليات,Parasitology,12,4
+path,العلوم ما قبل الإكلينيكية,Paraclinical Sciences,forensic,الطب الشرعي والسموم,Forensic Medicine & Toxicology,12,4
+path,العلوم ما قبل الإكلينيكية,Paraclinical Sciences,community,طب المجتمع,Community Medicine,15,5
+path,العلوم ما قبل الإكلينيكية,Paraclinical Sciences,genmed,الوراثة الطبية,Medical Genetics,12,4
+sys,موديولات الأجهزة,Organ System Modules,cvs,القلب والأوعية الدموية,Cardiovascular System,24,8
+sys,موديولات الأجهزة,Organ System Modules,resp,الجهاز التنفسي,Respiratory System,24,8
+sys,موديولات الأجهزة,Organ System Modules,git,الجهاز الهضمي والكبد,GIT & Hepatobiliary,15,5
+sys,موديولات الأجهزة,Organ System Modules,renal,الكلى والمسالك البولية,Renal & Urinary System,15,5
+sys,موديولات الأجهزة,Organ System Modules,endo,الغدد الصماء والأيض,Endocrine & Metabolism,15,5
+sys,موديولات الأجهزة,Organ System Modules,heme,الدم والمناعة,Blood & Immunology,15,5
+sys,موديولات الأجهزة,Organ System Modules,nerv,الجهاز العصبي,Nervous System,15,5
+sys,موديولات الأجهزة,Organ System Modules,msk,العضلات والعظام,Musculoskeletal System,15,5
+sys,موديولات الأجهزة,Organ System Modules,repro,الجهاز التناسلي,Reproductive System,15,5
+intern,سنة الامتياز,Internship year,int-med,سنة الامتياز,Internship year,3,1
+rounds,الراوندات / الكلينيكال,Clinical Rounds,imed,الباطنة,Internal Medicine,40,8
+rounds,الراوندات / الكلينيكال,Clinical Rounds,surg,الجراحة العامة,General Surgery,21,7
+rounds,الراوندات / الكلينيكال,Clinical Rounds,peds,طب الأطفال,Pediatrics,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,obgyn,النسا والتوليد,OB/GYN,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,ortho,العظام,Orthopedics,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,ent,الأنف والأذن والحنجرة,ENT,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,ophth,الرمد,Ophthalmology,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,neuro,المخ والأعصاب,Neurology,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,psych,الطب النفسي,Psychiatry,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,derm,الجلدية,Dermatology,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,er,طوارئ,Emergency Medicine,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,anes,التخدير والعناية المركزة,Anesthesia & ICU,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,radio,الأشعة,Radiology,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,rheum,الروماتيزم والتأهيل,Rheumatology & Rehabilitation,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,geri,طب المسنين,Geriatrics,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,onco,الأورام,Oncology,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,nsurg,جراحة المخ والأعصاب,Neurosurgery,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,ctsurg,جراحة القلب والصدر,Cardiothoracic Surgery,30,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,plastics,جراحة التجميل والحروق,Plastic Surgery & Burns,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,pedsg,جراحة الأطفال,Pediatric Surgery,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,fam,طب الأسرة,Family Medicine,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,pall,الرعاية التلطيفية,Palliative Care,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,nucmed,الطب النووي,Nuclear Medicine,18,6
+rounds,الراوندات / الكلينيكال,Clinical Rounds,trop,الحميات والأمراض المدارية,Infectious & Tropical Medicine,18,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgimed,الباطنة (دراسات عليا),Internal Medicine (PG),22,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgclinicalpathology,الباثولوجيا الإكلينيكية (دراسات عليا),Clinical Pathology (PG),46,9
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgcard,القلب (دراسات عليا),Cardiology (PG),23,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgneph,الكلى (دراسات عليا),Nephrology (PG),22,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgsurg,الجراحة العامة (دراسات عليا),General Surgery (PG),36,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgortho,العظام (دراسات عليا),Orthopedics (PG),36,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pguro,المسالك البولية (دراسات عليا),Urology (PG),34,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgpeds,الأطفال (دراسات عليا),Pediatrics (PG),27,15
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgobgyn,النسا والتوليد (دراسات عليا),OB/GYN (PG),22,10
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgneo,حديثي الولادة (دراسات عليا),Neonatology (PG),25,13
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pganes,التخدير والعناية (دراسات عليا),Anesthesia & ICU (PG),25,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pger,الطوارئ (دراسات عليا),Emergency Medicine (PG),26,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgpsych,الطب النفسي (دراسات عليا),Psychiatry (PG),32,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pganesicu,التخدير والعناية المركزة,Anesthesia and Intensive Care,27,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgchest,طب الصدر,Chest Medicine,22,10
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgclinicalhematology,أمراض الدم السريرية (دراسات عليا),Clinical Hematology (PG),22,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgclinicalinfectiousdiseases,الأمراض المعدية السريرية (دراسات عليا),Clinical Infectious Diseases (PG),24,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgcriticalcare,العناية الحرجة (دراسات عليا),Critical Care (PG),25,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgdermatology,الأمراض الجلدية (دراسات عليا),Dermatology (PG),22,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgdiagnosticradiology,الأشعة التشخيصية (دراسات عليا),Diagnostic Radiology (PG),25,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgemer,طب الطوارئ,Emergency Medicine,18,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgent,الأنف والأذن والحنجرة (دراسات عليا),Otolaryngology (PG),23,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgfamilymedicine,طب الأسرة (دراسات عليا),Family Medicine (PG),22,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pggihepatology,الجهاز الهضمي والكبد,Gastroenterology and Hepatology,21,9
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgmedicaloncology,الأورام الطبية,Medical Oncology,22,10
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgneurology,طب الأعصاب,Neurology,21,9
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgneurosurgery,جراحة الأعصاب (دراسات عليا),Neurosurgery (PG),25,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgophthalmology,طب العيون (دراسات عليا),Ophthalmology (PG),23,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgpediatricsurgery,جراحة الأطفال (دراسات عليا),Pediatric Surgery (PG),23,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgrheumpmr,الروماتيزم والطب الطبيعي (دراسات عليا),Rheumatology and Physical Medicine (PG),24,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pganatpath,الباثولوجيا التشريحية (دراسات عليا),Anatomic Pathology (PG),10,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgtransfusion,طب نقل الدم (دراسات عليا),Transfusion Medicine (PG),30,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgappliedepi,علم الوبائيات التطبيقي (دراسات عليا),Applied Epidemiology (PG),6,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgnutrition,التغذية السريرية (دراسات عليا),Clinical Nutrition (PG),6,6
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgfamplan,تنظيم الأسرة (دراسات عليا),Family Planning (PG),25,5
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgforensic,الطب الشرعي وعلم السموم (دراسات عليا),Forensic Medicine and Toxicology (PG),25,5
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgradonc,الأورام الإشعاعية (دراسات عليا),Radiation Oncology (PG),25,5
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgcardsurg,جراحة القلب (دراسات عليا),Cardiac Surgery (PG),25,5
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgthoracic,جراحة الصدر (دراسات عليا),Thoracic Surgery (PG),25,5
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgsurgonc,جراحة الأورام (دراسات عليا),Surgical Oncology (PG),10,5
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgvascular,جراحة الأوعية (دراسات عليا),Vascular Surgery (PG),9,9
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgplastic,جراحة التجميل (دراسات عليا),Plastic Surgery (PG),9,9
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgchildpsych,الطب النفسي للأطفال (دراسات عليا),Child Psychiatry (PG),45,9
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgpedonc,أورام الأطفال (دراسات عليا),Paediatric Oncology (PG),45,9
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgep,الفيزيولوجيا الكهربائية للقلب (دراسات عليا),Electrophysiology (PG),29,9
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgaudiovest,طب الأذن والتوازن (دراسات عليا),Audiovestibular Medicine (PG),23,9
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pgandrology,طب الذكورة (دراسات عليا),Andrology (PG),9,9
+pgm,التخصصات العليا (موديولات),Postgraduate modules,pginfcontrol,مكافحة العدوى (دراسات عليا),Infection Control (PG),9,9

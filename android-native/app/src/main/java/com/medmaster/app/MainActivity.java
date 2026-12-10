@@ -19,7 +19,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.Locale;
 
 /** Home: wordmark, the numbers, the tools row and the numbered index of sections. */
-public class MainActivity extends Activity {
+public class MainActivity extends BaseActivity {
 
     private SectionAdapter adapter;
     private BroadcastReceiver receiver;
@@ -27,6 +27,13 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // a launcher shortcut / test run can ask for the other language: store it, then rebuild
+        String want = getIntent() == null ? null : getIntent().getStringExtra("lang");
+        if (want != null && !want.equals(Lang.code(this))) {
+            Lang.set(this, want);
+            recreate();
+            return;
+        }
         Theme.apply(this);
         setContentView(R.layout.activity_main);
 
@@ -36,12 +43,22 @@ public class MainActivity extends Activity {
         mark.setSpan(new ForegroundColorSpan(Theme.accent(this)), 4, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         word.setText(mark);
 
+        TextView lang = (TextView) findViewById(R.id.lang);
+        if (lang != null) {
+            lang.setTypeface(Theme.display(this));
+            lang.setText(Lang.isArabic(this) ? "EN" : "ع");
+            lang.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { Lang.toggle(MainActivity.this); }
+            });
+        }
+
         Ui.action(this, new View.OnClickListener() {
             @Override public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, SearchActivity.class));
             }
         });
 
+        Ui.bottomNav(this, "home");
         buildTools();
 
         RecyclerView list = (RecyclerView) findViewById(R.id.list);
@@ -72,7 +89,7 @@ public class MainActivity extends Activity {
                     for (int j = 0; j < s.subjects.size(); j++) parts += s.subjects.get(j).parts;
                 }
                 showNumbers(repo.sections().size(), subs, parts);
-                foot.setText("v" + versionName() + " · " + subs + " مادة · " + parts + " جزء · أوفلاين");
+                foot.setText(getString(R.string.foot_line, versionName(), subs, String.format(Locale.US, "%,d", parts)));
                 route();
             }
         });
@@ -83,14 +100,13 @@ public class MainActivity extends Activity {
 
     private void showNumbers(int sections, int subjects, int parts) {
         TextView lead = (TextView) findViewById(R.id.lead);
-        lead.setText("كل التشريح والفسيولوجي في جيبك: " + sections + " أقسام، " + subjects
-                + " مادة و" + String.format(Locale.US, "%,d", parts) + " جزء، كلها تشتغل بدون إنترنت.");
+        lead.setText(getString(R.string.home_lead, sections, subjects, String.format(Locale.US, "%,d", parts)));
 
         LinearLayout row = (LinearLayout) findViewById(R.id.stats);
         row.removeAllViews();
-        addStat(row, sections, "أقسام");
-        addStat(row, subjects, "مادة");
-        addStat(row, parts, "جزء");
+        Ui.stat(this, row, sections, getString(R.string.stat_sections));
+        Ui.stat(this, row, subjects, getString(R.string.stat_subjects));
+        Ui.stat(this, row, parts, getString(R.string.stat_parts));
     }
 
     private void addStat(LinearLayout row, int value, String label) {
@@ -198,6 +214,10 @@ public class MainActivity extends Activity {
                 i.putExtra("check", src.getBooleanExtra("check", false));
                 i.putExtra("download", src.getBooleanExtra("download", false));
             }
+        } else if ("account".equals(screen)) {
+            i = new Intent(this, AccountActivity.class);
+        } else if ("allsubjects".equals(screen)) {
+            i = new Intent(this, AllSubjectsActivity.class);
         } else if ("search".equals(screen)) {
             i = new Intent(this, SearchActivity.class);
             if (src != null) i.putExtra("q", src.getStringExtra("q"));

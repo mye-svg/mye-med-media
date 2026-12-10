@@ -52,9 +52,7 @@ final class SectionAdapter extends RecyclerView.Adapter<SectionAdapter.VH> {
             no.setText(String.format(Locale.US, "%02d", pos + 1));
             nameAr.setText(s.nameAr);
             nameEn.setText(s.nameEn);
-            int parts = 0;
-            for (int i = 0; i < s.subjects.size(); i++) parts += s.subjects.get(i).parts;
-            count.setText(String.valueOf(parts));
+            count.setText(String.valueOf(s.subjects.size()));
             itemView.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { if (l != null) l.onClick(s); }
             });

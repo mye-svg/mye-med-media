@@ -100,6 +100,37 @@ smoke 13-update-installer
 adb shell dumpsys activity activities | grep -m3 -i "mResumedActivity\|ResumedActivity" > "$OUT/resumed.txt" || true
 adb shell pm list packages | grep -i packageinstaller >> "$OUT/resumed.txt" || true
 
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen account
+sleep 6
+shot 14-account.png
+smoke 14-account
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen allsubjects
+sleep 6
+shot 15-allsubjects.png
+smoke 15-allsubjects
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es lang en
+sleep 8
+shot 16-home-en.png
+smoke 16-home-en
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es lang en --es screen account
+sleep 6
+shot 17-account-en.png
+smoke 17-account-en
+
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es lang ar
+sleep 6
+shot 18-home-ar-again.png
+smoke 18-home-ar-again
+
 # offline: cut the network, reopen the same part, the pictures come from the disk cache
 adb shell svc wifi disable || true
 adb shell svc data disable || true

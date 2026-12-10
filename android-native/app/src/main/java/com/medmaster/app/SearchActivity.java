@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Native search over parts and lesson titles, all from the bundled index. */
-public class SearchActivity extends Activity {
+public class SearchActivity extends BaseActivity {
 
     private Repo repo;
     private RowAdapter ad;
@@ -26,7 +26,8 @@ public class SearchActivity extends Activity {
         super.onCreate(state);
         Theme.apply(this);
         setContentView(R.layout.activity_search);
-        Ui.header(this, "بحث", "المواد والأجزاء والدروس", true);
+        Ui.header(this, getString(R.string.search_title), getString(R.string.search_sub), true);
+        Ui.bottomNav(this, "search");
         repo = Repo.get(this);
         final EditText q = (EditText) findViewById(R.id.q);
         RecyclerView list = (RecyclerView) findViewById(R.id.list);
@@ -55,7 +56,7 @@ public class SearchActivity extends Activity {
         List<RowAdapter.Row> rows = new ArrayList<RowAdapter.Row>();
         for (int i = 0; i < hits.size(); i++) {
             final Repo.Hit h = hits.get(i);
-            rows.add(new RowAdapter.Row(h.title, h.sub, h.kind, new Runnable() {
+            rows.add(new RowAdapter.Row(h.title, h.sub, getString(R.string.badge_part), new Runnable() {
                 @Override public void run() {
                     Intent i2 = new Intent(SearchActivity.this, PartActivity.class);
                     i2.putExtra("subject", h.subjectId);

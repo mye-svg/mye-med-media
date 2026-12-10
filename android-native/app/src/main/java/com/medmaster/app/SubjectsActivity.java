@@ -1,6 +1,5 @@
 package com.medmaster.app;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -13,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Subjects of one section. */
-public class SubjectsActivity extends Activity {
+public class SubjectsActivity extends BaseActivity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -25,7 +24,8 @@ public class SubjectsActivity extends Activity {
         for (int i = 0; i < repo.sections().size(); i++) {
             if (repo.sections().get(i).id.equals(sectionId)) sec = repo.sections().get(i);
         }
-        Ui.header(this, sec == null ? "المواد" : sec.nameAr, sec == null ? "" : sec.nameEn, true);
+        Ui.header(this, sec == null ? getString(R.string.nav_subjects) : sec.nameAr,
+                sec == null ? "" : sec.nameEn, true);
 
         RecyclerView list = (RecyclerView) findViewById(R.id.list);
         list.setLayoutManager(new LinearLayoutManager(this));
@@ -35,14 +35,15 @@ public class SubjectsActivity extends Activity {
         empty.setVisibility(View.GONE);
 
         if (sec == null) {
-            empty.setText("القسم مش موجود");
+            empty.setText(R.string.section_missing);
             empty.setVisibility(View.VISIBLE);
             return;
         }
         List<RowAdapter.Row> rows = new ArrayList<RowAdapter.Row>();
         for (int i = 0; i < sec.subjects.size(); i++) {
             final Repo.Subject su = sec.subjects.get(i);
-            rows.add(new RowAdapter.Row(su.nameAr, su.nameEn, su.parts + " جزء", new Runnable() {
+            rows.add(new RowAdapter.Row(su.nameAr, su.nameEn,
+                    su.parts + " " + getString(R.string.badge_part), new Runnable() {
                 @Override public void run() {
                     Intent i2 = new Intent(SubjectsActivity.this, ChaptersActivity.class);
                     i2.putExtra("subject", su.id);
@@ -52,7 +53,7 @@ public class SubjectsActivity extends Activity {
         }
         ad.set(rows);
         if (rows.isEmpty()) {
-            empty.setText("مفيش مواد في القسم ده");
+            empty.setText(R.string.no_subjects);
             empty.setVisibility(View.VISIBLE);
         }
     }

@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Chapters of one subject. */
-public class ChaptersActivity extends Activity {
+public class ChaptersActivity extends BaseActivity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -22,7 +22,7 @@ public class ChaptersActivity extends Activity {
         final String subjectId = getIntent().getStringExtra("subject");
         final Repo repo = Repo.get(this);
         Repo.Subject su = repo.subjectOf(subjectId);
-        Ui.header(this, su == null ? "الفصول" : su.nameAr, su == null ? "" : su.nameEn, true);
+        Ui.header(this, su == null ? getString(R.string.chapters_title) : su.nameAr, su == null ? "" : su.nameEn, true);
 
         RecyclerView list = (RecyclerView) findViewById(R.id.list);
         list.setLayoutManager(new LinearLayoutManager(this));
@@ -37,7 +37,7 @@ public class ChaptersActivity extends Activity {
                 List<RowAdapter.Row> rows = new ArrayList<RowAdapter.Row>();
                 for (int i = 0; i < chs.size(); i++) {
                     final Repo.Chapter ch = chs.get(i);
-                    rows.add(new RowAdapter.Row(ch.nameEn, "الفصل " + ch.num, ch.parts.size() + " جزء", new Runnable() {
+                    rows.add(new RowAdapter.Row(ch.nameEn, getString(R.string.chapter_n, ch.num), ch.parts.size() + " " + getString(R.string.badge_part), new Runnable() {
                         @Override public void run() {
                             Intent i2 = new Intent(ChaptersActivity.this, PartsActivity.class);
                             i2.putExtra("subject", subjectId);
@@ -47,7 +47,7 @@ public class ChaptersActivity extends Activity {
                     }));
                 }
                 ad.set(rows);
-                empty.setText("مفيش فصول");
+                empty.setText(R.string.no_chapters);
                 empty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
             }
         });

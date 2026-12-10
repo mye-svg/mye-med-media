@@ -29,7 +29,7 @@ import java.util.concurrent.Executors;
  * Native PDF reader on android.graphics.pdf.PdfRenderer. A bundled PDF is copied to the cache the
  * first time; a library PDF is downloaded once and then read from the cache, so it opens offline.
  */
-public class PdfActivity extends Activity {
+public class PdfActivity extends BaseActivity {
 
     private static final String TAG = "MYE_PDF";
     private static final String LIB_BASE = "https://mye-med.pages.dev/packs/library/";

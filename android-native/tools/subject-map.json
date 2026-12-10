@@ -1,0 +1,1461 @@
+{
+ "sections": [
+  {
+   "section_id": "bms",
+   "ar": "العلوم الطبية الأساسية",
+   "en": "Basic Medical Sciences",
+   "subjects": [
+    {
+     "sid": "anat",
+     "ar": "التشريح",
+     "en": "Anatomy"
+    },
+    {
+     "sid": "phys",
+     "ar": "الفسيولوجي",
+     "en": "Physiology"
+    },
+    {
+     "sid": "bio",
+     "ar": "الكيمياء الحيوية",
+     "en": "Biochemistry"
+    },
+    {
+     "sid": "hist",
+     "ar": "الهيستولوجي",
+     "en": "Histology"
+    },
+    {
+     "sid": "metab",
+     "ar": "Metabolism",
+     "en": "Metabolism"
+    }
+   ]
+  },
+  {
+   "section_id": "path",
+   "ar": "العلوم ما قبل الإكلينيكية",
+   "en": "Paraclinical Sciences",
+   "subjects": [
+    {
+     "sid": "pat",
+     "ar": "الباثولوجي",
+     "en": "Pathology"
+    },
+    {
+     "sid": "pharm",
+     "ar": "الفارماكولوجي",
+     "en": "Pharmacology"
+    },
+    {
+     "sid": "micro",
+     "ar": "الميكروبيولوجي",
+     "en": "Microbiology"
+    },
+    {
+     "sid": "parasit",
+     "ar": "الطفيليات",
+     "en": "Parasitology"
+    },
+    {
+     "sid": "forensic",
+     "ar": "الطب الشرعي والسموم",
+     "en": "Forensic Medicine & Toxicology"
+    },
+    {
+     "sid": "community",
+     "ar": "طب المجتمع",
+     "en": "Community Medicine"
+    },
+    {
+     "sid": "genmed",
+     "ar": "الوراثة الطبية",
+     "en": "Medical Genetics"
+    }
+   ]
+  },
+  {
+   "section_id": "sys",
+   "ar": "موديولات الأجهزة",
+   "en": "Organ System Modules",
+   "subjects": [
+    {
+     "sid": "cvs",
+     "ar": "القلب والأوعية الدموية",
+     "en": "Cardiovascular System"
+    },
+    {
+     "sid": "resp",
+     "ar": "الجهاز التنفسي",
+     "en": "Respiratory System"
+    },
+    {
+     "sid": "git",
+     "ar": "الجهاز الهضمي والكبد",
+     "en": "GIT & Hepatobiliary"
+    },
+    {
+     "sid": "renal",
+     "ar": "الكلى والمسالك البولية",
+     "en": "Renal & Urinary System"
+    },
+    {
+     "sid": "endo",
+     "ar": "الغدد الصماء والأيض",
+     "en": "Endocrine & Metabolism"
+    },
+    {
+     "sid": "heme",
+     "ar": "الدم والمناعة",
+     "en": "Blood & Immunology"
+    },
+    {
+     "sid": "nerv",
+     "ar": "الجهاز العصبي",
+     "en": "Nervous System"
+    },
+    {
+     "sid": "msk",
+     "ar": "العضلات والعظام",
+     "en": "Musculoskeletal System"
+    },
+    {
+     "sid": "repro",
+     "ar": "الجهاز التناسلي",
+     "en": "Reproductive System"
+    }
+   ]
+  },
+  {
+   "section_id": "intern",
+   "ar": "سنة الامتياز",
+   "en": "Internship year",
+   "subjects": [
+    {
+     "sid": "int-med",
+     "ar": "سنة الامتياز",
+     "en": "Internship year"
+    }
+   ]
+  },
+  {
+   "section_id": "rounds",
+   "ar": "الراوندات / الكلينيكال",
+   "en": "Clinical Rounds",
+   "subjects": [
+    {
+     "sid": "imed",
+     "ar": "الباطنة",
+     "en": "Internal Medicine"
+    },
+    {
+     "sid": "surg",
+     "ar": "الجراحة العامة",
+     "en": "General Surgery"
+    },
+    {
+     "sid": "peds",
+     "ar": "طب الأطفال",
+     "en": "Pediatrics"
+    },
+    {
+     "sid": "obgyn",
+     "ar": "النسا والتوليد",
+     "en": "OB/GYN"
+    },
+    {
+     "sid": "ortho",
+     "ar": "العظام",
+     "en": "Orthopedics"
+    },
+    {
+     "sid": "ent",
+     "ar": "الأنف والأذن والحنجرة",
+     "en": "ENT"
+    },
+    {
+     "sid": "ophth",
+     "ar": "الرمد",
+     "en": "Ophthalmology"
+    },
+    {
+     "sid": "neuro",
+     "ar": "المخ والأعصاب",
+     "en": "Neurology"
+    },
+    {
+     "sid": "psych",
+     "ar": "الطب النفسي",
+     "en": "Psychiatry"
+    },
+    {
+     "sid": "derm",
+     "ar": "الجلدية",
+     "en": "Dermatology"
+    },
+    {
+     "sid": "er",
+     "ar": "طوارئ",
+     "en": "Emergency Medicine"
+    },
+    {
+     "sid": "anes",
+     "ar": "التخدير والعناية المركزة",
+     "en": "Anesthesia & ICU"
+    },
+    {
+     "sid": "radio",
+     "ar": "الأشعة",
+     "en": "Radiology"
+    },
+    {
+     "sid": "rheum",
+     "ar": "الروماتيزم والتأهيل",
+     "en": "Rheumatology & Rehabilitation"
+    },
+    {
+     "sid": "geri",
+     "ar": "طب المسنين",
+     "en": "Geriatrics"
+    },
+    {
+     "sid": "onco",
+     "ar": "الأورام",
+     "en": "Oncology"
+    },
+    {
+     "sid": "nsurg",
+     "ar": "جراحة المخ والأعصاب",
+     "en": "Neurosurgery"
+    },
+    {
+     "sid": "ctsurg",
+     "ar": "جراحة القلب والصدر",
+     "en": "Cardiothoracic Surgery"
+    },
+    {
+     "sid": "plastics",
+     "ar": "جراحة التجميل والحروق",
+     "en": "Plastic Surgery & Burns"
+    },
+    {
+     "sid": "pedsg",
+     "ar": "جراحة الأطفال",
+     "en": "Pediatric Surgery"
+    },
+    {
+     "sid": "fam",
+     "ar": "طب الأسرة",
+     "en": "Family Medicine"
+    },
+    {
+     "sid": "pall",
+     "ar": "الرعاية التلطيفية",
+     "en": "Palliative Care"
+    },
+    {
+     "sid": "nucmed",
+     "ar": "الطب النووي",
+     "en": "Nuclear Medicine"
+    },
+    {
+     "sid": "trop",
+     "ar": "الحميات والأمراض المدارية",
+     "en": "Infectious & Tropical Medicine"
+    }
+   ]
+  },
+  {
+   "section_id": "pgm",
+   "ar": "التخصصات العليا (موديولات)",
+   "en": "Postgraduate modules",
+   "subjects": [
+    {
+     "sid": "pgimed",
+     "ar": "الباطنة (دراسات عليا)",
+     "en": "Internal Medicine (PG)"
+    },
+    {
+     "sid": "pgclinicalpathology",
+     "ar": "الباثولوجيا الإكلينيكية (دراسات عليا)",
+     "en": "Clinical Pathology (PG)"
+    },
+    {
+     "sid": "pgcard",
+     "ar": "القلب (دراسات عليا)",
+     "en": "Cardiology (PG)"
+    },
+    {
+     "sid": "pgneph",
+     "ar": "الكلى (دراسات عليا)",
+     "en": "Nephrology (PG)"
+    },
+    {
+     "sid": "pgsurg",
+     "ar": "الجراحة العامة (دراسات عليا)",
+     "en": "General Surgery (PG)"
+    },
+    {
+     "sid": "pgortho",
+     "ar": "العظام (دراسات عليا)",
+     "en": "Orthopedics (PG)"
+    },
+    {
+     "sid": "pguro",
+     "ar": "المسالك البولية (دراسات عليا)",
+     "en": "Urology (PG)"
+    },
+    {
+     "sid": "pgpeds",
+     "ar": "الأطفال (دراسات عليا)",
+     "en": "Pediatrics (PG)"
+    },
+    {
+     "sid": "pgobgyn",
+     "ar": "النسا والتوليد (دراسات عليا)",
+     "en": "OB/GYN (PG)"
+    },
+    {
+     "sid": "pgneo",
+     "ar": "حديثي الولادة (دراسات عليا)",
+     "en": "Neonatology (PG)"
+    },
+    {
+     "sid": "pganes",
+     "ar": "التخدير والعناية (دراسات عليا)",
+     "en": "Anesthesia & ICU (PG)"
+    },
+    {
+     "sid": "pger",
+     "ar": "الطوارئ (دراسات عليا)",
+     "en": "Emergency Medicine (PG)"
+    },
+    {
+     "sid": "pgpsych",
+     "ar": "الطب النفسي (دراسات عليا)",
+     "en": "Psychiatry (PG)"
+    },
+    {
+     "sid": "pganesicu",
+     "ar": "التخدير والعناية المركزة",
+     "en": "Anesthesia and Intensive Care"
+    },
+    {
+     "sid": "pgchest",
+     "ar": "طب الصدر",
+     "en": "Chest Medicine"
+    },
+    {
+     "sid": "pgclinicalhematology",
+     "ar": "أمراض الدم السريرية (دراسات عليا)",
+     "en": "Clinical Hematology (PG)"
+    },
+    {
+     "sid": "pgclinicalinfectiousdiseases",
+     "ar": "الأمراض المعدية السريرية (دراسات عليا)",
+     "en": "Clinical Infectious Diseases (PG)"
+    },
+    {
+     "sid": "pgcriticalcare",
+     "ar": "العناية الحرجة (دراسات عليا)",
+     "en": "Critical Care (PG)"
+    },
+    {
+     "sid": "pgdermatology",
+     "ar": "الأمراض الجلدية (دراسات عليا)",
+     "en": "Dermatology (PG)"
+    },
+    {
+     "sid": "pgdiagnosticradiology",
+     "ar": "الأشعة التشخيصية (دراسات عليا)",
+     "en": "Diagnostic Radiology (PG)"
+    },
+    {
+     "sid": "pgemer",
+     "ar": "طب الطوارئ",
+     "en": "Emergency Medicine"
+    },
+    {
+     "sid": "pgent",
+     "ar": "الأنف والأذن والحنجرة (دراسات عليا)",
+     "en": "Otolaryngology (PG)"
+    },
+    {
+     "sid": "pgfamilymedicine",
+     "ar": "طب الأسرة (دراسات عليا)",
+     "en": "Family Medicine (PG)"
+    },
+    {
+     "sid": "pggihepatology",
+     "ar": "الجهاز الهضمي والكبد",
+     "en": "Gastroenterology and Hepatology"
+    },
+    {
+     "sid": "pgmedicaloncology",
+     "ar": "الأورام الطبية",
+     "en": "Medical Oncology"
+    },
+    {
+     "sid": "pgneurology",
+     "ar": "طب الأعصاب",
+     "en": "Neurology"
+    },
+    {
+     "sid": "pgneurosurgery",
+     "ar": "جراحة الأعصاب (دراسات عليا)",
+     "en": "Neurosurgery (PG)"
+    },
+    {
+     "sid": "pgophthalmology",
+     "ar": "طب العيون (دراسات عليا)",
+     "en": "Ophthalmology (PG)"
+    },
+    {
+     "sid": "pgpediatricsurgery",
+     "ar": "جراحة الأطفال (دراسات عليا)",
+     "en": "Pediatric Surgery (PG)"
+    },
+    {
+     "sid": "pgrheumpmr",
+     "ar": "الروماتيزم والطب الطبيعي (دراسات عليا)",
+     "en": "Rheumatology and Physical Medicine (PG)"
+    },
+    {
+     "sid": "pganatpath",
+     "ar": "الباثولوجيا التشريحية (دراسات عليا)",
+     "en": "Anatomic Pathology (PG)"
+    },
+    {
+     "sid": "pgtransfusion",
+     "ar": "طب نقل الدم (دراسات عليا)",
+     "en": "Transfusion Medicine (PG)"
+    },
+    {
+     "sid": "pgappliedepi",
+     "ar": "علم الوبائيات التطبيقي (دراسات عليا)",
+     "en": "Applied Epidemiology (PG)"
+    },
+    {
+     "sid": "pgnutrition",
+     "ar": "التغذية السريرية (دراسات عليا)",
+     "en": "Clinical Nutrition (PG)"
+    },
+    {
+     "sid": "pgfamplan",
+     "ar": "تنظيم الأسرة (دراسات عليا)",
+     "en": "Family Planning (PG)"
+    },
+    {
+     "sid": "pgforensic",
+     "ar": "الطب الشرعي وعلم السموم (دراسات عليا)",
+     "en": "Forensic Medicine and Toxicology (PG)"
+    },
+    {
+     "sid": "pgradonc",
+     "ar": "الأورام الإشعاعية (دراسات عليا)",
+     "en": "Radiation Oncology (PG)"
+    },
+    {
+     "sid": "pgcardsurg",
+     "ar": "جراحة القلب (دراسات عليا)",
+     "en": "Cardiac Surgery (PG)"
+    },
+    {
+     "sid": "pgthoracic",
+     "ar": "جراحة الصدر (دراسات عليا)",
+     "en": "Thoracic Surgery (PG)"
+    },
+    {
+     "sid": "pgsurgonc",
+     "ar": "جراحة الأورام (دراسات عليا)",
+     "en": "Surgical Oncology (PG)"
+    },
+    {
+     "sid": "pgvascular",
+     "ar": "جراحة الأوعية (دراسات عليا)",
+     "en": "Vascular Surgery (PG)"
+    },
+    {
+     "sid": "pgplastic",
+     "ar": "جراحة التجميل (دراسات عليا)",
+     "en": "Plastic Surgery (PG)"
+    },
+    {
+     "sid": "pgchildpsych",
+     "ar": "الطب النفسي للأطفال (دراسات عليا)",
+     "en": "Child Psychiatry (PG)"
+    },
+    {
+     "sid": "pgpedonc",
+     "ar": "أورام الأطفال (دراسات عليا)",
+     "en": "Paediatric Oncology (PG)"
+    },
+    {
+     "sid": "pgep",
+     "ar": "الفيزيولوجيا الكهربائية للقلب (دراسات عليا)",
+     "en": "Electrophysiology (PG)"
+    },
+    {
+     "sid": "pgaudiovest",
+     "ar": "طب الأذن والتوازن (دراسات عليا)",
+     "en": "Audiovestibular Medicine (PG)"
+    },
+    {
+     "sid": "pgandrology",
+     "ar": "طب الذكورة (دراسات عليا)",
+     "en": "Andrology (PG)"
+    },
+    {
+     "sid": "pginfcontrol",
+     "ar": "مكافحة العدوى (دراسات عليا)",
+     "en": "Infection Control (PG)"
+    }
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "section_id": "bms",
+   "section_ar": "العلوم الطبية الأساسية",
+   "section_en": "Basic Medical Sciences",
+   "sid": "anat",
+   "name_ar": "التشريح",
+   "name_en": "Anatomy",
+   "parts": 24,
+   "chapters": 8
+  },
+  {
+   "section_id": "bms",
+   "section_ar": "العلوم الطبية الأساسية",
+   "section_en": "Basic Medical Sciences",
+   "sid": "phys",
+   "name_ar": "الفسيولوجي",
+   "name_en": "Physiology",
+   "parts": 35,
+   "chapters": 8
+  },
+  {
+   "section_id": "bms",
+   "section_ar": "العلوم الطبية الأساسية",
+   "section_en": "Basic Medical Sciences",
+   "sid": "bio",
+   "name_ar": "الكيمياء الحيوية",
+   "name_en": "Biochemistry",
+   "parts": 33,
+   "chapters": 11
+  },
+  {
+   "section_id": "bms",
+   "section_ar": "العلوم الطبية الأساسية",
+   "section_en": "Basic Medical Sciences",
+   "sid": "hist",
+   "name_ar": "الهيستولوجي",
+   "name_en": "Histology",
+   "parts": 13,
+   "chapters": 4
+  },
+  {
+   "section_id": "bms",
+   "section_ar": "العلوم الطبية الأساسية",
+   "section_en": "Basic Medical Sciences",
+   "sid": "metab",
+   "name_ar": "Metabolism",
+   "name_en": "Metabolism",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "path",
+   "section_ar": "العلوم ما قبل الإكلينيكية",
+   "section_en": "Paraclinical Sciences",
+   "sid": "pat",
+   "name_ar": "الباثولوجي",
+   "name_en": "Pathology",
+   "parts": 21,
+   "chapters": 7
+  },
+  {
+   "section_id": "path",
+   "section_ar": "العلوم ما قبل الإكلينيكية",
+   "section_en": "Paraclinical Sciences",
+   "sid": "pharm",
+   "name_ar": "الفارماكولوجي",
+   "name_en": "Pharmacology",
+   "parts": 21,
+   "chapters": 7
+  },
+  {
+   "section_id": "path",
+   "section_ar": "العلوم ما قبل الإكلينيكية",
+   "section_en": "Paraclinical Sciences",
+   "sid": "micro",
+   "name_ar": "الميكروبيولوجي",
+   "name_en": "Microbiology",
+   "parts": 22,
+   "chapters": 6
+  },
+  {
+   "section_id": "path",
+   "section_ar": "العلوم ما قبل الإكلينيكية",
+   "section_en": "Paraclinical Sciences",
+   "sid": "parasit",
+   "name_ar": "الطفيليات",
+   "name_en": "Parasitology",
+   "parts": 12,
+   "chapters": 4
+  },
+  {
+   "section_id": "path",
+   "section_ar": "العلوم ما قبل الإكلينيكية",
+   "section_en": "Paraclinical Sciences",
+   "sid": "forensic",
+   "name_ar": "الطب الشرعي والسموم",
+   "name_en": "Forensic Medicine & Toxicology",
+   "parts": 12,
+   "chapters": 4
+  },
+  {
+   "section_id": "path",
+   "section_ar": "العلوم ما قبل الإكلينيكية",
+   "section_en": "Paraclinical Sciences",
+   "sid": "community",
+   "name_ar": "طب المجتمع",
+   "name_en": "Community Medicine",
+   "parts": 15,
+   "chapters": 5
+  },
+  {
+   "section_id": "path",
+   "section_ar": "العلوم ما قبل الإكلينيكية",
+   "section_en": "Paraclinical Sciences",
+   "sid": "genmed",
+   "name_ar": "الوراثة الطبية",
+   "name_en": "Medical Genetics",
+   "parts": 12,
+   "chapters": 4
+  },
+  {
+   "section_id": "sys",
+   "section_ar": "موديولات الأجهزة",
+   "section_en": "Organ System Modules",
+   "sid": "cvs",
+   "name_ar": "القلب والأوعية الدموية",
+   "name_en": "Cardiovascular System",
+   "parts": 24,
+   "chapters": 8
+  },
+  {
+   "section_id": "sys",
+   "section_ar": "موديولات الأجهزة",
+   "section_en": "Organ System Modules",
+   "sid": "resp",
+   "name_ar": "الجهاز التنفسي",
+   "name_en": "Respiratory System",
+   "parts": 24,
+   "chapters": 8
+  },
+  {
+   "section_id": "sys",
+   "section_ar": "موديولات الأجهزة",
+   "section_en": "Organ System Modules",
+   "sid": "git",
+   "name_ar": "الجهاز الهضمي والكبد",
+   "name_en": "GIT & Hepatobiliary",
+   "parts": 15,
+   "chapters": 5
+  },
+  {
+   "section_id": "sys",
+   "section_ar": "موديولات الأجهزة",
+   "section_en": "Organ System Modules",
+   "sid": "renal",
+   "name_ar": "الكلى والمسالك البولية",
+   "name_en": "Renal & Urinary System",
+   "parts": 15,
+   "chapters": 5
+  },
+  {
+   "section_id": "sys",
+   "section_ar": "موديولات الأجهزة",
+   "section_en": "Organ System Modules",
+   "sid": "endo",
+   "name_ar": "الغدد الصماء والأيض",
+   "name_en": "Endocrine & Metabolism",
+   "parts": 15,
+   "chapters": 5
+  },
+  {
+   "section_id": "sys",
+   "section_ar": "موديولات الأجهزة",
+   "section_en": "Organ System Modules",
+   "sid": "heme",
+   "name_ar": "الدم والمناعة",
+   "name_en": "Blood & Immunology",
+   "parts": 15,
+   "chapters": 5
+  },
+  {
+   "section_id": "sys",
+   "section_ar": "موديولات الأجهزة",
+   "section_en": "Organ System Modules",
+   "sid": "nerv",
+   "name_ar": "الجهاز العصبي",
+   "name_en": "Nervous System",
+   "parts": 15,
+   "chapters": 5
+  },
+  {
+   "section_id": "sys",
+   "section_ar": "موديولات الأجهزة",
+   "section_en": "Organ System Modules",
+   "sid": "msk",
+   "name_ar": "العضلات والعظام",
+   "name_en": "Musculoskeletal System",
+   "parts": 15,
+   "chapters": 5
+  },
+  {
+   "section_id": "sys",
+   "section_ar": "موديولات الأجهزة",
+   "section_en": "Organ System Modules",
+   "sid": "repro",
+   "name_ar": "الجهاز التناسلي",
+   "name_en": "Reproductive System",
+   "parts": 15,
+   "chapters": 5
+  },
+  {
+   "section_id": "intern",
+   "section_ar": "سنة الامتياز",
+   "section_en": "Internship year",
+   "sid": "int-med",
+   "name_ar": "سنة الامتياز",
+   "name_en": "Internship year",
+   "parts": 3,
+   "chapters": 1
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "imed",
+   "name_ar": "الباطنة",
+   "name_en": "Internal Medicine",
+   "parts": 40,
+   "chapters": 8
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "surg",
+   "name_ar": "الجراحة العامة",
+   "name_en": "General Surgery",
+   "parts": 21,
+   "chapters": 7
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "peds",
+   "name_ar": "طب الأطفال",
+   "name_en": "Pediatrics",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "obgyn",
+   "name_ar": "النسا والتوليد",
+   "name_en": "OB/GYN",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "ortho",
+   "name_ar": "العظام",
+   "name_en": "Orthopedics",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "ent",
+   "name_ar": "الأنف والأذن والحنجرة",
+   "name_en": "ENT",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "ophth",
+   "name_ar": "الرمد",
+   "name_en": "Ophthalmology",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "neuro",
+   "name_ar": "المخ والأعصاب",
+   "name_en": "Neurology",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "psych",
+   "name_ar": "الطب النفسي",
+   "name_en": "Psychiatry",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "derm",
+   "name_ar": "الجلدية",
+   "name_en": "Dermatology",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "er",
+   "name_ar": "طوارئ",
+   "name_en": "Emergency Medicine",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "anes",
+   "name_ar": "التخدير والعناية المركزة",
+   "name_en": "Anesthesia & ICU",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "radio",
+   "name_ar": "الأشعة",
+   "name_en": "Radiology",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "rheum",
+   "name_ar": "الروماتيزم والتأهيل",
+   "name_en": "Rheumatology & Rehabilitation",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "geri",
+   "name_ar": "طب المسنين",
+   "name_en": "Geriatrics",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "onco",
+   "name_ar": "الأورام",
+   "name_en": "Oncology",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "nsurg",
+   "name_ar": "جراحة المخ والأعصاب",
+   "name_en": "Neurosurgery",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "ctsurg",
+   "name_ar": "جراحة القلب والصدر",
+   "name_en": "Cardiothoracic Surgery",
+   "parts": 30,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "plastics",
+   "name_ar": "جراحة التجميل والحروق",
+   "name_en": "Plastic Surgery & Burns",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "pedsg",
+   "name_ar": "جراحة الأطفال",
+   "name_en": "Pediatric Surgery",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "fam",
+   "name_ar": "طب الأسرة",
+   "name_en": "Family Medicine",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "pall",
+   "name_ar": "الرعاية التلطيفية",
+   "name_en": "Palliative Care",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "nucmed",
+   "name_ar": "الطب النووي",
+   "name_en": "Nuclear Medicine",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "rounds",
+   "section_ar": "الراوندات / الكلينيكال",
+   "section_en": "Clinical Rounds",
+   "sid": "trop",
+   "name_ar": "الحميات والأمراض المدارية",
+   "name_en": "Infectious & Tropical Medicine",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgimed",
+   "name_ar": "الباطنة (دراسات عليا)",
+   "name_en": "Internal Medicine (PG)",
+   "parts": 22,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgclinicalpathology",
+   "name_ar": "الباثولوجيا الإكلينيكية (دراسات عليا)",
+   "name_en": "Clinical Pathology (PG)",
+   "parts": 46,
+   "chapters": 9
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgcard",
+   "name_ar": "القلب (دراسات عليا)",
+   "name_en": "Cardiology (PG)",
+   "parts": 23,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgneph",
+   "name_ar": "الكلى (دراسات عليا)",
+   "name_en": "Nephrology (PG)",
+   "parts": 22,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgsurg",
+   "name_ar": "الجراحة العامة (دراسات عليا)",
+   "name_en": "General Surgery (PG)",
+   "parts": 36,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgortho",
+   "name_ar": "العظام (دراسات عليا)",
+   "name_en": "Orthopedics (PG)",
+   "parts": 36,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pguro",
+   "name_ar": "المسالك البولية (دراسات عليا)",
+   "name_en": "Urology (PG)",
+   "parts": 34,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgpeds",
+   "name_ar": "الأطفال (دراسات عليا)",
+   "name_en": "Pediatrics (PG)",
+   "parts": 27,
+   "chapters": 15
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgobgyn",
+   "name_ar": "النسا والتوليد (دراسات عليا)",
+   "name_en": "OB/GYN (PG)",
+   "parts": 22,
+   "chapters": 10
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgneo",
+   "name_ar": "حديثي الولادة (دراسات عليا)",
+   "name_en": "Neonatology (PG)",
+   "parts": 25,
+   "chapters": 13
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pganes",
+   "name_ar": "التخدير والعناية (دراسات عليا)",
+   "name_en": "Anesthesia & ICU (PG)",
+   "parts": 25,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pger",
+   "name_ar": "الطوارئ (دراسات عليا)",
+   "name_en": "Emergency Medicine (PG)",
+   "parts": 26,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgpsych",
+   "name_ar": "الطب النفسي (دراسات عليا)",
+   "name_en": "Psychiatry (PG)",
+   "parts": 32,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pganesicu",
+   "name_ar": "التخدير والعناية المركزة",
+   "name_en": "Anesthesia and Intensive Care",
+   "parts": 27,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgchest",
+   "name_ar": "طب الصدر",
+   "name_en": "Chest Medicine",
+   "parts": 22,
+   "chapters": 10
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgclinicalhematology",
+   "name_ar": "أمراض الدم السريرية (دراسات عليا)",
+   "name_en": "Clinical Hematology (PG)",
+   "parts": 22,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgclinicalinfectiousdiseases",
+   "name_ar": "الأمراض المعدية السريرية (دراسات عليا)",
+   "name_en": "Clinical Infectious Diseases (PG)",
+   "parts": 24,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgcriticalcare",
+   "name_ar": "العناية الحرجة (دراسات عليا)",
+   "name_en": "Critical Care (PG)",
+   "parts": 25,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgdermatology",
+   "name_ar": "الأمراض الجلدية (دراسات عليا)",
+   "name_en": "Dermatology (PG)",
+   "parts": 22,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgdiagnosticradiology",
+   "name_ar": "الأشعة التشخيصية (دراسات عليا)",
+   "name_en": "Diagnostic Radiology (PG)",
+   "parts": 25,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgemer",
+   "name_ar": "طب الطوارئ",
+   "name_en": "Emergency Medicine",
+   "parts": 18,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgent",
+   "name_ar": "الأنف والأذن والحنجرة (دراسات عليا)",
+   "name_en": "Otolaryngology (PG)",
+   "parts": 23,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgfamilymedicine",
+   "name_ar": "طب الأسرة (دراسات عليا)",
+   "name_en": "Family Medicine (PG)",
+   "parts": 22,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pggihepatology",
+   "name_ar": "الجهاز الهضمي والكبد",
+   "name_en": "Gastroenterology and Hepatology",
+   "parts": 21,
+   "chapters": 9
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgmedicaloncology",
+   "name_ar": "الأورام الطبية",
+   "name_en": "Medical Oncology",
+   "parts": 22,
+   "chapters": 10
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgneurology",
+   "name_ar": "طب الأعصاب",
+   "name_en": "Neurology",
+   "parts": 21,
+   "chapters": 9
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgneurosurgery",
+   "name_ar": "جراحة الأعصاب (دراسات عليا)",
+   "name_en": "Neurosurgery (PG)",
+   "parts": 25,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgophthalmology",
+   "name_ar": "طب العيون (دراسات عليا)",
+   "name_en": "Ophthalmology (PG)",
+   "parts": 23,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgpediatricsurgery",
+   "name_ar": "جراحة الأطفال (دراسات عليا)",
+   "name_en": "Pediatric Surgery (PG)",
+   "parts": 23,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgrheumpmr",
+   "name_ar": "الروماتيزم والطب الطبيعي (دراسات عليا)",
+   "name_en": "Rheumatology and Physical Medicine (PG)",
+   "parts": 24,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pganatpath",
+   "name_ar": "الباثولوجيا التشريحية (دراسات عليا)",
+   "name_en": "Anatomic Pathology (PG)",
+   "parts": 10,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgtransfusion",
+   "name_ar": "طب نقل الدم (دراسات عليا)",
+   "name_en": "Transfusion Medicine (PG)",
+   "parts": 30,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgappliedepi",
+   "name_ar": "علم الوبائيات التطبيقي (دراسات عليا)",
+   "name_en": "Applied Epidemiology (PG)",
+   "parts": 6,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgnutrition",
+   "name_ar": "التغذية السريرية (دراسات عليا)",
+   "name_en": "Clinical Nutrition (PG)",
+   "parts": 6,
+   "chapters": 6
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgfamplan",
+   "name_ar": "تنظيم الأسرة (دراسات عليا)",
+   "name_en": "Family Planning (PG)",
+   "parts": 25,
+   "chapters": 5
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgforensic",
+   "name_ar": "الطب الشرعي وعلم السموم (دراسات عليا)",
+   "name_en": "Forensic Medicine and Toxicology (PG)",
+   "parts": 25,
+   "chapters": 5
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgradonc",
+   "name_ar": "الأورام الإشعاعية (دراسات عليا)",
+   "name_en": "Radiation Oncology (PG)",
+   "parts": 25,
+   "chapters": 5
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgcardsurg",
+   "name_ar": "جراحة القلب (دراسات عليا)",
+   "name_en": "Cardiac Surgery (PG)",
+   "parts": 25,
+   "chapters": 5
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgthoracic",
+   "name_ar": "جراحة الصدر (دراسات عليا)",
+   "name_en": "Thoracic Surgery (PG)",
+   "parts": 25,
+   "chapters": 5
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgsurgonc",
+   "name_ar": "جراحة الأورام (دراسات عليا)",
+   "name_en": "Surgical Oncology (PG)",
+   "parts": 10,
+   "chapters": 5
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgvascular",
+   "name_ar": "جراحة الأوعية (دراسات عليا)",
+   "name_en": "Vascular Surgery (PG)",
+   "parts": 9,
+   "chapters": 9
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgplastic",
+   "name_ar": "جراحة التجميل (دراسات عليا)",
+   "name_en": "Plastic Surgery (PG)",
+   "parts": 9,
+   "chapters": 9
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgchildpsych",
+   "name_ar": "الطب النفسي للأطفال (دراسات عليا)",
+   "name_en": "Child Psychiatry (PG)",
+   "parts": 45,
+   "chapters": 9
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgpedonc",
+   "name_ar": "أورام الأطفال (دراسات عليا)",
+   "name_en": "Paediatric Oncology (PG)",
+   "parts": 45,
+   "chapters": 9
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgep",
+   "name_ar": "الفيزيولوجيا الكهربائية للقلب (دراسات عليا)",
+   "name_en": "Electrophysiology (PG)",
+   "parts": 29,
+   "chapters": 9
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgaudiovest",
+   "name_ar": "طب الأذن والتوازن (دراسات عليا)",
+   "name_en": "Audiovestibular Medicine (PG)",
+   "parts": 23,
+   "chapters": 9
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pgandrology",
+   "name_ar": "طب الذكورة (دراسات عليا)",
+   "name_en": "Andrology (PG)",
+   "parts": 9,
+   "chapters": 9
+  },
+  {
+   "section_id": "pgm",
+   "section_ar": "التخصصات العليا (موديولات)",
+   "section_en": "Postgraduate modules",
+   "sid": "pginfcontrol",
+   "name_ar": "مكافحة العدوى (دراسات عليا)",
+   "name_en": "Infection Control (PG)",
+   "parts": 9,
+   "chapters": 9
+  }
+ ],
+ "extra_in_index": [
+  "postgrad"
+ ]
+}

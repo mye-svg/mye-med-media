@@ -34,6 +34,8 @@
         <activity android:name=".PdfActivity" android:exported="false" />
         <activity android:name=".AudioActivity" android:exported="false" />
         <activity android:name=".UpdateActivity" android:exported="false" />
+        <activity android:name=".AccountActivity" android:exported="false" />
+        <activity android:name=".AllSubjectsActivity" android:exported="false" />
 
 
         <provider
