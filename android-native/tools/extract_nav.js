@@ -85,6 +85,13 @@ if (packPath && fs.existsSync(packPath)) {
               packParts + ' parts');
 }
 
+// The site shows a few pre-clinical subjects inside other sections as well. Its own display
+// function does this:  function dispSubs(m){ ... const mv = m.id==="bms" ? ["pat","pharm",
+// "micro","parasit","genmed"] : m.id==="rounds" ? ["forensic","community"] : []; ... }
+// so "Basic Medical Sciences" reads 10 subjects / 65 chapters and "Clinical Rounds" 26 / 156.
+// The same subjects are listed again here, in the same order, so the counters match the site.
+const EXTRA = { bms: ['pat', 'pharm', 'micro', 'parasit', 'genmed'], rounds: ['forensic', 'community'] };
+
 const nav = [];
 CARDS.forEach(sec => {
   const rows = (sec.subjects || []).map(x => ({
@@ -93,6 +100,21 @@ CARDS.forEach(sec => {
     parts: (counts[x.sid] || {}).parts || 0,
     ch: (counts[x.sid] || {}).chapters || 0
   }));
+  const extraIds = EXTRA[sec.section_id] || [];
+  if (extraIds.length) {
+    const pre = (CARDS.find(c => c.section_id === 'path') || {}).subjects || [];
+    extraIds.forEach(id => {
+      if (rows.some(r => r.id === id)) return;
+      const x = pre.find(y => y.sid === id);
+      if (!x) return;
+      rows.push({
+        id: x.sid,
+        n: { ar: x.ar, en: x.en },
+        parts: (counts[x.sid] || {}).parts || 0,
+        ch: (counts[x.sid] || {}).chapters || 0
+      });
+    });
+  }
   if (!rows.length) return;
   nav.push({
     id: sec.section_id,
@@ -118,7 +140,21 @@ console.log('parts=' + partsTotal);
 const unlistedParts = Object.keys(idx).filter(id => !nav.some(s => s.s.some(x => x.id === id)))
   .reduce((a, id) => a + ((counts[id] || {}).parts || 0), 0);
 if (unlistedParts) console.log('parts in no section (not shown, same as the site): ' + unlistedParts);
-if (nav.length !== 6 || distinct.size !== 94 || total !== 94) {
-  throw new Error('nav must be the site\'s 6 sections and 94 subjects; got ' + nav.length +
+// 94 distinct subjects, listed 101 times because seven pre-clinical subjects also appear inside
+// the sections the site shows them in (see EXTRA above).
+if (nav.length !== 6 || distinct.size !== 94 || total !== 101) {
+  throw new Error('nav must be the site\'s 6 sections, 94 subjects (101 rows); got ' + nav.length +
                   ' sections, ' + total + ' rows, ' + distinct.size + ' distinct');
 }
+const EXPECT = { bms: [10, 65], sys: [9, 51], intern: [1, 1], rounds: [26, 156], pgm: [48, 343] };
+Object.keys(EXPECT).forEach(id => {
+  const sec = nav.find(x => x.id === id);
+  if (!sec) throw new Error('missing section ' + id);
+  const subs = sec.s.length, chs = sec.s.reduce((a, x) => a + x.ch, 0);
+  if (subs !== EXPECT[id][0] || chs !== EXPECT[id][1]) {
+    throw new Error('section ' + id + ' shows ' + subs + ' subjects / ' + chs +
+                    ' chapters, the site shows ' + EXPECT[id][0] + ' / ' + EXPECT[id][1]);
+  }
+});
+console.log('section counters match the site: ' +
+            Object.keys(EXPECT).map(id => id + ' ' + EXPECT[id][0] + '/' + EXPECT[id][1]).join(', '));

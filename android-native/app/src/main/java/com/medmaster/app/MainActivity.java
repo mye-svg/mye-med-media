@@ -141,10 +141,17 @@ public class MainActivity extends BaseActivity {
 
         int secs = repo == null ? 0 : repo.sections().size();
         int subs = 0, parts = 0;
+        // seven pre-clinical subjects are listed inside two sections (the site does the same), so
+        // the totals count each subject once
+        java.util.HashSet<String> seen = new java.util.HashSet<String>();
         if (repo != null) for (int i = 0; i < repo.sections().size(); i++) {
             Repo.Section s = repo.sections().get(i);
-            subs += s.subjects.size();
-            for (int j = 0; j < s.subjects.size(); j++) parts += s.subjects.get(j).parts;
+            for (int j = 0; j < s.subjects.size(); j++) {
+                Repo.Subject su = s.subjects.get(j);
+                if (su == null || !seen.add(su.id)) continue;
+                subs++;
+                parts += su.parts;
+            }
         }
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
