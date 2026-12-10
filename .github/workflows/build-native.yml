@@ -47,6 +47,7 @@ jobs:
         run: |
           python3 tools/make_assets.py
           python3 tools/make_quran.py
+          python3 tools/make_glossary.py app/src/main/assets/glossary.json
           mkdir -p app/src/main/assets/data
           curl -sSL --fail -o app/src/main/assets/data/drugs.json https://mye-med.pages.dev/data/drugs.json
           ls -l app/src/main/assets/quran app/src/main/assets/data
@@ -112,10 +113,11 @@ jobs:
         run: |
           TAG="v${{ inputs.version }}-native"
           gh release view "$TAG" --repo mye-svg/mye-med > /dev/null 2>&1 || \
-            gh release create "$TAG" --repo mye-svg/mye-med --draft \
+            gh release create "$TAG" --target "$GITHUB_SHA" --repo mye-svg/mye-med --draft \
               --title "MYE_N ${{ inputs.version }} (native Java)" \
               --notes "Native Java build, no WebView. Draft for review."
-          gh release upload "$TAG" "mye-n-native-${{ inputs.version }}.apk" evidence.txt --repo mye-svg/mye-med --clobber
+          gh release upload "$TAG" "mye-n-native-${{ inputs.version }}.apk" evidence.txt --repo mye-svg/mye-med --clobber || \
+            { sleep 10; gh release upload "$TAG" "mye-n-native-${{ inputs.version }}.apk" evidence.txt --repo mye-svg/mye-med --clobber; }
 
   shots:
     needs: build
