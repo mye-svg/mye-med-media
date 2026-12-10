@@ -131,6 +131,11 @@ public class MenuActivity extends BaseActivity {
         if ("it_tajweed".equals(name)) { startActivity(new Intent(this, TajweedActivity.class)); return; }
         if ("it_hadith".equals(name)) { startActivity(new Intent(this, HadithActivity.class)); return; }
         if ("it_prayer".equals(name)) { startActivity(new Intent(this, PrayerActivity.class)); return; }
+        if ("it_calc".equals(name)) { startActivity(new Intent(this, CalcActivity.class)); return; }
+        if ("it_ecg".equals(name)) { startActivity(new Intent(this, EcgActivity.class)); return; }
+        if ("it_mindmap".equals(name)) { startActivity(new Intent(this, MindMapActivity.class)); return; }
+        if ("it_timer".equals(name)) { startActivity(new Intent(this, TimerActivity.class)); return; }
+        if ("it_library".equals(name) || "it_orglib".equals(name)) { startActivity(new Intent(this, LibraryActivity.class)); return; }
         if ("it_appearance".equals(name) || "it_look".equals(name)) {
             startActivity(new Intent(this, SettingsActivity.class));
             return;

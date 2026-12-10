@@ -152,6 +152,16 @@ sleep 6
 shot 42-prayer.png
 smoke 42-prayer
 
+# --- calculators, ECG, mind map, timer, library ---
+for pair in "calc:43-calc" "ecg:44-ecg" "mindmap:45-mindmap" "timer:46-timer" "library:47-library"; do
+  scr="${pair%%:*}"; name="${pair##*:}"
+  adb shell am force-stop com.medmaster.app
+  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen "$scr"
+  sleep 6
+  shot "$name.png"
+  smoke "$name"
+done
+
 shot 11-update.png
 smoke 11-update
 

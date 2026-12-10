@@ -583,6 +583,16 @@ public class MainActivity extends BaseActivity {
             i = new Intent(this, HadithActivity.class);
         } else if ("prayer".equals(screen)) {
             i = new Intent(this, PrayerActivity.class);
+        } else if ("calc".equals(screen)) {
+            i = new Intent(this, CalcActivity.class);
+        } else if ("ecg".equals(screen)) {
+            i = new Intent(this, EcgActivity.class);
+        } else if ("mindmap".equals(screen)) {
+            i = new Intent(this, MindMapActivity.class);
+        } else if ("timer".equals(screen)) {
+            i = new Intent(this, TimerActivity.class);
+        } else if ("library".equals(screen)) {
+            i = new Intent(this, LibraryActivity.class);
         } else if ("settings".equals(screen)) {
             i = new Intent(this, SettingsActivity.class);
         } else if ("account".equals(screen)) {
