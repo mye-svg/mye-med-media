@@ -110,7 +110,7 @@ public class MainActivity extends Activity {
         TextView l = new TextView(this);
         l.setText(label);
         l.setTextSize(10);
-        l.setTextColor(Theme.text_faint(this));
+        l.setTextColor(Theme.faint(this));
         cell.addView(l);
 
         row.addView(cell);
