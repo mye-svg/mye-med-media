@@ -44,7 +44,7 @@ public class CaseActivity extends BaseActivity {
         host.removeAllViews();
         final String[] k = CASES[index];
         Ui.header(this, S.t(this, "حالة اليوم", "Case of the day"),
-                S.t(this, "حالة ", "case ") + (index + 1) + " / " + CASES.length, true);
+                S.t(this, "حالة ", "case ") + Bidi.wrap((index + 1) + " / " + CASES.length), true);
         host.addView(Blocks.h2(this, k[0]));
         host.addView(Blocks.p(this, k[1]));
         LinearLayout q = Blocks.card(this);

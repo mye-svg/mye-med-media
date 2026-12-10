@@ -8,6 +8,6 @@ final class S {
     private S() { }
 
     static String t(Context c, String ar, String en) {
-        return Lang.isArabic(c) ? ar : en;
+        return Lang.isArabic(c) ? Bidi.wrap(ar) : en;
     }
 }
