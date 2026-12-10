@@ -62,12 +62,21 @@
         android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp"
         android:paddingTop="16dp" android:paddingBottom="6dp" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/list"
+    <FrameLayout
         android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:clipToPadding="false"
-        android:layout_marginBottom="6dp"
-        android:paddingBottom="@dimen/nav_inset" />
+        android:layout_weight="1" android:layout_marginBottom="6dp">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/list"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="@dimen/nav_inset" />
+
+        <View
+            android:layout_width="match_parent" android:layout_height="26dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_fade_bottom" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/foot"
