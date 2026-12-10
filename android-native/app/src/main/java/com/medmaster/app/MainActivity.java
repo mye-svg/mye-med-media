@@ -80,15 +80,6 @@ public class MainActivity extends BaseActivity {
     // ---------------------------------------------------------------- top bar
 
     private void buildTopBar() {
-        // the old header starts with the brand: the pulse logo and MYE_N
-        TextView brand = new TextView(this);
-        brand.setText("\u2764 MYE_N");
-        brand.setTextColor(Theme.accent(this));
-        brand.setTextSize(13);
-        brand.setTypeface(Theme.display(this));
-        brand.setGravity(Gravity.CENTER_VERTICAL);
-        brand.setPadding(Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
-        topbar.addView(brand);
         addIcon("\uD83C\uDFE0", getString(R.string.tb_home), new View.OnClickListener() {
             @Override public void onClick(View v) { if (scroll != null) scroll.smoothScrollTo(0, 0); }
         });

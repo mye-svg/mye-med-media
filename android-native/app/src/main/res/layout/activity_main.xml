@@ -6,16 +6,29 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="@color/bg">
 
-    <HorizontalScrollView
+    <LinearLayout
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:scrollbars="none" android:paddingStart="8dp" android:paddingEnd="8dp"
-        android:paddingTop="10dp">
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingStart="10dp" android:paddingEnd="6dp" android:paddingTop="8dp">
 
-        <LinearLayout
-            android:id="@+id/topbar"
+        <!-- the brand stays the first element of the bar, like the old header -->
+        <TextView
+            android:id="@+id/brand"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:orientation="horizontal" android:gravity="center_vertical" />
-    </HorizontalScrollView>
+            android:text="MYE_N" android:textColor="@color/accent" android:textSize="13sp"
+            android:fontFamily="sans-serif-condensed" android:textStyle="bold"
+            android:paddingEnd="10dp" android:paddingStart="2dp" />
+
+        <HorizontalScrollView
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/topbar"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical" />
+        </HorizontalScrollView>
+    </LinearLayout>
 
     <ScrollView
         android:id="@+id/scroll"
