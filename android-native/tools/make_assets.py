@@ -57,6 +57,34 @@ def main():
         raise SystemExit('index-core looks incomplete: %d parts' % core_parts)
     with open(os.path.join(ASSETS, 'index-core.json'), 'w', encoding='utf-8') as f:
         f.write(core)
+
+    # The site's content-index is missing parts that its own pack index lists (24 subjects, and
+    # whole subjects such as int-med). The app navigates the merged tree, so the file it bundles
+    # is the merged one: one source of numbers for nav.json, library.json and every screen.
+    merged = json.loads(index)
+    msub = merged.setdefault('subjects', {})
+    added_parts = added_subjects = 0
+    for sid, psub in (core_json.get('subjects') or {}).items():
+        if sid not in msub:
+            msub[sid] = {'chapters': {}}
+            added_subjects += 1
+        mchs = msub[sid].setdefault('chapters', {})
+        for ck, pch in (psub.get('chapters') or {}).items():
+            mch = mchs.setdefault(ck, {'parts': {}})
+            mparts = mch.setdefault('parts', {})
+            for pk_, pp in (pch.get('parts') or {}).items():
+                if pk_ in mparts:
+                    continue
+                mparts[pk_] = {
+                    'part_en': pp.get('part_en') or ('Part ' + pk_),
+                    'part_ar': pp.get('part_ar') or '',
+                    'lessons': []
+                }
+                added_parts += 1
+    index = json.dumps(merged, ensure_ascii=False, separators=(',', ':'))
+    with open(os.path.join(ASSETS, 'content-index.json'), 'w', encoding='utf-8') as f:
+        f.write(index)
+    print('content-index merged with the pack index: +%d parts, +%d subjects' % (added_parts, added_subjects))
     subprocess.check_call(['node', os.path.join(ROOT, 'tools', 'extract_nav.js'), tmp,
                            os.path.join(ASSETS, 'content-index.json'),
                            os.path.join(ASSETS, 'nav.json'),
@@ -90,6 +118,41 @@ def main():
     with open(os.path.join(ASSETS, 'library.json'), 'w', encoding='utf-8') as f:
         f.write(lib_raw)
     lib = json.loads(lib_raw)
+    nav_all = json.loads(open(os.path.join(ASSETS, 'nav.json'), encoding='utf-8').read())
+
+    # one subject list everywhere: the library index is rebuilt from nav, so nav.json and
+    # library.json can never carry different subjects or numbers again
+    lib_by_sid = {}
+    for sec in lib.get('sections') or []:
+        for su in sec.get('subjects') or []:
+            sid = su.get('sid')
+            if sid:
+                lib_by_sid[sid] = su
+    sections_out = []
+    for sec in nav_all:
+        subs = []
+        for row in sec['s']:
+            src = lib_by_sid.get(row['id']) or {}
+            subs.append({
+                'sid': row['id'],
+                'name': row['n']['en'],
+                'name_ar': row['n']['ar'],
+                'chapters': src.get('chapters') or []
+            })
+        sections_out.append({
+            'name': sec['n']['en'],
+            'name_ar': sec['n']['ar'],
+            'sid': sec['id'],
+            'subjects': subs
+        })
+    lib = {'v': lib.get('v') or 1,
+           'note': lib.get('note') or 'PDF library',
+           'sections': sections_out}
+    with open(os.path.join(ASSETS, 'library.json'), 'w', encoding='utf-8') as f:
+        json.dump(lib, f, ensure_ascii=False, separators=(',', ':'))
+    print('library rebuilt from nav: %d sections, %d subjects' %
+          (len(sections_out), sum(len(x['subjects']) for x in sections_out)))
+
     by_name = {}
     for sec in lib.get('sections') or []:
         for su in sec.get('subjects') or []:
@@ -99,12 +162,16 @@ def main():
     for sec in nav:
         for su in sec['s']:
             subj_en[su['id']] = su['n']['en']
+    # one PDF per subject, offline, inside a fixed budget: the smallest files first so as many
+    # subjects as possible open their first part with no connection
     pdf_dir = os.path.join(ASSETS, 'pdf')
     os.makedirs(pdf_dir, exist_ok=True)
     pdf_map = {}
-    for sid in ['anat', 'phys', 'bio', 'hist']:
-        su = by_name.get(subj_en.get(sid, ''))
-        if not su:
+    BUDGET = 38 * 1048576
+    cands = []
+    for su in by_name.values():
+        sid = su.get('sid')
+        if not sid:
             continue
         chs = su.get('chapters') or []
         if not chs:
@@ -113,10 +180,17 @@ def main():
         if not parts:
             continue
         entry = parts[0]
-        if (entry.get('mb') or 99) > 4:
+        mb = entry.get('mb') or 0
+        if not mb or not entry.get('file'):
+            continue
+        cands.append((mb, sid, entry['file']))
+    cands.sort()
+    used = 0
+    for mb, sid, file in cands:
+        if used + mb * 1048576 > BUDGET:
             continue
         name = '%s_1_1.pdf' % sid
-        url = SITE + '/packs/library/' + quote(entry['file'])
+        url = SITE + '/packs/library/' + quote(file)
         try:
             data = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'MYE_N-build'}), timeout=180).read()
         except Exception as e:
@@ -125,7 +199,9 @@ def main():
         with open(os.path.join(pdf_dir, name), 'wb') as f:
             f.write(data)
         pdf_map['%s/1/1' % sid] = 'pdf/' + name
+        used += len(data)
         print('pdf', sid, name, '%.1f MB' % (len(data) / 1048576.0))
+    print('offline PDFs: %d subjects, %.1f MB' % (len(pdf_map), used / 1048576.0))
     with open(os.path.join(ASSETS, 'pdf', 'index.json'), 'w', encoding='utf-8') as f:
         json.dump(pdf_map, f)
 

@@ -65,25 +65,20 @@ const CARDS = MAP.sections || [];
 
 // the CSV companion of the mapping is the fallback; the live pack index the site loads wins, so a
 // part added on the site shows up in the app on the next build
+// Every number the app shows is counted from content-index.json, the file the app actually
+// opens. (It is merged with the live pack index at build time, so nothing the site lists is
+// missing from it.) nav.json carries no number of its own.
 const counts = {};
-fs.readFileSync(__dirname + '/subject-map.csv', 'utf8').split(/\r?\n/).slice(1).forEach(line => {
-  if (!line.trim()) return;
-  const c = line.split(',');
-  counts[c[3]] = { parts: parseInt(c[6], 10) || 0, chapters: parseInt(c[7], 10) || 0 };
+let indexParts = 0;
+Object.keys(idx).forEach(sid => {
+  const chs = idx[sid].chapters || {};
+  let parts = 0;
+  Object.keys(chs).forEach(ck => { parts += Object.keys(chs[ck].parts || {}).length; });
+  counts[sid] = { parts: parts, chapters: Object.keys(chs).length };
+  indexParts += parts;
 });
-let packParts = 0;
-if (packPath && fs.existsSync(packPath)) {
-  const pack = JSON.parse(fs.readFileSync(packPath, 'utf8')).subjects || {};
-  Object.keys(pack).forEach(sid => {
-    const chs = pack[sid].chapters || {};
-    let parts = 0;
-    Object.keys(chs).forEach(ck => { parts += Object.keys(chs[ck].parts || {}).length; });
-    counts[sid] = { parts: parts, chapters: Object.keys(chs).length };
-    packParts += parts;
-  });
-  console.log('counters from the live pack index: ' + Object.keys(pack).length + ' subjects, ' +
-              packParts + ' parts');
-}
+console.log('counters from content-index: ' + Object.keys(idx).length + ' subjects, ' +
+            indexParts + ' parts');
 
 // The site shows a few pre-clinical subjects inside other sections as well. Its own display
 // function does this:  function dispSubs(m){ ... const mv = m.id==="bms" ? ["pat","pharm",
@@ -124,6 +119,21 @@ CARDS.forEach(sec => {
   });
 });
 
+// postgrad has real content (4 chapters) but the site hides it; it is listed at the end of the
+// postgraduate section so nothing with content is unreachable
+(function () {
+  const pg = nav.find(x => x.id === 'pgm');
+  if (pg && idx.postgrad && !pg.s.some(x => x.id === 'postgrad')) {
+    pg.s.push({
+      id: 'postgrad',
+      n: names.postgrad || FALLBACK.postgrad,
+      parts: (counts.postgrad || {}).parts || 0,
+      ch: (counts.postgrad || {}).chapters || 0
+    });
+    console.log('postgrad listed in ' + pg.id);
+  }
+})();
+
 // the pack index must be able to open every subject the site lists
 const unlisted = Object.keys(idx).filter(id => !nav.some(s => s.s.some(x => x.id === id)));
 if (unlisted.length) console.log('index subjects no section lists: ' + unlisted.join(','));
@@ -140,13 +150,16 @@ console.log('parts=' + partsTotal);
 const unlistedParts = Object.keys(idx).filter(id => !nav.some(s => s.s.some(x => x.id === id)))
   .reduce((a, id) => a + ((counts[id] || {}).parts || 0), 0);
 if (unlistedParts) console.log('parts in no section (not shown, same as the site): ' + unlistedParts);
-// 94 distinct subjects, listed 101 times because seven pre-clinical subjects also appear inside
-// the sections the site shows them in (see EXTRA above).
-if (nav.length !== 6 || distinct.size !== 94 || total !== 101) {
-  throw new Error('nav must be the site\'s 6 sections, 94 subjects (101 rows); got ' + nav.length +
-                  ' sections, ' + total + ' rows, ' + distinct.size + ' distinct');
-}
-const EXPECT = { bms: [10, 65], sys: [9, 51], intern: [1, 1], rounds: [26, 156], pgm: [48, 343] };
+// every subject the app can list must exist in the index it opens, with content behind it
+const empty = [];
+nav.forEach(sec => sec.s.forEach(x => {
+  if (!idx[x.id] || !(counts[x.id] || {}).chapters) empty.push(sec.id + ':' + x.id);
+}));
+if (empty.length) throw new Error('subjects with no content in content-index: ' + empty.join(','));
+
+// the numbers the site shows for these four sections; the postgraduate section carries postgrad
+// on top of the site's 48 (the site hides it, the app lists it)
+const EXPECT = { bms: [10, 65], sys: [9, 51], intern: [1, 1], rounds: [26, 156] };
 Object.keys(EXPECT).forEach(id => {
   const sec = nav.find(x => x.id === id);
   if (!sec) throw new Error('missing section ' + id);
@@ -156,5 +169,8 @@ Object.keys(EXPECT).forEach(id => {
                     ' chapters, the site shows ' + EXPECT[id][0] + ' / ' + EXPECT[id][1]);
   }
 });
+const unlistedSubjects = Object.keys(idx).filter(id => !distinct.has(id));
+if (unlistedSubjects.length) throw new Error('subjects in the index no section lists: ' + unlistedSubjects.join(','));
 console.log('section counters match the site: ' +
-            Object.keys(EXPECT).map(id => id + ' ' + EXPECT[id][0] + '/' + EXPECT[id][1]).join(', '));
+            Object.keys(EXPECT).map(id => id + ' ' + EXPECT[id][0] + '/' + EXPECT[id][1]).join(', ') +
+            '; postgraduate ' + (nav.find(x => x.id === 'pgm') || {s: []}).s.length);
