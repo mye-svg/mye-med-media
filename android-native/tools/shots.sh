@@ -428,15 +428,26 @@ for attempt in $(seq 1 30); do
   sleep 3
 done
 shot "91-atlas-download-status.png"
+adb shell cmd connectivity airplane-mode enable
 adb shell svc wifi disable
 adb shell svc data disable
-adb shell cmd connectivity airplane-mode enable
-adb shell dumpsys connectivity > "$OUT/atlas-network.txt"
+for attempt in $(seq 1 20); do
+  adb shell dumpsys connectivity > "$OUT/atlas-network.txt"
+  if grep -Eiq 'Active default network: (none|null)' "$OUT/atlas-network.txt"; then break; fi
+  sleep 2
+done
+adb shell dumpsys webviewupdate > "$OUT/atlas-webview.txt"
+if ! grep -Eiq 'Active default network: (none|null)' "$OUT/atlas-network.txt"; then
+  echo 'Network isolation did not pass; no offline result can be claimed.'
+fi
 for variant in new advanced; do
   atlas_open
   if [ "$variant" = new ]; then atlas_tap 30 35; else atlas_tap 30 51; fi
-  sleep 12
+  sleep 20
   shot "92-atlas-$variant-airplane.png"
+  adb shell input swipe "$((w * 62 / 100))" "$((h * 54 / 100))" "$((w * 42 / 100))" "$((h * 49 / 100))" 650
+  sleep 2
+  shot "93-atlas-$variant-rotated.png"
   adb shell dumpsys activity activities | grep -m1 mResumedActivity || true
 done
 adb logcat -d > "$OUT/logcat.txt"

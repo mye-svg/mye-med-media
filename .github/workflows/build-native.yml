@@ -152,7 +152,7 @@ jobs:
       - name: Screenshots from the running APK
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: 34
           target: default
           arch: x86_64
           profile: pixel_5
@@ -171,7 +171,7 @@ jobs:
           cd /tmp/shots
           shopt -s nullglob
           files=(*.png)
-          for p in logcat.txt atlas-network.txt; do
+          for p in logcat.txt atlas-network.txt atlas-webview.txt; do
             if [ -f "$p" ]; then files+=("$p"); fi
           done
           test "${#files[@]}" -gt 0
