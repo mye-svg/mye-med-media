@@ -86,6 +86,20 @@ sleep 8
 shot 11-update.png
 smoke 11-update
 
+
+# self-update, for real: allow installs, force a download of the published APK, wait for the installer
+adb shell appops set com.medmaster.app REQUEST_INSTALL_PACKAGES allow || true
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen update --ez probe true --ez download true
+sleep 25
+shot 12-update-download.png
+smoke 12-update-download
+sleep 25
+shot 13-update-installer.png
+smoke 13-update-installer
+adb shell dumpsys activity activities | grep -m3 -i "mResumedActivity\|ResumedActivity" > "$OUT/resumed.txt" || true
+adb shell pm list packages | grep -i packageinstaller >> "$OUT/resumed.txt" || true
+
 # offline: cut the network, reopen the same part, the pictures come from the disk cache
 adb shell svc wifi disable || true
 adb shell svc data disable || true

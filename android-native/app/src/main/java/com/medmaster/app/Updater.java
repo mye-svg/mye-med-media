@@ -35,6 +35,7 @@ final class Updater {
     private static final String VERSION_URL = "https://mye-med.pages.dev/version.json";
     private static final String PREFS = "mye_update";
     private static long pendingId = -1;
+    private static boolean autoInstall;
 
     private Updater() {}
 
@@ -108,6 +109,7 @@ final class Updater {
 
     private static void prompt(final Activity act) {
         if (act.isFinishing()) return;
+        if (autoInstall) { install(act); return; }
         new AlertDialog.Builder(act)
                 .setTitle("تحديث جديد متاح")
                 .setMessage("النسخة الجديدة جاهزة للتثبيت.")
@@ -137,6 +139,29 @@ final class Updater {
             Log.w(TAG, "install failed: " + t);
             Toast.makeText(act, "مش قادر أفتح المثبّت", Toast.LENGTH_LONG).show();
         }
+    }
+
+    /** Test path: read version.json and download the APK it points at even when it is not newer. */
+    static void testDownload(final Activity act, final VersionCb cb) {
+        autoInstall = true;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    JSONObject v = new JSONObject(get(VERSION_URL));
+                    final int code = v.optInt("versionCode", 0);
+                    final String name = v.optString("versionName", "");
+                    final String apk = v.optString("apk", "");
+                    act.runOnUiThread(new Runnable() {
+                        @Override public void run() { cb.onVersion(code, name, apk); }
+                    });
+                    if (apk.length() > 0) download(act, apk, name);
+                } catch (final Throwable t) {
+                    act.runOnUiThread(new Runnable() {
+                        @Override public void run() { cb.onError(String.valueOf(t)); }
+                    });
+                }
+            }
+        }, "mye-version").start();
     }
 
     interface VersionCb {

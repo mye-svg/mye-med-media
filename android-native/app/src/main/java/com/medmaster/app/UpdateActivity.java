@@ -41,6 +41,18 @@ public class UpdateActivity extends Activity {
             tvInstall.setText(Updater.installPathReport(this));
         }
         if (getIntent().getBooleanExtra("check", false)) askServer();
+        if (getIntent().getBooleanExtra("download", false)) {
+            tvRemote.setText("بينزّل الـAPK اللي على السيرفر…");
+            Updater.testDownload(this, new Updater.VersionCb() {
+                @Override public void onVersion(int code, String name, String apk) {
+                    tvRemote.setText("السيرفر: " + name + " (" + code + ")\nبينزّل: " + apk);
+                }
+
+                @Override public void onError(String message) {
+                    tvRemote.setText("فشل التنزيل: " + message);
+                }
+            });
+        }
     }
 
     private void askServer() {

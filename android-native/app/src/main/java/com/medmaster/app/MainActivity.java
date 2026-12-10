@@ -196,6 +196,7 @@ public class MainActivity extends Activity {
             if (src != null) {
                 i.putExtra("probe", src.getBooleanExtra("probe", false));
                 i.putExtra("check", src.getBooleanExtra("check", false));
+                i.putExtra("download", src.getBooleanExtra("download", false));
             }
         } else if ("search".equals(screen)) {
             i = new Intent(this, SearchActivity.class);
