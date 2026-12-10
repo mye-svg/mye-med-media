@@ -16,6 +16,10 @@ on:
         description: "run an emulator and capture screenshots (true/false)"
         required: true
         default: "true"
+      focused:
+        description: "Only new screens, catalogs, drug search and offline atlas checks"
+        type: boolean
+        default: false
       release:
         description: "upload the signed APK to a draft release in mye-svg/mye-med (true/false)"
         required: true
@@ -124,6 +128,7 @@ jobs:
             { sleep 10; gh release upload "$TAG" "mye-n-native-${{ inputs.version }}.apk" evidence.txt --repo mye-svg/mye-med --clobber; }
 
   shots:
+    timeout-minutes: 22
     needs: build
     if: inputs.screenshots == 'true'
     runs-on: ubuntu-latest
@@ -153,13 +158,22 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
-          script: bash /home/runner/work/mye-med-media/mye-med-media/android-native/tools/shots.sh ${{ inputs.version }}
+          script: timeout 15m bash /home/runner/work/mye-med-media/mye-med-media/android-native/tools/shots.sh $VERSION_NAME ${{ inputs.focused && 'focused' || 'full' }}
+        env:
+          VERSION_NAME: ${{ inputs.version }}
 
       - name: Publish the screenshots on the draft release
+        if: ${{ always() }}
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
           ls -l /tmp/shots
           cd /tmp/shots
-          gh release upload "v${{ inputs.version }}-native" *.png logcat.txt atlas-network.txt --repo mye-svg/mye-med --clobber
+          shopt -s nullglob
+          files=(*.png)
+          for p in logcat.txt atlas-network.txt; do
+            if [ -f "$p" ]; then files+=("$p"); fi
+          done
+          test "${#files[@]}" -gt 0
+          gh release upload "v${{ inputs.version }}-native" "${files[@]}" --repo mye-svg/mye-med --clobber
           echo "uploaded:"; ls -l

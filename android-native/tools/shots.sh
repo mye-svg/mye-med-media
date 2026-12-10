@@ -27,6 +27,7 @@ smoke() {
   fi
 }
 
+if [[ ${2:-full} != focused ]]; then
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity
 sleep 10
@@ -313,6 +314,8 @@ for pair in "drugs:53-drugs" "atlas:54-atlas"; do
   smoke "$name"
 done
 
+fi
+
 # the newer native screens: reference values, comparison tables, case of the day, USMLE, import,
 # pin, share, rate and the two language courses
 for scr in reference compare case match import pin share rate; do
@@ -358,6 +361,7 @@ for scr in terms diseases video sticker windows qibla; do
   smoke "64-$scr"
 done
 
+if [[ ${2:-full} != focused ]]; then
 # the whole menu, top to bottom, one frame after each scroll so nothing is missed
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen menu
@@ -369,6 +373,8 @@ for i in $(seq -w 1 14); do
 done
 shot "71-menu-end.png"
 smoke 71-menu-end
+
+fi
 
 # the four manifest-driven lists and the desktop download
 for m in lessons sakina prophets drama; do
@@ -397,11 +403,12 @@ atlas_tap() {
 atlas_wait() {
   local tag=$1 attempt
   for attempt in $(seq 1 30); do
-    adb shell uiautomator dump /sdcard/atlas-test.xml >/tmp/atlas-uia.log 2>&1 || true
+    timeout 15s adb shell uiautomator dump /sdcard/atlas-test.xml >/tmp/atlas-uia.log 2>&1 || true
     if adb shell cat /sdcard/atlas-test.xml | grep -Eq 'جاهز على الجهاز|on the phone'; then
       shot "90-atlas-$tag-downloaded.png"
       return 0
     fi
+    if adb shell cat /sdcard/atlas-test.xml | grep -Eq 'التنزيل فشل|Download failed'; then break; fi
     sleep 3
   done
   shot "90-atlas-$tag-download-not-confirmed.png"
@@ -414,9 +421,10 @@ atlas_tap 71 35
 atlas_wait new || true
 atlas_tap 71 51
 for attempt in $(seq 1 30); do
-  adb shell uiautomator dump /sdcard/atlas-test.xml >/tmp/atlas-uia.log 2>&1 || true
+  timeout 15s adb shell uiautomator dump /sdcard/atlas-test.xml >/tmp/atlas-uia.log 2>&1 || true
   n=$(adb shell cat /sdcard/atlas-test.xml | grep -oE 'جاهز على الجهاز|on the phone' | wc -l || true)
   if [ "$n" -ge 2 ]; then break; fi
+  if adb shell cat /sdcard/atlas-test.xml | grep -Eq 'التنزيل فشل|Download failed'; then break; fi
   sleep 3
 done
 shot "91-atlas-download-status.png"
