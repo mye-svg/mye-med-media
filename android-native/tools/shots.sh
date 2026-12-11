@@ -393,6 +393,58 @@ sleep 5
 shot "81-windows.png"
 smoke 81-windows
 
+ui_tap_first_clickable() {
+  timeout 20s adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null || true
+  local xy
+  xy=$(python3 - <<'PYX'
+import re
+try:
+    s = open('/tmp/ui.xml', encoding='utf-8').read()
+except Exception:
+    raise SystemExit
+for m in re.finditer(r'<node[^>]*clickable="true"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    x1, y1, x2, y2 = map(int, m.groups())
+    if y1 < 300 or (x2 - x1) < 200 or (y2 - y1) < 60:
+        continue
+    print((x1 + x2) // 2, (y1 + y2) // 2)
+    break
+PYX
+)
+  if [ -n "$xy" ]; then adb shell input tap $xy; echo "tapped $xy"; else echo "no clickable row found"; fi
+}
+
+# Open each catalog from the list itself and see what a tap actually does.
+for m in lessons sakina prophets drama; do
+  adb shell am force-stop com.medmaster.app
+  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen catalog --es mode "$m"
+  sleep 9
+  ui_tap_first_clickable
+  sleep 14
+  shot "95-catalog-$m-open.png"
+  adb shell dumpsys media.player > "$OUT/95-catalog-$m-player.txt" || true
+  adb shell dumpsys audio > "$OUT/95-catalog-$m-audio.txt" || true
+done
+
+# Qibla with a real fix injected into the emulator's GPS.
+adb emu geo fix 30.9300 31.1300 || true
+sleep 4
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen qibla
+sleep 10
+shot "96-qibla.png"
+adb shell dumpsys location > "$OUT/96-qibla-location.txt" || true
+
+# A real Windows installer download from the app's own button.
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen windows
+sleep 7
+ui_tap_first_clickable
+sleep 30
+shot "97-windows-download.png"
+adb shell ls -l /sdcard/Download > "$OUT/97-windows-files.txt" 2>&1 || true
+adb shell dumpsys download > "$OUT/97-windows-downloadmgr.txt" 2>&1 || true
+
 # Playback: a real mp4 from the live manifest, two frames apart, plus the audio state.
 MP4=$(curl -sSL --fail --max-time 30 https://mye-med.pages.dev/data/sakina-videos.json \
   | jq -r '[.. | objects | select(.src? and (.src|startswith("http"))) | .src][0]' || true)
