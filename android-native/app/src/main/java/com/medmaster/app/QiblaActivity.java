@@ -6,8 +6,11 @@ import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.location.Location;
+import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -20,7 +23,7 @@ import java.util.Locale;
  * The qibla direction from where the phone is standing: the bearing to the Kaaba, the distance to
  * it, and a needle that turns with the phone when the compass is available.
  */
-public class QiblaActivity extends BaseActivity implements SensorEventListener {
+public class QiblaActivity extends BaseActivity implements SensorEventListener, LocationListener {
 
     private static final double KAABA_LAT = 21.4225;
     private static final double KAABA_LON = 39.8262;
@@ -31,6 +34,19 @@ public class QiblaActivity extends BaseActivity implements SensorEventListener {
     private SensorManager sensors;
     private double bearing = Double.NaN;
     private float azimuth = Float.NaN;
+    private LocationManager locs;
+    private boolean listening;
+    private final Handler giveUp = new Handler(Looper.getMainLooper());
+    private final Runnable stopListening = new Runnable() {
+        @Override public void run() {
+            stopFixes();
+            if (Double.isNaN(bearing)) {
+                status.setText(S.t(QiblaActivity.this,
+                        "مفيش إحداثيات لسه. افتح الخرائط مرة أو فعّل تحديد الموقع وجرب تاني.",
+                        "No coordinates yet. Open a map once or turn on location and try again."));
+            }
+        }
+    };
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -80,29 +96,29 @@ public class QiblaActivity extends BaseActivity implements SensorEventListener {
     @Override protected void onPause() {
         super.onPause();
         if (sensors != null) sensors.unregisterListener(this);
+        stopFixes();
     }
 
     private void locate() {
         try {
-            LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-            if (lm == null) { status.setText(S.t(this, "مفيش خدمة موقع على الجهاز.", "No location service on this device.")); return; }
+            locs = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+            if (locs == null) { status.setText(S.t(this, "مفيش خدمة موقع على الجهاز.", "No location service on this device.")); return; }
             Location best = null;
-            List<String> providers = lm.getProviders(true);
+            List<String> providers = locs.getProviders(true);
             for (int i = 0; i < providers.size(); i++) {
-                Location l = lm.getLastKnownLocation(providers.get(i));
+                Location l = locs.getLastKnownLocation(providers.get(i));
                 if (l == null) continue;
                 if (best == null || l.getTime() > best.getTime()) best = l;
             }
-            if (best == null) {
-                status.setText(S.t(this, "مفيش إحداثيات محفوظة. افتح الخرائط مرة أو فعّل تحديد الموقع وجرب تاني.",
-                        "No saved coordinates yet. Open a map once or turn on location and try again."));
-                return;
-            }
-            bearing = bearingTo(best.getLatitude(), best.getLongitude());
-            double km = distanceKm(best.getLatitude(), best.getLongitude());
-            line.setText(String.format(Locale.US, "%.0f°", bearing));
-            status.setText(S.t(this, "المسافة للكعبة ", "Distance to the Kaaba ") + String.format(Locale.US, "%.0f km", km));
-            needle.setBearing(bearing, azimuth);
+            if (best != null) { show(best); return; }
+            // nothing saved yet: ask the providers for one fix instead of sending the reader to a map
+            status.setText(S.t(this, "بندوّر على موقعك…", "Finding your position…"));
+            stopFixes();
+            locs.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, this);
+            locs.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1000L, 0f, this);
+            listening = true;
+            giveUp.removeCallbacks(stopListening);
+            giveUp.postDelayed(stopListening, 20000L);
         } catch (SecurityException e) {
             status.setText(S.t(this, "التطبيق محتاج صلاحية الموقع. فعّلها من إعدادات الموبايل.",
                     "The app needs the location permission. Turn it on in the phone settings."));
@@ -110,6 +126,33 @@ public class QiblaActivity extends BaseActivity implements SensorEventListener {
             status.setText(S.t(this, "تعذّر تحديد الموقع: ", "Could not get the position: ") + t);
         }
     }
+
+    private void stopFixes() {
+        giveUp.removeCallbacks(stopListening);
+        if (!listening || locs == null) return;
+        listening = false;
+        try { locs.removeUpdates(this); } catch (Throwable ignored) { }
+    }
+
+    private void show(Location l) {
+        bearing = bearingTo(l.getLatitude(), l.getLongitude());
+        double km = distanceKm(l.getLatitude(), l.getLongitude());
+        line.setText(String.format(Locale.US, "%.0f°", bearing));
+        status.setText(S.t(this, "المسافة للكعبة ", "Distance to the Kaaba ") + String.format(Locale.US, "%.0f km", km));
+        needle.setBearing(bearing, azimuth);
+    }
+
+    @Override public void onLocationChanged(Location l) {
+        if (l == null) return;
+        stopFixes();
+        show(l);
+    }
+
+    @Override public void onProviderEnabled(String p) { }
+
+    @Override public void onProviderDisabled(String p) { }
+
+    @Override public void onStatusChanged(String p, int status, Bundle extras) { }
 
     static double bearingTo(double lat, double lon) {
         double p1 = Math.toRadians(lat), p2 = Math.toRadians(KAABA_LAT);

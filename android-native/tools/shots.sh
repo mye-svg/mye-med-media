@@ -429,17 +429,12 @@ for m in lessons sakina prophets drama; do
   sleep 9
   ui_tap_first_clickable
   sleep 14
-  if [ "$m" = drama ]; then
-    ui_tap_first_clickable
-    sleep 14
-  fi
   shot "95-catalog-$m-open.png"
   if [ "$m" = drama ]; then
-    # the series card opens the episode list; tap the first episode row there
-    sleep 6
-    shot "95-catalog-drama-episodes.png"
+    # the series card opens the episode list; the next tap opens the first episode row
+    cp "$OUT/95-catalog-$m-open.png" "$OUT/95-catalog-drama-episodes.png"
     ui_tap_first_clickable
-    sleep 16
+    sleep 18
     shot "95-catalog-drama-play.png"
   fi
   adb shell dumpsys media.player > "$OUT/95-catalog-$m-player.txt" || true
@@ -452,18 +447,24 @@ adb shell settings put secure location_mode 3 || true
 adb shell pm grant com.medmaster.app android.permission.ACCESS_FINE_LOCATION || true
 adb shell pm grant com.medmaster.app android.permission.ACCESS_COARSE_LOCATION || true
 adb shell settings put secure mock_location 1 || true
-adb shell cmd location providers set-test-provider-enabled gps true || true
-adb shell cmd location providers set-test-provider-location gps --location 31.1300,30.9300 || true
-adb shell cmd location providers set-test-provider-enabled fused true || true
-adb shell cmd location providers set-test-provider-location fused --location 31.1300,30.9300 || true
+# a test provider only answers after it is added; enabling it alone leaves last location=null
+adb shell cmd location providers add-test-provider gps --latitude 31.1300 --longitude 30.9300 || true
+adb shell cmd location providers add-test-provider network --latitude 31.1300 --longitude 30.9300 || true
+adb shell cmd location providers add-test-provider fused --latitude 31.1300 --longitude 30.9300 || true
+for prov in gps network fused; do
+  adb shell cmd location providers set-test-provider-enabled $prov true || true
+  adb shell cmd location providers set-test-provider-location $prov --location 31.1300,30.9300 || true
+done
 adb emu geo fix 30.9300 31.1300 || true
 sleep 6
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen qibla
 sleep 5
-adb shell cmd location providers set-test-provider-location gps --location 31.1300,30.9300 || true
-adb shell cmd location providers set-test-provider-location fused --location 31.1300,30.9300 || true
+for prov in gps network fused; do
+  adb shell cmd location providers set-test-provider-location $prov --location 31.1300,30.9300 || true
+done
 adb emu geo fix 30.9300 31.1300 || true
+sleep 6
 sleep 10
 shot "96-qibla.png"
 adb shell dumpsys location > "$OUT/96-qibla-location.txt" || true

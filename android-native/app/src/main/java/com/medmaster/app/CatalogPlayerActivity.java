@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.VideoView;
@@ -21,6 +22,7 @@ public class CatalogPlayerActivity extends BaseActivity {
     private TextView status;
     private SeekBar seek;
     private FrameLayout stage;
+    private ImageView poster;
     private final Handler tick = new Handler(Looper.getMainLooper());
     private boolean dragging;
 
@@ -47,8 +49,11 @@ public class CatalogPlayerActivity extends BaseActivity {
         Theme.apply(this);
         setContentView(R.layout.activity_player);
         String title = getIntent().getStringExtra("title");
-        Ui.header(this, title == null ? "" : title, S.t(this, "تشغيل", "Now playing"), true);
+        String sub = getIntent().getStringExtra("sub");
+        Ui.header(this, title == null ? "" : title,
+                sub == null || sub.length() == 0 ? S.t(this, "تشغيل", "Now playing") : sub, true);
         stage = (FrameLayout) findViewById(R.id.stage);
+        poster = (ImageView) findViewById(R.id.poster);
         player = (VideoView) findViewById(R.id.video);
         toggle = (TextView) findViewById(R.id.toggle);
         time = (TextView) findViewById(R.id.time);
@@ -84,7 +89,12 @@ public class CatalogPlayerActivity extends BaseActivity {
                 status.setText("");
                 final int vw = mp.getVideoWidth();
                 final int vh = mp.getVideoHeight();
-                if (vw > 0 && vh > 0) {
+                if (vw <= 0 || vh <= 0) {
+                    // an audio episode has no picture: the cover stands in for the video
+                    player.setVisibility(View.INVISIBLE);
+                    poster.setVisibility(View.VISIBLE);
+                } else {
+                    poster.setVisibility(View.GONE);
                     // the stage owns whatever height the controls leave; fit the video inside it
                     stage.post(new Runnable() {
                         @Override public void run() {
@@ -117,6 +127,11 @@ public class CatalogPlayerActivity extends BaseActivity {
                 return true;
             }
         });
+        final String cover = getIntent().getStringExtra("poster");
+        if (cover != null && cover.length() > 0) {
+            poster.setVisibility(View.VISIBLE);
+            Images.load(this, poster, cover);
+        }
         String url = getIntent().getStringExtra("url");
         if (url != null) {
             status.setText(S.t(this, "بيحمّل…", "Loading…"));

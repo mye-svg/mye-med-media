@@ -14,6 +14,7 @@ public class EpisodeActivity extends BaseActivity {
 
     public static final String EPISODES = "episodes";
     public static final String TITLE = "title";
+    public static final String COVER = "cover";
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -22,6 +23,8 @@ public class EpisodeActivity extends BaseActivity {
         LinearLayout host = (LinearLayout) findViewById(R.id.host);
         String series = getIntent().getStringExtra(TITLE);
         String raw = getIntent().getStringExtra(EPISODES);
+        final String cover = getIntent().getStringExtra(COVER);
+        final String seriesName = series == null ? "" : series;
         JSONArray arr = null;
         try {
             arr = new JSONArray(raw == null ? "[]" : raw);
@@ -49,7 +52,8 @@ public class EpisodeActivity extends BaseActivity {
             card.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     startActivity(new Intent(EpisodeActivity.this, CatalogPlayerActivity.class)
-                            .putExtra("url", url).putExtra("title", title));
+                            .putExtra("url", url).putExtra("title", title)
+                            .putExtra("sub", seriesName).putExtra("poster", cover));
                 }
             });
             host.addView(card);

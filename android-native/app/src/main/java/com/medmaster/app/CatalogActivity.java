@@ -31,7 +31,7 @@ public class CatalogActivity extends BaseActivity {
     public static final String MODE = "mode";
 
     private static final class Item {
-        String title, sub, url, group, pdf;
+        String title, sub, url, group, pdf, cover;
         List<Item> episodes;
         int prophetIndex = -1;
         int number;
@@ -191,6 +191,7 @@ public class CatalogActivity extends BaseActivity {
                     Item it = new Item();
                     JSONObject t = s.optJSONObject("title");
                     it.title = t == null ? s.optString("id") : t.optString("ar");
+                    it.cover = s.optString("cover");
                     JSONObject d = s.optJSONObject("description");
                     it.sub = d == null ? "" : d.optString("ar");
                     JSONArray eps = s.optJSONArray("episodes");
@@ -300,6 +301,7 @@ public class CatalogActivity extends BaseActivity {
             }
             startActivity(new Intent(this, EpisodeActivity.class)
                     .putExtra(EpisodeActivity.TITLE, it.title)
+                    .putExtra(EpisodeActivity.COVER, it.cover)
                     .putExtra(EpisodeActivity.EPISODES, arr.toString()));
             return;
         }
