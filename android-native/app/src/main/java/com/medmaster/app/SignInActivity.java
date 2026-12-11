@@ -144,6 +144,8 @@ public class SignInActivity extends BaseActivity {
                             verify.setEnabled(true);
                             String err = r.optString("error", "");
                             String msg = "code_invalid".equals(err) || "invalid_code".equals(err)
+                                    || "wrong_code".equals(err) || "code_expired".equals(err)
+                                    || "expired".equals(err)
                                     ? S.t(SignInActivity.this, "الكود غلط أو انتهت صلاحيته.", "The code is wrong or expired.")
                                     : S.t(SignInActivity.this, "الدخول ما تمش: " + err, "Sign-in failed: " + err);
                             status.setText(msg);
