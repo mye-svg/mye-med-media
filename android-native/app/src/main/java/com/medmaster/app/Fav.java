@@ -43,7 +43,8 @@ final class Fav {
                 it.sub = o.optString("u");
                 out.add(it);
             }
-        } catch (Throwable ignored) { }
+        } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "Fav.java:46: " + swallowed); }
         return out;
     }
 
@@ -105,7 +106,8 @@ final class Fav {
                 o.put("q", it.q == null ? "" : it.q);
                 o.put("u", it.sub == null ? "" : it.sub);
                 a.put(o);
-            } catch (Throwable ignored) { }
+            } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "Fav.java:108: " + swallowed); }
         }
         sp(c).edit().putString(KEY, a.toString()).apply();
     }

@@ -671,7 +671,8 @@ public class MainActivity extends BaseActivity {
 
     @Override protected void onDestroy() {
         if (receiver != null) {
-            try { unregisterReceiver(receiver); } catch (Throwable ignored) { }
+            try { unregisterReceiver(receiver); } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "MainActivity.java:674: " + swallowed); }
         }
         super.onDestroy();
     }

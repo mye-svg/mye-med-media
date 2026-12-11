@@ -135,7 +135,8 @@ public class PlanActivity extends BaseActivity {
         try {
             JSONArray a = new JSONArray(raw);
             for (int i = 0; i < a.length(); i++) set.add(a.optString(i));
-        } catch (Throwable ignored) { }
+        } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "PlanActivity.java:138: " + swallowed); }
         return set;
     }
 

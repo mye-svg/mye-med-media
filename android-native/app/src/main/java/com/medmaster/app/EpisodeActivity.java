@@ -28,7 +28,8 @@ public class EpisodeActivity extends BaseActivity {
         JSONArray arr = null;
         try {
             arr = new JSONArray(raw == null ? "[]" : raw);
-        } catch (Throwable ignored) {
+        } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "EpisodeActivity.java:31: " + swallowed);
         }
         int count = arr == null ? 0 : arr.length();
         Ui.header(this, series == null ? "" : series,

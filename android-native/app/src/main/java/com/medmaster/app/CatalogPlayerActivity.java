@@ -78,7 +78,8 @@ public class CatalogPlayerActivity extends BaseActivity {
     private void seekTo(int ms) {
         try {
             if (audio != null) audio.seekTo(ms); else if (player != null) player.seekTo(ms);
-        } catch (Throwable ignored) {
+        } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "CatalogPlayerActivity.java:81: " + swallowed);
         }
     }
 
@@ -86,7 +87,8 @@ public class CatalogPlayerActivity extends BaseActivity {
         try {
             if (audio != null) audio.start(); else if (player != null) player.start();
             toggle.setText(S.t(this, "إيقاف", "Pause"));
-        } catch (Throwable ignored) {
+        } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "CatalogPlayerActivity.java:89: " + swallowed);
         }
     }
 
@@ -94,7 +96,8 @@ public class CatalogPlayerActivity extends BaseActivity {
         try {
             if (audio != null) audio.pause(); else if (player != null) player.pause();
             toggle.setText(S.t(this, "تشغيل", "Play"));
-        } catch (Throwable ignored) {
+        } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "CatalogPlayerActivity.java:97: " + swallowed);
         }
     }
 
@@ -232,7 +235,8 @@ public class CatalogPlayerActivity extends BaseActivity {
     @Override protected void onDestroy() {
         tick.removeCallbacks(progress);
         if (audio != null) {
-            try { audio.release(); } catch (Throwable ignored) { }
+            try { audio.release(); } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "CatalogPlayerActivity.java:235: " + swallowed); }
             audio = null;
         }
         super.onDestroy();

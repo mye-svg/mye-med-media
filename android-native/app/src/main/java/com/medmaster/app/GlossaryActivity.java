@@ -66,7 +66,8 @@ public class GlossaryActivity extends BaseActivity {
                 row.kind = o.optString("kind");
                 if (row.en.length() > 0 && row.ar.length() > 0) all.add(row);
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "GlossaryActivity.java:69: " + swallowed);
             // the file is written at build time; if it is missing the screen says so below
         }
     }

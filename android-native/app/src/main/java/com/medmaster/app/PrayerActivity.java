@@ -62,7 +62,8 @@ public class PrayerActivity extends BaseActivity {
                 lon = l.getLongitude();
                 located = true;
             }
-        } catch (Throwable ignored) { }
+        } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "PrayerActivity.java:65: " + swallowed); }
         ui.post(new Runnable() { @Override public void run() { draw(); } });
     }
 

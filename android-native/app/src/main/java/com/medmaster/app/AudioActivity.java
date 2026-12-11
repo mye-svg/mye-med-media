@@ -42,7 +42,8 @@ public class AudioActivity extends BaseActivity {
                     int dur = mp.getDuration();
                     if (dur > 0) seek.setProgress((int) (100L * pos / dur));
                     time.setText(fmt(pos) + " / " + fmt(dur));
-                } catch (Throwable ignored) { }
+                } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "AudioActivity.java:45: " + swallowed); }
             }
             ui.postDelayed(this, 500);
         }
@@ -70,7 +71,8 @@ public class AudioActivity extends BaseActivity {
         seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
                 if (fromUser && mp != null) {
-                    try { mp.seekTo((int) (mp.getDuration() * p / 100L)); } catch (Throwable ignored) { }
+                    try { mp.seekTo((int) (mp.getDuration() * p / 100L)); } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "AudioActivity.java:73: " + swallowed); }
                 }
             }
             @Override public void onStartTrackingTouch(SeekBar s) { }
@@ -129,7 +131,8 @@ public class AudioActivity extends BaseActivity {
 
     @Override protected void onDestroy() {
         ui.removeCallbacks(tick);
-        if (mp != null) { try { mp.release(); } catch (Throwable ignored) { } mp = null; }
+        if (mp != null) { try { mp.release(); } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "AudioActivity.java:132: " + swallowed); } mp = null; }
         super.onDestroy();
     }
 

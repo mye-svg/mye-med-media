@@ -160,7 +160,8 @@ final class LayerStore {
                     File d = dir(c);
                     d.mkdirs();
                     write(new File(d, ".total"), Long.toString(total).getBytes("UTF-8"));
-                } catch (Throwable ignored) { }
+                } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "LayerStore.java:163: " + swallowed); }
                 if (then != null) then.run();
             }
         }, "mye-layers-total").start();

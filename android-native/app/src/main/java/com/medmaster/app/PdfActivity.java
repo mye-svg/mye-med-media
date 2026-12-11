@@ -244,8 +244,10 @@ public class PdfActivity extends BaseActivity {
 
     @Override protected void onDestroy() {
         bg.shutdownNow();
-        try { if (renderer != null) renderer.close(); } catch (Throwable ignored) { }
-        try { if (pfd != null) pfd.close(); } catch (Throwable ignored) { }
+        try { if (renderer != null) renderer.close(); } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "PdfActivity.java:247: " + swallowed); }
+        try { if (pfd != null) pfd.close(); } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "PdfActivity.java:248: " + swallowed); }
         renderer = null;
         pfd = null;
         bitmaps.clear();

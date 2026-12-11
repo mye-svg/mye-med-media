@@ -126,7 +126,8 @@ public class CatalogActivity extends BaseActivity {
                 return bo.toString("UTF-8");
             }
             c.disconnect();
-        } catch (Throwable ignored) { }
+        } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "CatalogActivity.java:129: " + swallowed); }
         try {
             InputStream in = getAssets().open(assetName);
             ByteArrayOutputStream bo = new ByteArrayOutputStream();
@@ -135,7 +136,8 @@ public class CatalogActivity extends BaseActivity {
             while ((r = in.read(buf)) > 0) bo.write(buf, 0, r);
             in.close();
             return bo.toString("UTF-8");
-        } catch (Throwable ignored) { }
+        } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "CatalogActivity.java:138: " + swallowed); }
         return null;
     }
 
@@ -241,7 +243,8 @@ public class CatalogActivity extends BaseActivity {
                     items.add(it);
                 }
             }
-        } catch (Throwable ignored) { }
+        } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "CatalogActivity.java:244: " + swallowed); }
     }
 
     private void fill() {
@@ -298,7 +301,8 @@ public class CatalogActivity extends BaseActivity {
                     o.put("u", ep.url == null ? "" : ep.url);
                     o.put("d", ep.seconds);
                     o.put("a", ep.audio);
-                } catch (Throwable ignored) {
+                } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "CatalogActivity.java:301: " + swallowed);
                 }
                 arr.put(o);
             }

@@ -56,7 +56,9 @@ public class ReferenceActivity extends BaseActivity {
         host.addView(search);
         TextView src = Blocks.btn(this, "ABIM Laboratory Test Reference Ranges · January 2026", false, v -> {
             try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(SOURCE))); }
-            catch (android.content.ActivityNotFoundException ignored) { }
+            catch (android.content.ActivityNotFoundException swallowed) {
+                android.util.Log.w("MYE_ERR", "ReferenceActivity.java: no activity for this link: " + swallowed);
+            }
         });
         src.setTextSize(11);
         src.setTextColor(Theme.faint(this));

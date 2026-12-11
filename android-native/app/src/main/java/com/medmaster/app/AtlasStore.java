@@ -89,7 +89,8 @@ final class AtlasStore {
             java.io.FileWriter w = new java.io.FileWriter(new File(d, ".total"));
             w.write(Long.toString(bytes));
             w.close();
-        } catch (Throwable ignored) { }
+        } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "AtlasStore.java:92: " + swallowed); }
     }
 
     /** read the manifest once so the screen can say "0.8 of 36 MB" without hard-coded numbers */
@@ -101,7 +102,8 @@ final class AtlasStore {
                     long total = 0;
                     for (int i = 0; i < files.size(); i++) total += files.get(i).size;
                     if (total > 0) saveTotal(c, a, total);
-                } catch (Throwable ignored) { }
+                } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "AtlasStore.java:104: " + swallowed); }
                 if (then != null) then.run();
             }
         }, "mye-atlas-total").start();

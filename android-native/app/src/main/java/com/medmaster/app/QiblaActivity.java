@@ -131,7 +131,8 @@ public class QiblaActivity extends BaseActivity implements SensorEventListener, 
         giveUp.removeCallbacks(stopListening);
         if (!listening || locs == null) return;
         listening = false;
-        try { locs.removeUpdates(this); } catch (Throwable ignored) { }
+        try { locs.removeUpdates(this); } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "QiblaActivity.java:134: " + swallowed); }
     }
 
     private void show(Location l) {

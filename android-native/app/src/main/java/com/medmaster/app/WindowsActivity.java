@@ -93,7 +93,8 @@ public class WindowsActivity extends BaseActivity {
                                 @Override public void onClick(View v) {
                                     try {
                                         startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS));
-                                    } catch (Throwable ignored) { }
+                                    } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "WindowsActivity.java:96: " + swallowed); }
                                 }
                             });
                             return;
@@ -106,7 +107,8 @@ public class WindowsActivity extends BaseActivity {
                         int pct = total > 0 ? (int) (done * 100 / total) : 0;
                         state.setText(String.format(Locale.US, "%.1f MB", done / 1048576.0) + "  ·  " + pct + "%");
                     }
-                } catch (Throwable ignored) { }
+                } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "WindowsActivity.java:109: " + swallowed); }
                 ui.postDelayed(this, 1200);
             }
         }, 1200);

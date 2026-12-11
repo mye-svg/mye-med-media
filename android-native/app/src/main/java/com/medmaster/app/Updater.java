@@ -329,7 +329,8 @@ final class Updater {
         try {
             PackageInfo pi = act.getPackageManager().getPackageInfo(act.getPackageName(), 0);
             sb.append("النسخة: ").append(pi.versionName).append(" (").append(pi.versionCode).append(")\n");
-        } catch (Throwable ignored) { }
+        } catch (Throwable swallowed) {
+            android.util.Log.w("MYE_ERR", "Updater.java:332: " + swallowed); }
         try {
             File dir = act.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
             if (dir != null && !dir.exists()) dir.mkdirs();
