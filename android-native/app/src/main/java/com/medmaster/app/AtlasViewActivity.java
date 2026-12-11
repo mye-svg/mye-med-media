@@ -14,6 +14,11 @@ public class AtlasViewActivity extends BaseActivity {
     public static final String TITLE = "title";
     public static final String ATLAS_ID = "atlas_id";
     private WebView web;
+    /** the atlas pages may only load their own downloaded files and may not talk to any other origin */
+    private static final String CSP =
+            "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' data: blob:; "
+            + "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; "
+            + "connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'";
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -39,7 +44,14 @@ public class AtlasViewActivity extends BaseActivity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 WebResourceResponse response = loader.shouldInterceptRequest(request.getUrl());
-                return response == null ? new WebResourceResponse("text/plain", "UTF-8", null) : response;
+                if (response == null) return new WebResourceResponse("text/plain", "UTF-8", null);
+                String type = response.getMimeType();
+                if (type != null && type.startsWith("text/html")) {
+                    java.util.HashMap<String, String> headers = new java.util.HashMap<String, String>();
+                    headers.put("Content-Security-Policy", CSP);
+                    response.setResponseHeaders(headers);
+                }
+                return response;
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();

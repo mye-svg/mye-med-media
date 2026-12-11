@@ -100,8 +100,16 @@ final class Images {
             o.inSampleSize = scale;
             return BitmapFactory.decodeFile(f.getAbsolutePath(), o);
         } catch (Throwable t) {
-            Log.w("MYE_IMG", "image failed " + url + ": " + t);
+            Log.w("MYE_IMG", "image failed " + pathOnly(url) + ": " + t);
             return null;
         }
+    }
+
+    /** log the path only: a query string can carry a token */
+    private static String pathOnly(String url) {
+        if (url == null) return "";
+        int q = url.indexOf('?');
+        String p = q >= 0 ? url.substring(0, q) : url;
+        return p.length() > 120 ? p.substring(0, 120) : p;
     }
 }

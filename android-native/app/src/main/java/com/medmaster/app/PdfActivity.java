@@ -169,7 +169,7 @@ public class PdfActivity extends BaseActivity {
         if (!dir.exists()) dir.mkdirs();
         File out = new File(dir, "pdf-" + Math.abs(url.hashCode()) + ".pdf");
         if (out.exists() && out.length() > 1024) return out;
-        Log.i(TAG, "download " + url);
+        Log.i(TAG, "download " + pathOnly(url));
         HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
         con.setConnectTimeout(20000);
         con.setReadTimeout(60000);
@@ -209,7 +209,7 @@ public class PdfActivity extends BaseActivity {
             if (i > 0) url.append('/');
             url.append(URLEncoder.encode(seg[i], "UTF-8").replace("+", "%20"));
         }
-        Log.i(TAG, "download " + url);
+        Log.i(TAG, "download " + pathOnly(url.toString()));
         HttpURLConnection con = (HttpURLConnection) new URL(url.toString()).openConnection();
         con.setConnectTimeout(20000);
         con.setReadTimeout(40000);
@@ -301,5 +301,13 @@ public class PdfActivity extends BaseActivity {
                 iv = v;
             }
         }
+    }
+
+    /** log the path only: a query string can carry a token */
+    private static String pathOnly(String url) {
+        if (url == null) return "";
+        int q = url.indexOf('?');
+        String p = q >= 0 ? url.substring(0, q) : url;
+        return p.length() > 120 ? p.substring(0, 120) : p;
     }
 }
