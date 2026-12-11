@@ -12,6 +12,14 @@
         android:layout_weight="1"
         android:background="#000000">
 
+        <ImageView
+            android:id="@+id/posterBack"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:alpha="0.35"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
         <VideoView
             android:id="@+id/video"
             android:layout_width="match_parent"

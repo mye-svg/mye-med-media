@@ -30,6 +30,7 @@ public class CatalogPlayerActivity extends BaseActivity {
     private SeekBar seek;
     private FrameLayout stage;
     private ImageView poster;
+    private ImageView posterBack;
     private final Handler tick = new Handler(Looper.getMainLooper());
     private boolean dragging;
 
@@ -108,6 +109,7 @@ public class CatalogPlayerActivity extends BaseActivity {
                 sub == null || sub.length() == 0 ? S.t(this, "تشغيل", "Now playing") : sub, true);
         stage = (FrameLayout) findViewById(R.id.stage);
         poster = (ImageView) findViewById(R.id.poster);
+        posterBack = (ImageView) findViewById(R.id.posterBack);
         player = (VideoView) findViewById(R.id.video);
         toggle = (TextView) findViewById(R.id.toggle);
         time = (TextView) findViewById(R.id.time);
@@ -118,6 +120,7 @@ public class CatalogPlayerActivity extends BaseActivity {
         toggle.setText(S.t(this, "تشغيل", "Play"));
         toggle.setTextSize(13);
         time.setTextDirection(View.TEXT_DIRECTION_LTR);
+        seek.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         toggle.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 if (playing()) pause(); else play();
@@ -131,17 +134,22 @@ public class CatalogPlayerActivity extends BaseActivity {
             @Override public void onStopTrackingTouch(SeekBar bar) { dragging = false; }
         });
         final String cover = getIntent().getStringExtra("poster");
-        if (cover != null && cover.length() > 0) Images.load(this, poster, cover);
+        if (cover != null && cover.length() > 0) {
+            Images.load(this, poster, cover);
+            Images.load(this, posterBack, cover);
+        }
         String url = getIntent().getStringExtra("url");
         if (url == null) return;
         status.setText(S.t(this, "بيحمّل…", "Loading…"));
         if (audioOnly) {
             player.setVisibility(View.GONE);
             poster.setVisibility(View.VISIBLE);
+            posterBack.setVisibility(View.VISIBLE);
             startAudio(url);
         } else {
             player.setVisibility(View.VISIBLE);
             poster.setVisibility(View.GONE);
+            posterBack.setVisibility(View.GONE);
             startVideo(url);
         }
     }
