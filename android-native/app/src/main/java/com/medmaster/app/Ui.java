@@ -27,6 +27,8 @@ final class Ui {
         if (s != null) s.setText(sub == null ? "" : sub);
         ImageButton b = (ImageButton) a.findViewById(R.id.h_back);
         if (b != null) {
+            // the platform can draw its own button plate behind the arrow on some screens
+            b.setBackground(null);
             if (back) {
                 b.setVisibility(View.VISIBLE);
                 b.setOnClickListener(new View.OnClickListener() {
