@@ -62,7 +62,7 @@ public class PdfActivity extends BaseActivity {
                 if (renderer == null) return;
                 int first = lm.findFirstVisibleItemPosition();
                 Ui.header(PdfActivity.this, getString(R.string.pdf_title),
-                        S.f(this, R.string.pdf_page_of, first + 1, renderer.getPageCount()), true);
+                        S.f(PdfActivity.this, R.string.pdf_page_of, first + 1, renderer.getPageCount()), true);
             }
         });
 

@@ -50,6 +50,38 @@ public class SettingsActivity extends BaseActivity {
             });
         }
 
+        head(S.t(this, "التنبيهات", "Reminders"));
+        final boolean remOn = Reminder.on(this);
+        row(S.t(this, "تنبيه المذاكرة اليومي", "Daily study reminder"),
+                remOn ? S.t(this, "مفتوح · ", "on · ") + Reminder.hour(this) + ":00"
+                      : S.t(this, "مقفول", "off"),
+                new Runnable() {
+                    @Override public void run() {
+                        boolean next = !Reminder.on(SettingsActivity.this);
+                        if (next) askNotifications();
+                        Reminder.set(SettingsActivity.this, next, Reminder.hour(SettingsActivity.this));
+                        if (next) Reminder.show(SettingsActivity.this);
+                        build();
+                    }
+                });
+        if (remOn) {
+            int[] hours = {18, 20, 21};
+            for (int i = 0; i < hours.length; i++) {
+                final int h = hours[i];
+                row(S.t(this, "الساعة ", "Hour ") + h + ":00",
+                        Reminder.hour(this) == h ? S.t(this, "مختارة", "selected") : "",
+                        new Runnable() {
+                            @Override public void run() {
+                                Reminder.set(SettingsActivity.this, true, h);
+                                build();
+                            }
+                        });
+            }
+        }
+        row(S.t(this, "جرّب التنبيه دلوقتي", "Send a test reminder"), "", new Runnable() {
+            @Override public void run() { Reminder.show(SettingsActivity.this); }
+        });
+
         head(S.t(this, "البيانات", "Data"));
         row(S.t(this, "تابع من حيث توقفت", "Continue reading"), S.n(this, Recent.count(this)) + " " + S.t(this, "عنصر", "items"), new Runnable() {
             @Override public void run() { Recent.clear(SettingsActivity.this); build(); }
@@ -70,6 +102,16 @@ public class SettingsActivity extends BaseActivity {
         row(S.t(this, "حسابي وتقدمي", "Account and progress"), "", new Runnable() {
             @Override public void run() { startActivity(new Intent(SettingsActivity.this, AccountActivity.class)); }
         });
+    }
+
+    private void askNotifications() {
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            try {
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 77);
+            } catch (Throwable t) {
+                android.util.Log.w("MYE_ERR", "SettingsActivity.askNotifications: " + t);
+            }
+        }
     }
 
     private String version() {

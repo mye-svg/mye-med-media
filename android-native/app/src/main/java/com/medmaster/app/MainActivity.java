@@ -120,7 +120,7 @@ public class MainActivity extends BaseActivity {
             @Override public void onClick(View v) { Lang.toggle(MainActivity.this); }
         });
         addIcon("\uD83D\uDD14", getString(R.string.tb_push), new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.tb_push, R.string.tb_push_body); }
+            @Override public void onClick(View v) { startActivity(new Intent(MainActivity.this, SettingsActivity.class)); }
         });
         addIcon("\u2630", getString(R.string.tb_menu), new View.OnClickListener() {
             @Override public void onClick(View v) { startActivity(new Intent(MainActivity.this, MenuActivity.class)); }
@@ -610,7 +610,10 @@ public class MainActivity extends BaseActivity {
                     runOnUiThread(new Runnable() {
                         @Override public void run() {
                             say(m);
-                            if (good) build();
+                            if (good) {
+                                fill(repo == null ? Repo.get(MainActivity.this).sections() : repo.sections());
+                                buildStats();
+                            }
                         }
                     });
                 }
