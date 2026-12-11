@@ -131,7 +131,7 @@ public class GlossaryActivity extends BaseActivity {
                     "The dictionary file is built with the app. It appears here once it is built.")
                     : S.t(this, "مفيش نتيجة بالكلمة دي.", "Nothing matches that word.")));
         } else {
-            results.addView(Blocks.p(this, S.t(this, "الظاهر ", "Showing ") + shown + S.t(this, " من ", " of ") + all.size()));
+            results.addView(Blocks.p(this, S.t(this, "الظاهر ", "Showing ") + S.n(this, shown) + S.t(this, " من ", " of ") + S.n(this, all.size())));
         }
     }
 }

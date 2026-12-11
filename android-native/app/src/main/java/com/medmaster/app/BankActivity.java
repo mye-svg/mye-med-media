@@ -150,7 +150,7 @@ public class BankActivity extends BaseActivity {
         if (n != null) hostRef.removeView(n);
 
         List<String> ids = repo.cardSubjects();
-        TextView all = subjectRow(S.t(this, "كل المواد", "All subjects"), ids.size() + " " + S.t(this, "مادة", "subjects"), "");
+        TextView all = subjectRow(S.t(this, "كل المواد", "All subjects"), S.n(this, ids.size()) + " " + S.t(this, "مادة", "subjects"), "");
         host.addView(all);
         for (int i = 0; i < ids.size(); i++) {
             final String id = ids.get(i);
@@ -159,7 +159,7 @@ public class BankActivity extends BaseActivity {
             int parts = 0;
             List<Repo.Chapter> chs = repo.chaptersOf(id);
             for (int j = 0; j < chs.size(); j++) parts += chs.get(j).parts.size();
-            host.addView(subjectRow(name, parts + " " + S.t(this, "جزء", "parts"), id));
+            host.addView(subjectRow(name, S.n(this, parts) + " " + S.t(this, "جزء", "parts"), id));
         }
     }
 

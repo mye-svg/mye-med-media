@@ -65,7 +65,7 @@ public class QuranReaderActivity extends BaseActivity {
         if (reciter == null && !recs.isEmpty()) reciter = recs.get(0);
         tafsir = repo.tafsir(surah.n);
 
-        Ui.header(this, surah.ar, surah.ayahs.size() + " " + S.t(this, "آية", "ayahs")
+        Ui.header(this, surah.ar, S.n(this, surah.ayahs.size()) + " " + S.t(this, "آية", "ayahs")
                 + (reciter == null ? "" : "  ·  " + reciter.name), true);
         render();
     }

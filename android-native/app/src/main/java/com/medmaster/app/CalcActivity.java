@@ -28,7 +28,7 @@ public class CalcActivity extends BaseActivity {
     }
 
     private void list() {
-        Ui.header(this, S.t(this, "الحاسبات الطبية", "Calculators"), calcs.length + " " + S.t(this, "حاسبة · أوفلاين", "calculators · offline"), true);
+        Ui.header(this, S.t(this, "الحاسبات الطبية", "Calculators"), S.n(this, calcs.length) + " " + S.t(this, "حاسبة · أوفلاين", "calculators · offline"), true);
         for (int i = 0; i < calcs.length; i++) {
             final int pos = i;
             TextView t = new TextView(this);

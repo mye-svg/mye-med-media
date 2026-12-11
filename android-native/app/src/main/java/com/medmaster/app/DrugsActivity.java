@@ -72,7 +72,7 @@ public class DrugsActivity extends BaseActivity {
                             // the header count comes from the file itself, in the same digits as the counter line
                             TextView sub = (TextView) findViewById(R.id.h_sub);
                             if (sub != null) sub.setText(S.t(DrugsActivity.this,
-                                    arabic(rows.length()) + " دواء مصري · أوفلاين",
+                                    S.n(DrugsActivity.this, rows.length()) + " دواء مصري · أوفلاين",
                                     String.format(Locale.US, "%,d", rows.length()) + " Egyptian drugs · offline"));
                             find(box.getText().toString());
                         }
@@ -108,17 +108,6 @@ public class DrugsActivity extends BaseActivity {
         }
     }
 
-    /** Latin digits with grouping, then the same digits in Arabic-Indic, like the header. */
-    private static String arabic(long n) {
-        String s = String.format(Locale.US, "%,d", n);
-        StringBuilder b = new StringBuilder(s.length());
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            b.append(c >= '0' && c <= '9' ? (char) ('\u0660' + (c - '0')) : c);
-        }
-        return b.toString();
-    }
-
     private static List<String> list(JSONArray a) {
         List<String> out = new ArrayList<String>();
         for (int i = 0; a != null && i < a.length(); i++) out.add(a.optString(i));
@@ -130,7 +119,7 @@ public class DrugsActivity extends BaseActivity {
         String needle = q.trim().toLowerCase(Locale.ROOT);
         if (rows == null) return;
         if (needle.length() == 0) {
-            status.setText(S.t(this, arabic(rows.length()) + " دواء — أول ٤٠ دواء، اكتب للبحث", String.format(Locale.US, "%,d", rows.length()) + " drugs — first 40, type to search"));
+            status.setText(S.t(this, S.n(this, rows.length()) + " دواء — أول ٤٠ دواء، اكتب للبحث", String.format(Locale.US, "%,d", rows.length()) + " drugs — first 40, type to search"));
         }
         int shown = 0;
         for (int i = 0; i < rows.length() && shown < 40; i++) {
@@ -175,7 +164,7 @@ public class DrugsActivity extends BaseActivity {
             results.addView(t);
             shown++;
         }
-        if (!needle.isEmpty()) status.setText(S.t(this, arabic(shown) + " نتيجة معروضة", shown + " results shown"));
+        if (!needle.isEmpty()) status.setText(S.t(this, S.n(this, shown) + " نتيجة معروضة", shown + " results shown"));
         if (shown == 0) {
             TextView t = new TextView(this);
             t.setText(S.t(this, "مفيش دواء بالاسم ده.", "No drug with that name."));

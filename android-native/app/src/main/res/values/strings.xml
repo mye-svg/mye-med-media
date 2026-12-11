@@ -49,8 +49,8 @@
     <string name="offline">أوفلاين</string>
     <string name="badge_part">جزء</string>
     <string name="badge_lesson">درس</string>
-    <string name="chapter_n">الفصل %1$d</string>
-    <string name="part_n">الجزء %1$d</string>
+    <string name="chapter_n">الفصل %1$s</string>
+    <string name="part_n">الجزء %1$s</string>
     <string name="part_word">الجزء</string>
     <string name="chapters_title">الفصول</string>
     <string name="parts_title">الأجزاء</string>

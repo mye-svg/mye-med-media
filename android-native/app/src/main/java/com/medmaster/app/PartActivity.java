@@ -73,7 +73,7 @@ public class PartActivity extends BaseActivity {
                 String title = p == null ? getString(R.string.part_word) : p.nameEn;
                 String sub = (su == null ? subjectId : su.nameEn)
                         + (ch == null ? "" : " · " + ch.nameEn)
-                        + " · " + getString(R.string.part_n, partNum);
+                        + " · " + getString(R.string.part_n, S.n(this, partNum));
                 Ui.header(PartActivity.this, title, sub, true);
                 // home offers "continue where you stopped" from this list
                 Recent.add(PartActivity.this,

@@ -44,8 +44,8 @@
     <string name="offline">offline</string>
     <string name="badge_part">parts</string>
     <string name="badge_lesson">lessons</string>
-    <string name="chapter_n">Chapter %1$d</string>
-    <string name="part_n">Part %1$d</string>
+    <string name="chapter_n">Chapter %1$s</string>
+    <string name="part_n">Part %1$s</string>
     <string name="part_word">Part</string>
     <string name="chapters_title">Chapters</string>
     <string name="parts_title">Parts</string>

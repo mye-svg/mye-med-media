@@ -217,8 +217,8 @@ public class CatalogActivity extends BaseActivity {
                         it.group = "";
                         long total = 0;
                         for (int j = 0; j < it.episodes.size(); j++) total += it.episodes.get(j).seconds;
-                        it.sub = it.episodes.size() + S.t(this, " حلقة", " episodes")
-                                + (total > 0 ? " · " + (total / 60) + S.t(this, " دقيقة", " min") : "");
+                        it.sub = S.n(this, it.episodes.size()) + S.t(this, " حلقة", " episodes")
+                                + (total > 0 ? " · " + S.n(this, total / 60) + S.t(this, " دقيقة", " min") : "");
                     }
                     items.add(it);
                 }
@@ -277,7 +277,7 @@ public class CatalogActivity extends BaseActivity {
         }
         status.setText(items.isEmpty()
                 ? S.t(this, "مش قادر يجيب المحتوى دلوقتي — محتاج نت مرة واحدة.", "Could not load the content right now; it needs a connection once.")
-                : shown + S.t(this, " من ", " of ") + items.size());
+                : S.n(this, shown) + S.t(this, " من ", " of ") + S.n(this, items.size()));
     }
 
     private void open(Item it) {

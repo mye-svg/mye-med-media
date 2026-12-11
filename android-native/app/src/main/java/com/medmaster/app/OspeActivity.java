@@ -91,7 +91,7 @@ public class OspeActivity extends BaseActivity {
         if (idx >= stations.size()) { finishRound(); return; }
         host.removeAllViews();
         final Station st = stations.get(idx);
-        Ui.header(this, S.t(this, "محطة ", "Station ") + (idx + 1) + " / " + stations.size(), clock(left), true);
+        Ui.header(this, S.t(this, "محطة ", "Station ") + S.n(this, idx + 1) + " / " + S.n(this, stations.size()), clock(left), true);
 
         ImageView iv = new ImageView(this);
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
@@ -178,7 +178,7 @@ public class OspeActivity extends BaseActivity {
         host.removeAllViews();
         Ui.header(this, S.t(this, "خلصت المحطات", "Stations done"), "", true);
         TextView big = new TextView(this);
-        big.setText(right + " / " + stations.size());
+        big.setText(S.n(this, right) + " / " + S.n(this, stations.size()));
         big.setTextSize(56);
         big.setTextColor(Theme.accent(this));
         big.setTypeface(Theme.display(this));

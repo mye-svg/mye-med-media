@@ -44,7 +44,7 @@ public class AnatomyActivity extends BaseActivity {
             final Repo.Subject su = repo.subjectOf(wanted[w]);
             if (su == null) continue;
             TextView t = row((Lang.isArabic(this) && su.nameAr != null && su.nameAr.length() > 0 ? su.nameAr : su.nameEn)
-                    + "\n" + su.chapters + " " + S.t(this, "فصل", "chapters"));
+                    + "\n" + S.n(this, su.chapters) + " " + S.t(this, "فصل", "chapters"));
             t.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     Intent i = new Intent(AnatomyActivity.this, AnatomyActivity.class);
@@ -63,7 +63,7 @@ public class AnatomyActivity extends BaseActivity {
         List<Repo.Chapter> chs = repo.chaptersOf(subjectId);
         for (int i = 0; i < chs.size(); i++) {
             final Repo.Chapter ch = chs.get(i);
-            TextView t = row(ch.nameEn + "\n" + ch.parts.size() + " " + S.t(this, "جزء", "parts"));
+            TextView t = row(ch.nameEn + "\n" + S.n(this, ch.parts.size()) + " " + S.t(this, "جزء", "parts"));
             t.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     Intent i = new Intent(AnatomyActivity.this, AnatomyActivity.class);

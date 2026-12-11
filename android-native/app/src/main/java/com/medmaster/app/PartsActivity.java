@@ -38,7 +38,7 @@ public class PartsActivity extends BaseActivity {
                 List<RowAdapter.Row> rows = new ArrayList<RowAdapter.Row>();
                 if (ch != null) for (int i = 0; i < ch.parts.size(); i++) {
                     final Repo.Part p = ch.parts.get(i);
-                    rows.add(new RowAdapter.Row(p.nameEn, getString(R.string.part_n, p.num), p.lessons + " " + getString(R.string.badge_lesson), new Runnable() {
+                    rows.add(new RowAdapter.Row(p.nameEn, getString(R.string.part_n, S.n(this, p.num)), S.n(this, p.lessons) + " " + getString(R.string.badge_lesson), new Runnable() {
                         @Override public void run() {
                             Intent i2 = new Intent(PartsActivity.this, PartActivity.class);
                             i2.putExtra("subject", subjectId);

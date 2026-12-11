@@ -43,7 +43,7 @@ public class SubjectsActivity extends BaseActivity {
         for (int i = 0; i < sec.subjects.size(); i++) {
             final Repo.Subject su = sec.subjects.get(i);
             rows.add(new RowAdapter.Row(su.nameAr, su.nameEn,
-                    su.parts + " " + getString(R.string.badge_part), new Runnable() {
+                    S.n(this, su.parts) + " " + getString(R.string.badge_part), new Runnable() {
                 @Override public void run() {
                     Intent i2 = new Intent(SubjectsActivity.this, ChaptersActivity.class);
                     i2.putExtra("subject", su.id);

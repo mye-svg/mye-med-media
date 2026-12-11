@@ -43,7 +43,7 @@ public class LibraryActivity extends BaseActivity {
                 if (withPdf == 0) continue;
                 TextView t = new TextView(this);
                 t.setText((Lang.isArabic(this) && su.nameAr != null && su.nameAr.length() > 0 ? su.nameAr : su.nameEn)
-                        + "\n" + withPdf + " " + S.t(this, "جزء متاح", "parts available"));
+                        + "\n" + S.n(this, withPdf) + " " + S.t(this, "جزء متاح", "parts available"));
                 t.setTextSize(15);
                 t.setTextColor(Theme.text(this));
                 t.setLineSpacing(0, 1.35f);

@@ -38,7 +38,7 @@ public class MindMapActivity extends BaseActivity {
                 final Repo.Subject su = sec.subjects.get(j);
                 TextView t = new TextView(this);
                 t.setText((Lang.isArabic(this) && su.nameAr != null && su.nameAr.length() > 0 ? su.nameAr : su.nameEn)
-                        + "\n" + su.chapters + " " + S.t(this, "فصل · ", "chapters · ") + su.parts + " " + S.t(this, "جزء", "parts"));
+                        + "\n" + S.n(this, su.chapters) + " " + S.t(this, "فصل · ", "chapters · ") + S.n(this, su.parts) + " " + S.t(this, "جزء", "parts"));
                 t.setTextSize(15);
                 t.setTextColor(Theme.text(this));
                 t.setLineSpacing(0, 1.35f);
@@ -83,7 +83,7 @@ public class MindMapActivity extends BaseActivity {
             kids.setVisibility(View.GONE);
 
             final TextView head = new TextView(this);
-            head.setText("└ " + (i + 1) + " · " + ch.nameEn + "  (" + ch.parts.size() + ")");
+            head.setText("└ " + S.n(this, i + 1) + " · " + ch.nameEn + "  (" + S.n(this, ch.parts.size()) + ")");
             head.setTextSize(15);
             head.setTextColor(Theme.text(this));
             head.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));

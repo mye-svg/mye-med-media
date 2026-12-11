@@ -49,7 +49,7 @@ public class PlanActivity extends BaseActivity {
                 final Repo.Subject su = sec.subjects.get(j);
                 if (su.parts == 0) continue;
                 TextView t = row((Lang.isArabic(this) && su.nameAr != null && su.nameAr.length() > 0 ? su.nameAr : su.nameEn)
-                        + "\n" + su.parts + " " + S.t(this, "جزء", "parts"));
+                        + "\n" + S.n(this, su.parts) + " " + S.t(this, "جزء", "parts"));
                 t.setOnClickListener(new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         Intent i = new Intent(PlanActivity.this, PlanActivity.class);
@@ -69,7 +69,7 @@ public class PlanActivity extends BaseActivity {
         int[] opts = {7, 14, 21, 30, 45, 60};
         for (int i = 0; i < opts.length; i++) {
             final int d = opts[i];
-            TextView t = row(d + " " + S.t(this, "يوم", "days"));
+            TextView t = row(S.n(this, d) + " " + S.t(this, "يوم", "days"));
             t.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     Intent i = new Intent(PlanActivity.this, PlanActivity.class);
@@ -94,7 +94,7 @@ public class PlanActivity extends BaseActivity {
                 chaps.add(chs.get(i).num);
             }
         }
-        Ui.header(this, name, days + " " + S.t(this, "يوم · ", "days · ") + parts.size() + " " + S.t(this, "جزء", "parts"), true);
+        Ui.header(this, name, S.n(this, days) + " " + S.t(this, "يوم · ", "days · ") + S.n(this, parts.size()) + " " + S.t(this, "جزء", "parts"), true);
         if (parts.isEmpty()) {
             host.addView(row(S.t(this, "مفيش أجزاء لهذه المادة.", "This subject has no parts.")));
             return;
@@ -104,7 +104,7 @@ public class PlanActivity extends BaseActivity {
         int idx = 0;
         for (int d = 1; d <= days && idx < parts.size(); d++) {
             TextView head = new TextView(this);
-            head.setText(S.t(this, "يوم ", "Day ") + d + "  ·  " + Math.min(perDay, parts.size() - idx) + " " + S.t(this, "جزء", "parts"));
+            head.setText(S.t(this, "يوم ", "Day ") + S.n(this, d) + "  ·  " + S.n(this, Math.min(perDay, parts.size() - idx)) + " " + S.t(this, "جزء", "parts"));
             head.setTextColor(Theme.accent(this));
             head.setTextSize(11);
             head.setTypeface(Theme.display(this));

@@ -32,7 +32,7 @@ public class EpisodeActivity extends BaseActivity {
         }
         int count = arr == null ? 0 : arr.length();
         Ui.header(this, series == null ? "" : series,
-                count + S.t(this, " حلقة", " episodes"), true);
+                S.n(this, count) + S.t(this, " حلقة", " episodes"), true);
         for (int i = 0; i < count; i++) {
             JSONObject o = arr.optJSONObject(i);
             if (o == null) continue;

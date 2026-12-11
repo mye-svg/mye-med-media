@@ -32,7 +32,7 @@ public class FavoritesActivity extends BaseActivity {
         host.removeAllViews();
         List<Fav.Item> items = Fav.all(this);
         Ui.header(this, S.t(this, "المفضلة", "Saved"),
-                items.size() + " " + S.t(this, "عنصر محفوظ", "saved"), true);
+                S.n(this, items.size()) + " " + S.t(this, "عنصر محفوظ", "saved"), true);
         if (items.isEmpty()) {
             TextView t = new TextView(this);
             t.setText(S.t(this,

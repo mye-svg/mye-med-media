@@ -78,7 +78,7 @@ public class QuranActivity extends BaseActivity {
             if (query.length() > 0 && !hay.contains(query)) continue;
             TextView t = new TextView(this);
             t.setText(s.ar + "\n" + s.n + " · " + ("Meccan".equals(s.type) ? S.t(this, "مكية", "Meccan") : S.t(this, "مدنية", "Medinan"))
-                    + " · " + s.ayahs.size() + " " + S.t(this, "آية", "ayahs"));
+                    + " · " + S.n(this, s.ayahs.size()) + " " + S.t(this, "آية", "ayahs"));
             t.setTextSize(16);
             t.setTextColor(Theme.text(this));
             t.setLineSpacing(0, 1.4f);

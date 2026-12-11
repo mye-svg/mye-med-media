@@ -21,7 +21,7 @@ public class QiraatActivity extends BaseActivity {
         host = (LinearLayout) findViewById(R.id.host);
 
         List<QuranRepo.Reciter> recs = QuranRepo.get(this).reciters();
-        Ui.header(this, S.t(this, "القراءات", "Reciters"), recs.size() + " " + S.t(this, "قارئ · كل السور", "reciters · every surah"), true);
+        Ui.header(this, S.t(this, "القراءات", "Reciters"), S.n(this, recs.size()) + " " + S.t(this, "قارئ · كل السور", "reciters · every surah"), true);
         for (int i = 0; i < recs.size(); i++) {
             final QuranRepo.Reciter r = recs.get(i);
             TextView t = new TextView(this);

@@ -51,10 +51,10 @@ public class SettingsActivity extends BaseActivity {
         }
 
         head(S.t(this, "البيانات", "Data"));
-        row(S.t(this, "تابع من حيث توقفت", "Continue reading"), Recent.count(this) + " " + S.t(this, "عنصر", "items"), new Runnable() {
+        row(S.t(this, "تابع من حيث توقفت", "Continue reading"), S.n(this, Recent.count(this)) + " " + S.t(this, "عنصر", "items"), new Runnable() {
             @Override public void run() { Recent.clear(SettingsActivity.this); build(); }
         });
-        row(S.t(this, "المفضلة", "Saved items"), Fav.all(this).size() + " " + S.t(this, "عنصر", "items"), new Runnable() {
+        row(S.t(this, "المفضلة", "Saved items"), S.n(this, Fav.all(this).size()) + " " + S.t(this, "عنصر", "items"), new Runnable() {
             @Override public void run() { Fav.clear(SettingsActivity.this); build(); }
         });
         row(S.t(this, "مسح الكاش (الـPDF والصور)", "Clear cache (PDF and images)"), size(cacheSize()), new Runnable() {

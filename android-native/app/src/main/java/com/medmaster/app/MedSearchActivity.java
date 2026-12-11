@@ -61,7 +61,7 @@ public class MedSearchActivity extends BaseActivity {
         repo.withIndex(new Repo.Ready() {
             @Override public void onReady() {
                 if (index != null) {
-                    status.setText(index.size() + " " + S.t(MedSearchActivity.this, "سؤال في الفهرس", "questions indexed"));
+                    status.setText(S.n(MedSearchActivity.this, index.size()) + " " + S.t(MedSearchActivity.this, "سؤال في الفهرس", "questions indexed"));
                     return;
                 }
                 new Thread(new Runnable() {
@@ -94,7 +94,7 @@ public class MedSearchActivity extends BaseActivity {
                         index = built;
                         runOnUiThread(new Runnable() {
                             @Override public void run() {
-                                status.setText(built.size() + " " + S.t(MedSearchActivity.this, "سؤال في الفهرس", "questions indexed"));
+                                status.setText(S.n(MedSearchActivity.this, built.size()) + " " + S.t(MedSearchActivity.this, "سؤال في الفهرس", "questions indexed"));
                             }
                         });
                     }

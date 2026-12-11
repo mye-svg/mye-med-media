@@ -38,7 +38,7 @@ public class HadithActivity extends BaseActivity {
             Ui.header(this, S.t(this, "الحديث", "Hadith"), S.t(this, "كتابان · أوفلاين", "two books · offline"), true);
             for (int i = 0; i < QuranRepo.BOOKS.length; i++) {
                 final QuranRepo.Book b = repo.book(QuranRepo.BOOKS[i]);
-                TextView t = row(b.title + "\n" + b.hadiths.size() + " " + S.t(this, "حديث · ", "hadiths · ") + b.chapters.size() + " " + S.t(this, "باب", "chapters"));
+                TextView t = row(b.title + "\n" + S.n(this, b.hadiths.size()) + " " + S.t(this, "حديث · ", "hadiths · ") + S.n(this, b.chapters.size()) + " " + S.t(this, "باب", "chapters"));
                 t.setOnClickListener(new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         Intent i = new Intent(HadithActivity.this, HadithActivity.class);
@@ -52,7 +52,7 @@ public class HadithActivity extends BaseActivity {
         }
 
         final QuranRepo.Book b = repo.book(book);
-        Ui.header(this, b.title, b.hadiths.size() + " " + S.t(this, "حديث", "hadiths"), true);
+        Ui.header(this, b.title, S.n(this, b.hadiths.size()) + " " + S.t(this, "حديث", "hadiths"), true);
 
         EditText box = new EditText(this);
         box.setHint(S.t(this, "ابحث في نص الأحاديث", "Search the hadith text"));

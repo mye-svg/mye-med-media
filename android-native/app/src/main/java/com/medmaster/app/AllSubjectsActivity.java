@@ -41,7 +41,7 @@ public class AllSubjectsActivity extends BaseActivity {
                     for (int j = 0; j < sec.subjects.size(); j++) {
                         final Repo.Subject su = sec.subjects.get(j);
                         if (su == null || !seen.add(su.id)) continue;
-                        rows.add(new RowAdapter.Row(su.nameAr, su.nameEn, su.parts + " " + getString(R.string.badge_part), new Runnable() {
+                        rows.add(new RowAdapter.Row(su.nameAr, su.nameEn, S.n(this, su.parts) + " " + getString(R.string.badge_part), new Runnable() {
                             @Override public void run() {
                                 Intent i2 = new Intent(AllSubjectsActivity.this, ChaptersActivity.class);
                                 i2.putExtra("subject", su.id);

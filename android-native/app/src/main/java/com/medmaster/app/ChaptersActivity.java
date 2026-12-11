@@ -37,7 +37,7 @@ public class ChaptersActivity extends BaseActivity {
                 List<RowAdapter.Row> rows = new ArrayList<RowAdapter.Row>();
                 for (int i = 0; i < chs.size(); i++) {
                     final Repo.Chapter ch = chs.get(i);
-                    rows.add(new RowAdapter.Row(ch.nameEn, getString(R.string.chapter_n, ch.num), ch.parts.size() + " " + getString(R.string.badge_part), new Runnable() {
+                    rows.add(new RowAdapter.Row(ch.nameEn, getString(R.string.chapter_n, S.n(this, ch.num)), S.n(this, ch.parts.size()) + " " + getString(R.string.badge_part), new Runnable() {
                         @Override public void run() {
                             Intent i2 = new Intent(ChaptersActivity.this, PartsActivity.class);
                             i2.putExtra("subject", subjectId);
