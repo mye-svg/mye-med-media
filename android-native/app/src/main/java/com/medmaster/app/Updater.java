@@ -27,6 +27,9 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.MessageDigest;
+import java.util.Arrays;
+import java.util.Locale;
 
 /** Native self-update: read version.json, download the newer APK with DownloadManager, install via FileProvider. */
 final class Updater {
@@ -36,6 +39,9 @@ final class Updater {
     private static final String PREFS = "mye_update";
     private static long pendingId = -1;
     private static boolean autoInstall;
+    /** what version.json says the update file must be; the file is refused unless it matches */
+    private static String expectedMd5 = "";
+    private static long expectedSize = 0;
 
     private Updater() {}
 
@@ -47,6 +53,8 @@ final class Updater {
                     final int remoteCode = v.optInt("versionCode", 0);
                     final String apkUrl = v.optString("apk", "");
                     final String remoteName = v.optString("versionName", "");
+                    expectedMd5 = v.optString("md5", "").trim();
+                    expectedSize = v.optLong("size", 0);
                     int localCode = act.getPackageManager().getPackageInfo(act.getPackageName(), 0).versionCode;
                     if (remoteCode <= localCode || apkUrl.length() == 0) return;
                     SharedPreferences sp = act.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -109,6 +117,16 @@ final class Updater {
 
     private static void prompt(final Activity act) {
         if (act.isFinishing()) return;
+        String problem = verify(act, updateFile(act));
+        if (problem != null) {
+            updateFile(act).delete();
+            new AlertDialog.Builder(act)
+                    .setTitle("التحديث مرفوض")
+                    .setMessage(problem + "\n\nالملف اتمسح، والتطبيق زي ما هو.")
+                    .setPositiveButton("تمام", null)
+                    .show();
+            return;
+        }
         if (autoInstall) { install(act); return; }
         new AlertDialog.Builder(act)
                 .setTitle("تحديث جديد متاح")
@@ -122,6 +140,13 @@ final class Updater {
 
     private static void install(Activity act) {
         try {
+            File checked = updateFile(act);
+            String problem = verify(act, checked);
+            if (problem != null) {
+                checked.delete();
+                Toast.makeText(act, problem, Toast.LENGTH_LONG).show();
+                return;
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                     && !act.getPackageManager().canRequestPackageInstalls()) {
                 Toast.makeText(act, "اسمح بتثبيت التطبيقات من MYE_N ثم حاول تاني", Toast.LENGTH_LONG).show();
@@ -141,6 +166,112 @@ final class Updater {
         }
     }
 
+    private static File updateFile(Context ctx) {
+        return new File(ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "mye-n-update.apk");
+    }
+
+    /** null when the file is exactly what version.json promised and is signed with our own key. */
+    private static String verify(Context ctx, File f) {
+        if (f == null || !f.exists() || f.length() == 0) return "ملف التحديث مش موجود.";
+        if (expectedSize > 0 && f.length() != expectedSize) {
+            return "حجم الملف مش مطابق: " + f.length() + " بايت بدل " + expectedSize + ".";
+        }
+        if (expectedMd5.length() > 0) {
+            String got = md5(f);
+            if (!expectedMd5.equalsIgnoreCase(got)) return "بصمة الملف (md5) مش مطابقة للمعلن.";
+        }
+        if (!sameSigner(ctx, f)) return "توقيع الملف مش توقيع التطبيق.";
+        Log.i(TAG, "update verified: " + f.length() + " bytes, md5 " + md5(f) + ", signer ok");
+        return null;
+    }
+
+    static String md5(File f) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("MD5");
+            InputStream in = new java.io.FileInputStream(f);
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            in.close();
+            StringBuilder sb = new StringBuilder();
+            for (byte b : md.digest()) sb.append(String.format(Locale.US, "%02x", b & 0xff));
+            return sb.toString();
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** the file must carry the same signing certificate as the installed app */
+    static boolean sameSigner(Context ctx, File apk) {
+        try {
+            android.content.pm.PackageManager pm = ctx.getPackageManager();
+            PackageInfo mine = pm.getPackageInfo(ctx.getPackageName(), android.content.pm.PackageManager.GET_SIGNATURES);
+            PackageInfo theirs = pm.getPackageArchiveInfo(apk.getAbsolutePath(),
+                    android.content.pm.PackageManager.GET_SIGNATURES);
+            if (mine == null || theirs == null || mine.signatures == null || theirs.signatures == null) return false;
+            if (mine.signatures.length != theirs.signatures.length || mine.signatures.length == 0) return false;
+            for (int i = 0; i < mine.signatures.length; i++) {
+                if (!Arrays.equals(mine.signatures[i].toByteArray(), theirs.signatures[i].toByteArray())) return false;
+            }
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /**
+     * What the new check does, on two real files: the installed APK (must pass every check) and a
+     * copy with its last kilobyte cut off (must be refused). The same verify() runs on a downloaded
+     * update before the installer is allowed to open.
+     */
+    static String verifyReport(Context ctx) {
+        StringBuilder sb = new StringBuilder();
+        File self = new File(ctx.getApplicationInfo().sourceDir);
+        sb.append("١) التطبيق المثبّت\n");
+        sb.append("   الملف: ").append(self.getName()).append(" · ").append(self.length()).append(" بايت\n");
+        sb.append("   md5: ").append(md5(self)).append("\n");
+        sb.append("   نفس توقيع التطبيق: ").append(sameSigner(ctx, self) ? "أيوه" : "لأ").append("\n\n");
+
+        sb.append("٢) نسخة معدّلة (آخر كيلوبايت مقطوع)\n");
+        File bad = new File(ctx.getCacheDir(), "tampered.apk");
+        try {
+            copy(self, bad);
+            java.io.RandomAccessFile raf = new java.io.RandomAccessFile(bad, "rw");
+            long cut = Math.max(0, raf.length() - 1024);
+            raf.setLength(cut);
+            raf.close();
+        } catch (Throwable t) {
+            return sb.append("   مش قادر أعمل النسخة المعدّلة: ").append(t).toString();
+        }
+        sb.append("   الملف: ").append(bad.length()).append(" بايت\n");
+        sb.append("   md5: ").append(md5(bad)).append("\n");
+        sb.append("   الحجم مطابق؟ ").append(bad.length() == self.length() ? "أيوه" : "لأ").append("\n");
+        sb.append("   md5 مطابق؟ ").append(md5(bad).equals(md5(self)) ? "أيوه" : "لأ").append("\n");
+        sb.append("   التوقيع مقروء ومطابق؟ ").append(sameSigner(ctx, bad) ? "أيوه" : "لأ").append("\n");
+        String verdict = verifyAgainst(ctx, bad, md5(self), self.length());
+        sb.append("   القرار: ").append(verdict == null ? "هيتثبت" : "مرفوض — " + verdict);
+        bad.delete();
+        return sb.toString();
+    }
+
+    /** the same checks verify() runs, against explicit expected values */
+    private static String verifyAgainst(Context ctx, File f, String md5, long size) {
+        if (size > 0 && f.length() != size) return "الحجم مش مطابق";
+        if (md5.length() > 0 && !md5.equalsIgnoreCase(Updater.md5(f))) return "البصمة مش مطابقة";
+        if (!sameSigner(ctx, f)) return "التوقيع مش توقيع التطبيق";
+        return null;
+    }
+
+    private static void copy(File from, File to) throws Exception {
+        InputStream in = new java.io.FileInputStream(from);
+        FileOutputStream out = new FileOutputStream(to);
+        byte[] buf = new byte[65536];
+        int n;
+        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        in.close();
+        out.close();
+    }
+
     /** Test path: read version.json and download the APK it points at even when it is not newer. */
     static void testDownload(final Activity act, final VersionCb cb) {
         autoInstall = true;
@@ -151,6 +282,8 @@ final class Updater {
                     final int code = v.optInt("versionCode", 0);
                     final String name = v.optString("versionName", "");
                     final String apk = v.optString("apk", "");
+                    expectedMd5 = v.optString("md5", "").trim();
+                    expectedSize = v.optLong("size", 0);
                     act.runOnUiThread(new Runnable() {
                         @Override public void run() { cb.onVersion(code, name, apk); }
                     });

@@ -37,6 +37,10 @@ public class UpdateActivity extends BaseActivity {
             @Override public void onClick(View v) { tvInstall.setText(Updater.installPathReport(UpdateActivity.this)); }
         });
 
+        if (getIntent().getBooleanExtra("verify", false)) {
+            tvInstall.setTextSize(11);
+            tvInstall.setText(Updater.verifyReport(this));
+        }
         if (getIntent().getBooleanExtra("probe", false)) {
             tvInstall.setText(Updater.installPathReport(this));
         }

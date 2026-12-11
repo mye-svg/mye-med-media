@@ -488,6 +488,12 @@ adb shell am start -W -n com.medmaster.app/.MainActivity --es screen windows
 sleep 7
 ui_tap_first_clickable
 sleep 30
+# the update file check: the installed APK passes, a tampered copy is refused
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen update --ez verify true >/dev/null 2>&1 || true
+sleep 6
+shot "98-update-verify.png"
+smoke 98-update-verify
+
 shot "97-windows-download.png"
 adb shell ls -l /sdcard/Download > "$OUT/97-windows-files.txt" 2>&1 || true
 adb shell dumpsys download > "$OUT/97-windows-downloadmgr.txt" 2>&1 || true
