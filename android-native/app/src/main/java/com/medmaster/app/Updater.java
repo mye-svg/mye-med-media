@@ -279,6 +279,8 @@ final class Updater {
      */
     static String verifyReport(Context ctx) {
         StringBuilder sb = new StringBuilder();
+        sb.append("0) توقيع المانيفست (المفتاح المبني في التطبيق)\n");
+        sb.append("   الاختبار الذاتي: ").append(Trust.selfTest()).append("\n\n");
         File self = new File(ctx.getApplicationInfo().sourceDir);
         sb.append("1) التطبيق المثبّت\n");
         sb.append("   الملف: ").append(self.getName()).append(" · ").append(self.length()).append(" بايت\n");

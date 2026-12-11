@@ -27,7 +27,19 @@ final class Trust {
             + "vuo1J4NWchbwYW1+IrGLZs+rJl4XOWo6kqj68beAxxHwQNYep+9nCOLRocXHcbyFKa447JbgNovj"
             + "GbjzZ4KFsvvLGktPGtiDliVNAgMBAAE=";
 
+    /** a fixed payload and its real signature, so the app can prove the check works on the phone */
+    private static final String TEST_PAYLOAD = "mye-n-trust-test-v1";
+    private static final String TEST_SIG = "DANlUKyUJo0FfxmCBro65kWxZ+QW/gW1BvbL3YEqaM92rx+JYUkqAWh7TTa2Hq+drku91tfrFhankSwxuIDxZjSYvhFtXocTW2lAmIidSDlgMalj9QjJeZ9fjxQHNk1RX02B2wvFYajACzGTl/sQFYy3F3pq/cBqt5OdckB6t6EOsIa58B59b25ckaBTripWR3oR9A+AfP0NdB+6uRRj1wI8d0eSYydfn1UzdeiaWm8jzo2dIu7ASe7Cbhsp04h8YxnBNXJ7om3D2Ebw83tQKznBBsuSWcmWKg8Vo0YImWg1P6Mye2lXOZUCqWNv0PuxohZrZ3sNDbYJmFyGuNEnr/jZv0j4sMLutJF7MjR382TnuuHmmUXixnRKfQmwVH1n+0hvSJkc/PyyaVUHvqqsRYgELTloer+PypsBxbXisqOJcuei5lIIzqqLHXJUD0xcao5A4J/8SN4t1H0JhjTkRQn38JitLX29ius1UHiunYg1hgfxnMjV0cjIT1ZxfQKB";
+
     private Trust() { }
+
+    /** "ok" when the built-in vector verifies and a tampered copy does not; used by the update screen */
+    static String selfTest() {
+        boolean good = signed(TEST_PAYLOAD.getBytes(java.nio.charset.Charset.forName("UTF-8")), TEST_SIG);
+        boolean bad = signed((TEST_PAYLOAD + "x").getBytes(java.nio.charset.Charset.forName("UTF-8")), TEST_SIG);
+        if (good && !bad) return "ok";
+        return "فشل: التوقيع السليم " + (good ? "اتقبل" : "اترفض") + " والمعدّل " + (bad ? "اتقبل" : "اترفض");
+    }
 
     /** true only when sigBase64 is a real signature of payload made with our key */
     static boolean signed(byte[] payload, String sigBase64) {
