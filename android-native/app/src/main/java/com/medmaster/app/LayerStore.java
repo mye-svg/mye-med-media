@@ -334,6 +334,9 @@ final class LayerStore {
             int slash = p.lastIndexOf('/');
             if (slash >= 0) names.add(p.substring(slash + 1));
         }
+        // the copy of the manifest the viewer itself reads, plus the data files beside the layers:
+        // prune must not delete them right after the download wrote them
+        names.add("manifest.json");
         for (int i = 0; i < COMPANIONS.length; i++) names.add(COMPANIONS[i]);
         boolean removed = false;
         File[] kids = dir.listFiles();
