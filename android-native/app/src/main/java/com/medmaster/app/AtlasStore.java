@@ -116,7 +116,9 @@ final class AtlasStore {
 
     private static long dirSize(File f) {
         if (f == null || !f.exists()) return 0;
-        if (f.isFile()) return f.getName().startsWith(".") ? 0 : f.length();
+        // a half-written ".part" is not a downloaded file: counting it would make the size on the
+        // phone disagree with the size the download promised
+        if (f.isFile()) return (f.getName().startsWith(".") || f.getName().endsWith(".part")) ? 0 : f.length();
         File[] kids = f.listFiles();
         long n = 0;
         if (kids != null) for (int i = 0; i < kids.length; i++) n += dirSize(kids[i]);

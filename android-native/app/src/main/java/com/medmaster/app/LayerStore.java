@@ -295,7 +295,9 @@ final class LayerStore {
     /** bytes actually downloaded: bookkeeping files (.total, .gen, .complete) do not count */
     private static long size(File f) {
         if (f == null || !f.exists()) return 0;
-        if (f.isFile()) return f.getName().startsWith(".") ? 0 : f.length();
+        // a half-written ".part" is not a downloaded file: counting it would make the size on the
+        // phone disagree with the size the download promised
+        if (f.isFile()) return (f.getName().startsWith(".") || f.getName().endsWith(".part")) ? 0 : f.length();
         long n = 0;
         File[] kids = f.listFiles();
         if (kids != null) for (int i = 0; i < kids.length; i++) n += size(kids[i]);
