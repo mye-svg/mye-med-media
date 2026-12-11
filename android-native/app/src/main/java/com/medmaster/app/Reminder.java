@@ -79,7 +79,7 @@ final class Reminder {
                     : new Notification.Builder(c);
             b.setSmallIcon(R.mipmap.ic_launcher)
                     .setContentTitle(S.t(c, "وقت المذاكرة", "Study time"))
-                    .setContentText(S.t(c, "٢٥ دقيقة تركيز، وبعدها راحة.", "25 minutes of focus, then a break."))
+                    .setContentText(S.t(c, "25 دقيقة تركيز، وبعدها راحة.", "25 minutes of focus, then a break."))
                     .setContentIntent(pi)
                     .setAutoCancel(true);
             nm.notify(4103, b.build());
