@@ -25,7 +25,7 @@ public class ShareActivity extends BaseActivity {
                 "If the app helps you, send it to a classmate. The message is ready with the link and opens WhatsApp or any other app on the phone.")));
 
         final String body = S.t(this,
-                "جرب MYE_N — تطبيق منهج طب بيشتغل أوفلاين: المواد والأجزاء، بنك أسئلة، أدوية، تشريح 3D، قرآن وتجويد، وحاسبات طبية.\n" + LINK,
+                "جرب \u2066MYE_N\u2069 — تطبيق منهج طب بيشتغل أوفلاين: المواد والأجزاء، بنك أسئلة، أدوية، تشريح 3D، قرآن وتجويد، وحاسبات طبية.\n" + LINK,
                 "Try MYE_N, an offline med-school app: subjects and parts, a question bank, drugs, 3D anatomy, Quran and tajweed, and medical calculators.\n" + LINK);
 
         host.addView(Blocks.h2(this, S.t(this, "نص الرسالة", "The message")));
