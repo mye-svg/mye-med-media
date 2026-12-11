@@ -435,7 +435,7 @@ for m in lessons sakina prophets drama; do
   fi
   shot "95-catalog-$m-open.png"
   if [ "$m" = drama ]; then
-    adb shell input tap "$((w * 50 / 100))" "$((h * 32 / 100))"
+    adb shell input tap "$((w * 50 / 100))" "$((h * 50 / 100))"
     sleep 16
     shot "95-catalog-drama-play.png"
   fi
@@ -455,7 +455,11 @@ adb emu geo fix 30.9300 31.1300 || true
 sleep 6
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen qibla
-sleep 14
+sleep 5
+adb shell cmd location providers set-test-provider-location gps --location 31.1300,30.9300 || true
+adb shell cmd location providers set-test-provider-location fused --location 31.1300,30.9300 || true
+adb emu geo fix 30.9300 31.1300 || true
+sleep 10
 shot "96-qibla.png"
 adb shell dumpsys location > "$OUT/96-qibla-location.txt" || true
 

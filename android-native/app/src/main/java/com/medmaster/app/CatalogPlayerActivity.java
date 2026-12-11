@@ -83,10 +83,16 @@ public class CatalogPlayerActivity extends BaseActivity {
                 int vw = mp.getVideoWidth();
                 int vh = mp.getVideoHeight();
                 if (vw > 0 && vh > 0) {
-                    int w = getResources().getDisplayMetrics().widthPixels;
-                    int h = Math.max(Ui.dp(CatalogPlayerActivity.this, 180),
-                            (int) ((float) w * vh / vw));
-                    stage.getLayoutParams().height = h;
+                    int screenW = getResources().getDisplayMetrics().widthPixels;
+                    int maxH = (int) (getResources().getDisplayMetrics().heightPixels * 0.58f);
+                    int w = screenW;
+                    int h = (int) ((float) w * vh / vw);
+                    if (h > maxH) {
+                        h = maxH;
+                        w = (int) ((float) h * vw / vh);
+                    }
+                    stage.getLayoutParams().width = w;
+                    stage.getLayoutParams().height = Math.max(Ui.dp(CatalogPlayerActivity.this, 180), h);
                     stage.requestLayout();
                 }
                 player.start();
