@@ -17,6 +17,8 @@ import java.util.Locale;
  */
 public class AtlasActivity extends BaseActivity {
 
+    private boolean askedTotal;
+
     private LinearLayout host;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
@@ -34,7 +36,7 @@ public class AtlasActivity extends BaseActivity {
 
         TextView note = new TextView(this);
         note.setText(S.t(this,
-                "النسخة الخفيفة من الأطلسين حوالي 69 ميجا (36 + 32). التنزيل بيحصل مرة واحدة وبيتحفظ على الجهاز، وبعدها بيفتح من غير إنترنت. الطبقات الثقيلة وشرائح الأشعة مش موجودة في النسخة دي.",
+                "التنزيل بيحصل مرة واحدة وبيتحفظ على الجهاز، وبعدها بيفتح من غير إنترنت. الحجم بيتحسب من ملف الأطلس نفسه. الطبقات الثقيلة وشرائح الأشعة مش موجودة في النسخة دي.",
                 "The light copy of both atlases is about 69 MB (36 + 32). It downloads once, stays on the phone and opens without a connection. Heavy layers and scan slices are not included."));
         note.setTextColor(Theme.faint(this));
         note.setTextSize(12);
@@ -72,9 +74,14 @@ public class AtlasActivity extends BaseActivity {
 
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
+            long total = AtlasStore.total(this, a);
             String dlLabel = ready
                     ? S.t(this, "إعادة التنزيل", "Download again")
-                    : S.t(this, "تنزيل — ", "Download — ") + a.liteMb + S.t(this, " ميجا", " MB");
+                    : onDisk > 0
+                        ? S.t(this, "كمّل التنزيل", "Continue the download")
+                        : total > 0
+                            ? S.t(this, "تنزيل — ", "Download — ") + amount(total)
+                            : S.t(this, "تنزيل", "Download");
             TextView download = btn(dlLabel, !ready);
             TextView open = btn(S.t(this, "افتح", "Open"), ready);
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
@@ -99,7 +106,26 @@ public class AtlasActivity extends BaseActivity {
             row.addView(download);
             row.addView(open);
             card.addView(row);
+
+            final TextView why = new TextView(this);
+            why.setTextSize(11);
+            why.setTextColor(Theme.faint(this));
+            why.setPadding(0, Ui.dp(this, 6), 0, 0);
+            why.setText(ready ? "" : S.t(this, "زر «افتح» بيتفتح بعد ما التنزيل يخلص",
+                    "«Open» unlocks when the download finishes"));
+            card.addView(why);
             host.addView(card);
+        }
+
+        if (!askedTotal) {
+            askedTotal = true;
+            for (int i = 0; i < AtlasStore.all().length; i++) {
+                final AtlasStore.Atlas a = AtlasStore.all()[i];
+                if (AtlasStore.total(this, a) != 0) continue;
+                AtlasStore.fetchTotal(this, a, new Runnable() {
+                    @Override public void run() { ui.post(new Runnable() { @Override public void run() { build(); } }); }
+                });
+            }
         }
 
         TextView explorer = btn(S.t(this, "مستكشف الصور — أوفلاين", "Picture explorer — offline"), false);
@@ -110,9 +136,24 @@ public class AtlasActivity extends BaseActivity {
     }
 
     private String stateText(AtlasStore.Atlas a, boolean ready, long onDisk) {
-        if (ready) return S.t(this, "جاهز على الجهاز · ", "on the phone · ") + mb(onDisk);
-        if (onDisk > 0) return S.t(this, "تنزيل غير مكتمل · ", "partial · ") + mb(onDisk);
-        return S.t(this, "مش منزّل — التنزيل مرة واحدة بس", "not downloaded — one download only");
+        long total = AtlasStore.total(this, a);
+        if (ready) return S.t(this, "جاهز على الجهاز · ", "on the phone · ") + amount(onDisk);
+        if (onDisk > 0) {
+            if (total > onDisk) {
+                int pct = (int) (onDisk * 100 / total);
+                return amount(onDisk) + S.t(this, " من ", " of ") + amount(total) + " (" + pct + "%)";
+            }
+            return amount(onDisk) + S.t(this, " منزّل — التنزيل لسه ما خلصش", " downloaded — the download is not finished");
+        }
+        return total > 0
+                ? S.t(this, "مش منزّل — التنزيل مرة واحدة، ", "not downloaded — one download, ") + amount(total)
+                : S.t(this, "مش منزّل — التنزيل مرة واحدة بس", "not downloaded — one download only");
+    }
+
+    /** "0.8 ميجا" in Arabic, "0.8 MB" in English */
+    private String amount(long bytes) {
+        String n = String.format(Locale.US, bytes >= 10485760L ? "%.0f" : "%.1f", bytes / 1048576.0);
+        return n + S.t(this, " ميجا", " MB");
     }
 
     private void start(final AtlasStore.Atlas a, final TextView state) {
@@ -124,7 +165,8 @@ public class AtlasActivity extends BaseActivity {
                         ui.post(new Runnable() {
                             @Override public void run() {
                                 int pct = total <= 0 ? 0 : (int) (done * 100 / total);
-                                state.setText(mb(done) + S.t(AtlasActivity.this, " من ", " of ") + mb(total) + "  ·  " + pct + "%");
+                                state.setText(amount(done) + S.t(AtlasActivity.this, " من ", " of ") + amount(total)
+                                        + " (" + pct + "%)");
                             }
                         });
                     }

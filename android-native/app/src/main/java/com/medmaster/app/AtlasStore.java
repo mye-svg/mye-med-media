@@ -68,6 +68,45 @@ final class AtlasStore {
         return new File(dir(c, a), ".complete").isFile() && new File(dir(c, a), "index.html").isFile();
     }
 
+    /** the size the manifest promised, remembered from the last time it was read */
+    static long total(Context c, Atlas a) {
+        File f = new File(dir(c, a), ".total");
+        if (!f.isFile()) return 0;
+        try {
+            java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f));
+            String line = r.readLine();
+            r.close();
+            return Long.parseLong(line.trim());
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    static void saveTotal(Context c, Atlas a, long bytes) {
+        try {
+            File d = dir(c, a);
+            d.mkdirs();
+            java.io.FileWriter w = new java.io.FileWriter(new File(d, ".total"));
+            w.write(Long.toString(bytes));
+            w.close();
+        } catch (Throwable ignored) { }
+    }
+
+    /** read the manifest once so the screen can say "0.8 of 36 MB" without hard-coded numbers */
+    static void fetchTotal(final Context c, final Atlas a, final Runnable then) {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    List<Entry> files = plan(a);
+                    long total = 0;
+                    for (int i = 0; i < files.size(); i++) total += files.get(i).size;
+                    if (total > 0) saveTotal(c, a, total);
+                } catch (Throwable ignored) { }
+                if (then != null) then.run();
+            }
+        }, "mye-atlas-total").start();
+    }
+
     static long sizeOnDisk(Context c, Atlas a) {
         return dirSize(dir(c, a));
     }
@@ -163,6 +202,7 @@ final class AtlasStore {
             if (marker.exists() && !marker.delete()) throw new java.io.IOException("Cannot reset download status");
             long total = 0;
             for (int i = 0; i < files.size(); i++) total += files.get(i).size;
+            if (total > 0) saveTotal(ctx, a, total);
             long done = 0;
             for (int i = 0; i < files.size(); i++) {
                 Entry e = files.get(i);
