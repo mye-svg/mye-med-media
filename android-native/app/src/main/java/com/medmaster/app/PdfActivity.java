@@ -33,6 +33,7 @@ public class PdfActivity extends BaseActivity {
 
     private static final String TAG = "MYE_PDF";
     public static final String FILE = "file";
+    public static final String URL = "url";
     private static final String LIB_BASE = "https://mye-med.pages.dev/packs/library/";
 
     private final ExecutorService bg = Executors.newSingleThreadExecutor();
@@ -73,6 +74,31 @@ public class PdfActivity extends BaseActivity {
             File lf = new File(localPath);
             if (lf.exists()) { openFile(lf); return; }
             msg.setText(R.string.pdf_missing);
+            return;
+        }
+
+        final String remote = getIntent().getStringExtra(URL);
+        if (remote != null && !remote.isEmpty()) {
+            bg.execute(new Runnable() {
+                @Override public void run() {
+                    File file = null;
+                    String error = null;
+                    try {
+                        file = remoteFile(remote);
+                    } catch (Throwable t) {
+                        Log.w(TAG, "download failed: " + t);
+                        error = getString(R.string.pdf_failed) + "\n" + t;
+                    }
+                    final File f = file;
+                    final String e = error;
+                    runOnUiThread(new Runnable() {
+                        @Override public void run() {
+                            if (f == null) { msg.setText(e); return; }
+                            openFile(f);
+                        }
+                    });
+                }
+            });
             return;
         }
 
@@ -136,6 +162,26 @@ public class PdfActivity extends BaseActivity {
             Log.w(TAG, "open failed: " + t);
             msg.setText(getString(R.string.pdf_failed) + "\n" + t);
         }
+    }
+
+    private File remoteFile(String url) throws Exception {
+        File dir = new File(getCacheDir(), "remote");
+        if (!dir.exists()) dir.mkdirs();
+        File out = new File(dir, "pdf-" + Math.abs(url.hashCode()) + ".pdf");
+        if (out.exists() && out.length() > 1024) return out;
+        Log.i(TAG, "download " + url);
+        HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
+        con.setConnectTimeout(20000);
+        con.setReadTimeout(60000);
+        InputStream in = con.getInputStream();
+        FileOutputStream o = new FileOutputStream(out);
+        byte[] buf = new byte[65536];
+        int n;
+        while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
+        o.close();
+        in.close();
+        con.disconnect();
+        return out;
     }
 
     private File assetToCache(String path) throws Exception {

@@ -2,36 +2,120 @@ package com.medmaster.app;
 
 import android.net.Uri;
 import android.os.Bundle;
-import android.widget.LinearLayout;
-import android.widget.MediaController;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.VideoView;
 
+import java.util.Locale;
+
+/** Plays one video or audio item from a catalog, with its own play control, seek bar and time. */
 public class CatalogPlayerActivity extends BaseActivity {
+
     private VideoView player;
+    private TextView toggle;
+    private TextView time;
+    private TextView status;
+    private SeekBar seek;
+    private FrameLayout stage;
+    private final Handler tick = new Handler(Looper.getMainLooper());
+    private boolean dragging;
+
+    private final Runnable progress = new Runnable() {
+        @Override public void run() {
+            if (player == null) return;
+            int pos = player.getCurrentPosition();
+            int dur = player.getDuration();
+            if (dur > 0 && !dragging) {
+                seek.setProgress((int) (1000L * pos / dur));
+                time.setText(fmt(pos) + " / " + fmt(dur));
+            }
+            tick.postDelayed(this, 500);
+        }
+    };
+
+    static String fmt(int ms) {
+        int s = Math.max(0, ms / 1000);
+        return String.format(Locale.US, "%d:%02d", s / 60, s % 60);
+    }
+
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         Theme.apply(this);
-        setContentView(R.layout.activity_screen);
-        LinearLayout host = findViewById(R.id.host);
-        Ui.header(this, getIntent().getStringExtra("title"), "", true);
-        TextView status = Blocks.p(this, S.t(this, "بيحمّل…", "Loading…"));
-        host.addView(status);
-        player = new VideoView(this);
-        host.addView(player, new LinearLayout.LayoutParams(-1, Ui.dp(this, 240)));
-        MediaController controls = new MediaController(this);
-        controls.setAnchorView(player);
-        player.setMediaController(controls);
-        player.setOnPreparedListener(mp -> { status.setText(""); player.start(); controls.show(); });
-        player.setOnErrorListener((mp, what, extra) -> {
-            status.setText(S.t(this, "التشغيل فشل. اتأكد إن النت شغال وجرب تاني.", "Playback failed. Check your connection and retry."));
-            return true;
+        setContentView(R.layout.activity_player);
+        String title = getIntent().getStringExtra("title");
+        Ui.header(this, title == null ? "" : title, S.t(this, "تشغيل", "Now playing"), true);
+        stage = (FrameLayout) findViewById(R.id.stage);
+        player = (VideoView) findViewById(R.id.video);
+        toggle = (TextView) findViewById(R.id.toggle);
+        time = (TextView) findViewById(R.id.time);
+        seek = (SeekBar) findViewById(R.id.seek);
+        status = (TextView) findViewById(R.id.status);
+        // the video surface must not inherit the RTL layout, or it sits against the right edge
+        stage.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        toggle.setText("▶");
+        toggle.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (player.isPlaying()) {
+                    player.pause();
+                    toggle.setText("▶");
+                } else {
+                    player.start();
+                    toggle.setText("⏸");
+                }
+            }
+        });
+        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int p, boolean fromUser) {
+                if (fromUser && player.getDuration() > 0) {
+                    player.seekTo((int) (player.getDuration() * (p / 1000f)));
+                }
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) { dragging = true; }
+            @Override public void onStopTrackingTouch(SeekBar bar) { dragging = false; }
+        });
+        player.setOnPreparedListener(new android.media.MediaPlayer.OnPreparedListener() {
+            @Override public void onPrepared(android.media.MediaPlayer mp) {
+                status.setText("");
+                int vw = mp.getVideoWidth();
+                int vh = mp.getVideoHeight();
+                if (vw > 0 && vh > 0) {
+                    int w = getResources().getDisplayMetrics().widthPixels;
+                    int h = Math.max(Ui.dp(CatalogPlayerActivity.this, 180),
+                            (int) ((float) w * vh / vw));
+                    stage.getLayoutParams().height = h;
+                    stage.requestLayout();
+                }
+                player.start();
+                toggle.setText("⏸");
+                tick.post(progress);
+            }
+        });
+        player.setOnErrorListener(new android.media.MediaPlayer.OnErrorListener() {
+            @Override public boolean onError(android.media.MediaPlayer mp, int what, int extra) {
+                status.setText(S.t(CatalogPlayerActivity.this,
+                        "التشغيل فشل. اتأكد إن النت شغال وجرب تاني.",
+                        "Playback failed. Check your connection and retry."));
+                return true;
+            }
         });
         String url = getIntent().getStringExtra("url");
-        if (url != null) player.setVideoURI(Uri.parse(url));
+        if (url != null) {
+            status.setText(S.t(this, "بيحمّل…", "Loading…"));
+            player.setVideoURI(Uri.parse(url));
+        }
     }
+
     @Override protected void onStop() {
         if (player != null && player.isPlaying()) player.pause();
         super.onStop();
+    }
+
+    @Override protected void onDestroy() {
+        tick.removeCallbacks(progress);
+        super.onDestroy();
     }
 }

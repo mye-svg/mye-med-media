@@ -34,6 +34,8 @@ public class CatalogActivity extends BaseActivity {
         String title, sub, url, group, pdf;
         List<Item> episodes;
         int prophetIndex = -1;
+        int number;
+        long seconds;
     }
 
     private final List<Item> items = new ArrayList<Item>();
@@ -202,9 +204,18 @@ public class CatalogActivity extends BaseActivity {
                             ep.title = title == null ? String.valueOf(e.optInt("number", j + 1))
                                     : S.t(this, title.optString("ar"), title.optString("en"));
                             ep.url = e.optString("audioUrl");
+                            ep.number = e.optInt("number", j + 1);
+                            ep.seconds = e.optInt("duration", 0);
                             if (!ep.url.isEmpty()) it.episodes.add(ep);
                         }
-                        it.group = it.episodes.size() + S.t(this, " حلقة", " episodes");
+                        java.util.Collections.sort(it.episodes, new java.util.Comparator<Item>() {
+                            @Override public int compare(Item a, Item b) { return Integer.compare(a.number, b.number); }
+                        });
+                        it.group = "";
+                        long total = 0;
+                        for (int j = 0; j < it.episodes.size(); j++) total += it.episodes.get(j).seconds;
+                        it.sub = it.episodes.size() + S.t(this, " حلقة", " episodes")
+                                + (total > 0 ? " · " + (total / 60) + S.t(this, " دقيقة", " min") : "");
                     }
                     items.add(it);
                 }
@@ -294,7 +305,10 @@ public class CatalogActivity extends BaseActivity {
         if (!"https".equals(uri.getScheme())) return;
         String host = uri.getHost();
         String file = "mye-med.pages.dev".equals(host) ? uri.getQueryParameter("f") : null;
-        if (file != null && (file.endsWith(".mp4") || file.endsWith(".mp3"))) {
+        if (file != null && file.endsWith(".pdf")) {
+            startActivity(new Intent(this, PdfActivity.class)
+                    .putExtra(PdfActivity.URL, url).putExtra("title", title));
+        } else if (file != null && (file.endsWith(".mp4") || file.endsWith(".mp3") || file.endsWith(".m4a"))) {
             startActivity(new Intent(this, CatalogPlayerActivity.class)
                     .putExtra("url", url).putExtra("title", title));
         } else {

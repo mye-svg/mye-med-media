@@ -15,6 +15,8 @@ adb logcat -c || true
 adb shell settings put global hide_error_dialogs 1 || true
 adb shell settings put secure show_first_crash_dialog 0 || true
 adb install -r "$APK"
+size=$(adb shell wm size | tail -1 | awk '{print $NF}')
+w=${size%x*}; h=${size#*x}
 adb shell pm list packages | grep com.medmaster.app
 
 shot() { adb exec-out screencap -p > "$OUT/$1"; }
@@ -432,6 +434,11 @@ for m in lessons sakina prophets drama; do
     sleep 14
   fi
   shot "95-catalog-$m-open.png"
+  if [ "$m" = drama ]; then
+    adb shell input tap "$((w * 50 / 100))" "$((h * 32 / 100))"
+    sleep 16
+    shot "95-catalog-drama-play.png"
+  fi
   adb shell dumpsys media.player > "$OUT/95-catalog-$m-player.txt" || true
   adb shell dumpsys audio > "$OUT/95-catalog-$m-audio.txt" || true
 done
@@ -507,8 +514,6 @@ atlas_wait() {
   shot "90-atlas-$tag-download-not-confirmed.png"
   return 1
 }
-size=$(adb shell wm size | tail -1 | awk '{print $NF}')
-w=${size%x*}; h=${size#*x}
 atlas_open
 atlas_tap 71 35
 atlas_wait new || { atlas_open; atlas_tap 71 35; atlas_wait new || true; }
