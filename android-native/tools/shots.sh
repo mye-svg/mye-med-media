@@ -501,6 +501,7 @@ adb shell am start -W -n com.medmaster.app/.MainActivity --es screen signin >/de
 sleep 6
 shot "99-signin.png"
 smoke 99-signin
+adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen sync >/dev/null 2>&1 || true
 sleep 5
 shot "99-sync.png"
