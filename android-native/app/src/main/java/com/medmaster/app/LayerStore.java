@@ -79,7 +79,14 @@ final class LayerStore {
      */
     static byte[] signedManifest() throws Exception {
         byte[] raw = bytes(MANIFEST);
-        String sig = new String(bytes(MANIFEST_SIG), "UTF-8");
+        String sig;
+        try {
+            sig = new String(bytes(MANIFEST_SIG), "UTF-8");
+        } catch (Throwable t) {
+            // a manifest published without its .sig is the same thing as an unsigned manifest
+            android.util.Log.w("MYE_ERR", "LayerStore.signedManifest: " + t);
+            throw new java.io.IOException("unsigned manifest");
+        }
         if (!Trust.signed(raw, sig)) throw new java.io.IOException("unsigned manifest");
         return raw;
     }
