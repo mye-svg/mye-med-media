@@ -23,7 +23,18 @@ final class Ui {
     static void header(Activity a, String title, String sub, boolean back) {
         TextView t = (TextView) a.findViewById(R.id.h_title);
         TextView s = (TextView) a.findViewById(R.id.h_sub);
-        if (t != null) t.setText(title == null ? "" : title);
+        if (t != null) {
+            String head = title == null ? "" : title;
+            t.setText(head);
+            // a long episode or file name keeps its whole text: smaller type, one more line
+            if (head.length() > 34) {
+                t.setTextSize(19);
+                t.setMaxLines(3);
+            } else {
+                t.setTextSize(26);
+                t.setMaxLines(2);
+            }
+        }
         if (s != null) s.setText(sub == null ? "" : sub);
         ImageButton b = (ImageButton) a.findViewById(R.id.h_back);
         if (b != null) {
