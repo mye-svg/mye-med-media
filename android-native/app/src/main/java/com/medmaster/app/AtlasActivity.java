@@ -185,7 +185,7 @@ public class AtlasActivity extends BaseActivity {
                     : total > 0
                         ? S.t(this, "تنزيل — ", "Download — ") + amount(total)
                         : S.t(this, "تنزيل", "Download");
-        TextView download = btn(label, !ready);
+        final TextView download = btn(label, !ready);
         TextView open = btn(S.t(this, "افتح", "Open"), ready);
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         blp.setMarginEnd(Ui.dp(this, 8));
@@ -217,6 +217,21 @@ public class AtlasActivity extends BaseActivity {
         card.addView(why);
         host.addView(card);
 
+        if (ready) {
+            LayerStore.checkUpdate(this, new LayerStore.UpdateCb() {
+                @Override public void onResult(final boolean changed, final long delta) {
+                    if (!changed) return;
+                    ui.post(new Runnable() {
+                        @Override public void run() {
+                            state.setText(S.t(AtlasActivity.this, "فيه تحديث للأطلس · ", "atlas update · ") + amount(delta));
+                            state.setTextColor(Theme.accent(AtlasActivity.this));
+                            download.setText(S.t(AtlasActivity.this, "نزّل التحديث", "Download the update"));
+                        }
+                    });
+                }
+            });
+        }
+
         if (!askedLayersTotal) {
             askedLayersTotal = true;
             if (LayerStore.total(this) == 0) {
@@ -241,7 +256,7 @@ public class AtlasActivity extends BaseActivity {
                             }
                         });
                     }
-                    @Override public void onDone(final boolean ok, final String error) {
+                    @Override public void onDone(final boolean ok, final String error, final boolean changed) {
                         ui.post(new Runnable() {
                             @Override public void run() {
                                 if (ok) build();

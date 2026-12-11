@@ -10,12 +10,21 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
 
 /**
- * The layered 3D atlas: the /layers page, its script and the seven layer files it names in
- * /cand/layers/manifest.json. Around four megabytes in total, kept on the phone so the viewer
- * opens with no connection. The page is served from the app's own asset domain, so its relative
- * "./layers.js" and "cand/layers/..." lookups land on the copies stored here.
+ * The layered 3D atlas, driven entirely by the manifest the site publishes.
+ *
+ * Nothing about the file list is written in this class: it reads /cand/layers/manifest.json, keeps
+ * a stamp of the manifest generation, and on every sync downloads only the entries that are new or
+ * changed and drops the ones that disappeared. A new layer, parts.json or cards.json added to the
+ * manifest reaches the phone without a new APK.
+ *
+ * The page and its script are the shell that renders those files; they are stamped the same way.
  */
 final class LayerStore {
 
@@ -26,7 +35,18 @@ final class LayerStore {
 
     interface Progress {
         void onProgress(long done, long total, String file);
-        void onDone(boolean ok, String error);
+        void onDone(boolean ok, String error, boolean changed);
+    }
+
+    interface UpdateCb {
+        /** changed=true when the published manifest is not the one on the phone */
+        void onResult(boolean changed, long deltaBytes);
+    }
+
+    private static final class Entry {
+        String path;
+        long bytes;
+        String hash;
     }
 
     private LayerStore() { }
@@ -44,26 +64,186 @@ final class LayerStore {
     }
 
     static long total(Context c) {
-        File f = new File(dir(c), ".total");
-        if (!f.isFile()) return 0;
+        return readLong(new File(dir(c), ".total"));
+    }
+
+    private static String localGeneration(Context c) {
+        return readText(new File(dir(c), ".gen"));
+    }
+
+    // ------------------------------------------------------------------ manifest
+
+    private static List<Entry> entries(JSONObject manifest) {
+        List<Entry> out = new ArrayList<Entry>();
+        Iterator<String> keys = manifest.keys();
+        while (keys.hasNext()) {
+            JSONObject row = manifest.optJSONObject(keys.next());
+            if (row == null) continue;
+            String file = row.optString("file", "");
+            if (file.length() == 0) continue;
+            Entry e = new Entry();
+            e.path = file.startsWith("/") ? file.substring(1) : file;
+            e.bytes = row.optLong("bytes", 0);
+            String h = row.optString("md5", "");
+            if (h.length() == 0) h = row.optString("sha256", "");
+            if (h.length() == 0) h = row.optString("hash", "");
+            e.hash = h;
+            out.add(e);
+        }
+        return out;
+    }
+
+    /** the manifest text is the generation: any published change gives a new stamp */
+    private static String generation(String manifestText) {
         try {
-            java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f));
-            String line = r.readLine();
-            r.close();
-            return Long.parseLong(line.trim());
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] d = md.digest(manifestText.getBytes("UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < 8; i++) sb.append(String.format(Locale.US, "%02x", d[i] & 0xff));
+            return sb.toString();
         } catch (Throwable t) {
-            return 0;
+            return Integer.toHexString(manifestText.hashCode());
         }
     }
 
-    private static void saveTotal(Context c, long bytes) {
+    /** does the phone already hold exactly what this manifest lists? */
+    private static long missingBytes(Context c, JSONObject manifest) {
+        long missing = 0;
+        List<Entry> list = entries(manifest);
+        for (int i = 0; i < list.size(); i++) {
+            Entry e = list.get(i);
+            File f = new File(dir(c), e.path);
+            if (!matches(f, e)) missing += e.bytes > 0 ? e.bytes : 0;
+        }
+        return missing;
+    }
+
+    private static boolean matches(File f, Entry e) {
+        if (!f.isFile()) return false;
+        if (e.bytes > 0 && f.length() != e.bytes) return false;
+        if (e.hash != null && e.hash.length() > 0) return e.hash.equalsIgnoreCase(hashOf(f));
+        return true;
+    }
+
+    private static boolean matches(byte[] data, Entry e) {
+        if (e.bytes > 0 && data.length != e.bytes) return false;
+        if (e.hash != null && e.hash.length() > 0) return e.hash.equalsIgnoreCase(hashOf(data));
+        return true;
+    }
+
+    /** ask the site whether the manifest on the phone is still the published one */
+    static void checkUpdate(final Context c, final UpdateCb cb) {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    String text = text(MANIFEST);
+                    JSONObject m = new JSONObject(text);
+                    boolean changed = !generation(text).equals(localGeneration(c));
+                    cb.onResult(changed, missingBytes(c, m));
+                } catch (Throwable t) {
+                    cb.onResult(false, 0);
+                }
+            }
+        }, "mye-layers-check").start();
+    }
+
+    /** read the manifest once so the screen can show a real size before anything is downloaded */
+    static void fetchTotal(final Context c, final Runnable then) {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    String text = text(MANIFEST);
+                    JSONObject m = new JSONObject(text);
+                    long total = text.getBytes("UTF-8").length + 4096;
+                    List<Entry> list = entries(m);
+                    for (int i = 0; i < list.size(); i++) total += list.get(i).bytes;
+                    write(new File(dir(c), ".total"), Long.toString(total).getBytes("UTF-8"));
+                } catch (Throwable ignored) { }
+                if (then != null) then.run();
+            }
+        }, "mye-layers-total").start();
+    }
+
+    // ------------------------------------------------------------------ sync
+
+    /** brings the phone in line with the published manifest; safe to call again after an interruption */
+    static synchronized void download(Context ctx, Progress p) {
         try {
-            File d = dir(c);
-            d.mkdirs();
-            java.io.FileWriter w = new java.io.FileWriter(new File(d, ".total"));
-            w.write(Long.toString(bytes));
-            w.close();
-        } catch (Throwable ignored) { }
+            File root = dir(ctx);
+            root.mkdirs();
+            new File(root, ".complete").delete();
+
+            byte[] page = bytes(PAGE);
+            byte[] js = bytes(SCRIPT);
+            String manifest = text(MANIFEST);
+            JSONObject m = new JSONObject(manifest);
+            List<Entry> list = entries(m);
+
+            long total = page.length + js.length + manifest.getBytes("UTF-8").length;
+            for (int i = 0; i < list.size(); i++) total += list.get(i).bytes;
+            write(new File(root, ".total"), Long.toString(total).getBytes("UTF-8"));
+
+            long done = 0;
+            write(new File(root, "index.html"), page);
+            done += page.length;
+            write(new File(root, "layers.js"), js);
+            done += js.length;
+            File mf = new File(root, "cand/layers/manifest.json");
+            mf.getParentFile().mkdirs();
+            write(mf, manifest.getBytes("UTF-8"));
+            done += manifest.getBytes("UTF-8").length;
+            if (p != null) p.onProgress(done, total, "manifest");
+
+            boolean changed = false;
+            for (int i = 0; i < list.size(); i++) {
+                Entry e = list.get(i);
+                File out = new File(root, e.path);
+                out.getParentFile().mkdirs();
+                if (matches(out, e)) {
+                    done += out.length();
+                    if (p != null) p.onProgress(done, total, e.path);
+                    continue;
+                }
+                byte[] data = bytes(BASE + "/" + e.path);
+                if (!matches(data, e)) throw new java.io.IOException("size mismatch: " + e.path);
+                File part = new File(out.getPath() + ".part");
+                write(part, data);
+                if (!part.renameTo(out)) throw new java.io.IOException("cannot store " + e.path);
+                done += data.length;
+                changed = true;
+                if (p != null) p.onProgress(done, total, e.path);
+            }
+
+            changed |= prune(new File(root, "cand/layers"), list);
+
+            write(new File(root, ".gen"), generation(manifest).getBytes("UTF-8"));
+            write(new File(root, ".complete"), "ok".getBytes("UTF-8"));
+            if (p != null) p.onDone(true, "", changed);
+        } catch (Throwable t) {
+            if (p != null) p.onDone(false, plain(t), false);
+        }
+    }
+
+    /** files that left the manifest are removed, so the phone never keeps stale layers */
+    private static boolean prune(File dir, List<Entry> keep) {
+        if (dir == null || !dir.isDirectory()) return false;
+        List<String> names = new ArrayList<String>();
+        for (int i = 0; i < keep.size(); i++) {
+            String p = keep.get(i).path;
+            int slash = p.lastIndexOf('/');
+            if (slash >= 0) names.add(p.substring(slash + 1));
+        }
+        boolean removed = false;
+        File[] kids = dir.listFiles();
+        if (kids == null) return false;
+        for (int i = 0; i < kids.length; i++) {
+            File k = kids[i];
+            if (k.isDirectory()) { removed |= prune(k, keep); continue; }
+            if (names.contains(k.getName())) continue;
+            if (k.getName().endsWith(".part")) { k.delete(); continue; }
+            removed |= k.delete();
+        }
+        return removed;
     }
 
     static void clear(Context c) {
@@ -87,101 +267,12 @@ final class LayerStore {
         return n;
     }
 
-    /** read the manifest once so the screen can show a real size before anything is downloaded */
-    static void fetchTotal(final Context c, final Runnable then) {
-        new Thread(new Runnable() {
-            @Override public void run() {
-                try {
-                    long total = scriptBytes() + 4096; // page + script are small; the manifest is exact
-                    JSONObject root = new JSONObject(text(MANIFEST));
-                    java.util.Iterator<String> keys = root.keys();
-                    while (keys.hasNext()) {
-                        JSONObject layer = root.optJSONObject(keys.next());
-                        if (layer != null) total += layer.optLong("bytes", 0);
-                    }
-                    saveTotal(c, total);
-                } catch (Throwable ignored) { }
-                if (then != null) then.run();
-            }
-        }, "mye-layers-total").start();
-    }
-
-    private static long scriptBytes() {
-        try { return text(SCRIPT).length(); } catch (Throwable t) { return 0; }
-    }
-
-    /** downloads the page, the script and every layer; safe to call again after an interruption */
-    static synchronized void download(Context ctx, Progress p) {
-        try {
-            File root = dir(ctx);
-            root.mkdirs();
-            new File(root, ".complete").delete();
-
-            byte[] page = bytes(PAGE);
-            write(new File(root, "index.html"), page);
-            byte[] js = bytes(SCRIPT);
-            write(new File(root, "layers.js"), js);
-            String manifest = text(MANIFEST);
-            File mf = new File(root, "cand/layers/manifest.json");
-            mf.getParentFile().mkdirs();
-            write(mf, manifest.getBytes("UTF-8"));
-
-            JSONObject rootJson = new JSONObject(manifest);
-            java.util.List<String> paths = new java.util.ArrayList<String>();
-            java.util.List<Long> sizes = new java.util.ArrayList<Long>();
-            java.util.Iterator<String> keys = rootJson.keys();
-            while (keys.hasNext()) {
-                JSONObject layer = rootJson.optJSONObject(keys.next());
-                if (layer == null) continue;
-                String file = layer.optString("file", "");
-                if (file.length() == 0) continue;
-                paths.add(file);
-                sizes.add(layer.optLong("bytes", 0));
-            }
-            // parts.json is not published yet; take it when it is there
-            paths.add("cand/layers/parts.json");
-            sizes.add(0L);
-
-            long total = page.length + js.length + manifest.getBytes("UTF-8").length;
-            for (int i = 0; i < sizes.size(); i++) total += sizes.get(i);
-            saveTotal(ctx, total);
-
-            long done = page.length + js.length + manifest.getBytes("UTF-8").length;
-            for (int i = 0; i < paths.size(); i++) {
-                String path = paths.get(i);
-                File out = new File(root, path);
-                out.getParentFile().mkdirs();
-                long want = sizes.get(i);
-                if (out.isFile() && (want <= 0 || out.length() == want)) {
-                    done += out.length();
-                    if (p != null) p.onProgress(done, total, path);
-                    continue;
-                }
-                byte[] data;
-                try {
-                    data = bytes(BASE + "/" + path);
-                } catch (Throwable missing) {
-                    if (path.endsWith("parts.json")) continue; // not published yet
-                    throw missing;
-                }
-                if (want > 0 && data.length != want) throw new java.io.IOException("size mismatch: " + path);
-                File part = new File(out.getPath() + ".part");
-                write(part, data);
-                if (!part.renameTo(out)) throw new java.io.IOException("cannot store " + path);
-                done += data.length;
-                if (p != null) p.onProgress(done, total, path);
-            }
-            write(new File(root, ".complete"), "ok".getBytes("UTF-8"));
-            if (p != null) p.onDone(true, "");
-        } catch (Throwable t) {
-            if (p != null) p.onDone(false, plain(t));
-        }
-    }
+    // ------------------------------------------------------------------ plumbing
 
     private static String plain(Throwable t) {
         String m = String.valueOf(t.getMessage());
         if (m.contains("ENOSPC") || m.contains("No space")) return "الذاكرة على الجهاز خلصت.";
-        if (m.toLowerCase().contains("host") || m.contains("Unable to resolve")) return "مفيش نت.";
+        if (m.toLowerCase(Locale.ROOT).contains("host") || m.contains("Unable to resolve")) return "مفيش نت.";
         if (m.contains("size mismatch")) return "ملف من الأطلس نزل ناقص. جرّب تاني.";
         return "حصلت مشكلة في التنزيل. جرّب تاني.";
     }
@@ -214,5 +305,53 @@ final class LayerStore {
         FileOutputStream o = new FileOutputStream(f);
         o.write(data);
         o.close();
+    }
+
+    private static String readText(File f) {
+        try {
+            java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f));
+            String line = r.readLine();
+            r.close();
+            return line == null ? "" : line.trim();
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    private static long readLong(File f) {
+        try {
+            return Long.parseLong(readText(f));
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    private static String hashOf(File f) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            InputStream in = new java.io.FileInputStream(f);
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            in.close();
+            return hex(md.digest());
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    private static String hashOf(byte[] data) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            return hex(md.digest(data));
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    private static String hex(byte[] d) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < d.length; i++) sb.append(String.format(Locale.US, "%02x", d[i] & 0xff));
+        return sb.toString();
     }
 }
