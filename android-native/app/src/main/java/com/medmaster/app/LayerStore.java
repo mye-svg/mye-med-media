@@ -32,6 +32,7 @@ final class LayerStore {
     static final String PAGE = BASE + "/layers";
     static final String SCRIPT = BASE + "/layers.js";
     static final String MANIFEST = BASE + "/cand/layers/manifest.json";
+    static final String MANIFEST_SIG = MANIFEST + ".sig";
 
     interface Progress {
         void onProgress(long done, long total, String file);
@@ -69,6 +70,18 @@ final class LayerStore {
 
     private static String localGeneration(Context c) {
         return readText(new File(dir(c), ".gen"));
+    }
+
+    /**
+     * The manifest carries the hash of every layer file, so it is the thing an attacker would
+     * rewrite. It is only believed when the site's detached signature over its exact bytes checks
+     * out against the key built into the app.
+     */
+    static byte[] signedManifest() throws Exception {
+        byte[] raw = bytes(MANIFEST);
+        String sig = new String(bytes(MANIFEST_SIG), "UTF-8");
+        if (!Trust.signed(raw, sig)) throw new java.io.IOException("unsigned manifest");
+        return raw;
     }
 
     // ------------------------------------------------------------------ manifest
@@ -137,7 +150,7 @@ final class LayerStore {
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    String text = text(MANIFEST);
+                    String text = new String(signedManifest(), "UTF-8");
                     JSONObject m = new JSONObject(text);
                     boolean changed = !generation(text).equals(localGeneration(c));
                     cb.onResult(changed, missingBytes(c, m));
@@ -158,7 +171,7 @@ final class LayerStore {
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    String manifest = text(MANIFEST);
+                    String manifest = new String(signedManifest(), "UTF-8");
                     JSONObject m = new JSONObject(manifest);
                     long pageLen = remoteLength(PAGE);
                     if (pageLen <= 0) pageLen = bytes(PAGE).length;
@@ -209,7 +222,7 @@ final class LayerStore {
 
             byte[] page = bytes(PAGE);
             byte[] js = bytes(SCRIPT);
-            String manifest = text(MANIFEST);
+            String manifest = new String(signedManifest(), "UTF-8");
             JSONObject m = new JSONObject(manifest);
             List<Entry> list = entries(m);
 
@@ -311,6 +324,7 @@ final class LayerStore {
         if (m.contains("ENOSPC") || m.contains("No space")) return "الذاكرة على الجهاز خلصت.";
         if (m.toLowerCase(Locale.ROOT).contains("host") || m.contains("Unable to resolve")) return "مفيش نت.";
         if (m.contains("size mismatch")) return "ملف من الأطلس نزل ناقص. جرّب تاني.";
+        if (m.contains("unsigned manifest")) return "ملف الأطلس اللي جاي من الموقع مش موقّع. التنزيل اتوقف.";
         return "حصلت مشكلة في التنزيل. جرّب تاني.";
     }
 

@@ -36,11 +36,13 @@ final class Updater {
 
     private static final String TAG = "MYE_UPDATER";
     private static final String VERSION_URL = "https://mye-med.pages.dev/version.json";
+    private static final String VERSION_SIG_URL = VERSION_URL + ".sig";
     private static final String PREFS = "mye_update";
     private static long pendingId = -1;
     private static boolean autoInstall;
-    /** what version.json says the update file must be; the file is refused unless it matches */
+    /** what the signed version.json says the update file must be; the file is refused unless it matches */
     private static String expectedMd5 = "";
+    private static String expectedSha256 = "";
     private static long expectedSize = 0;
 
     private Updater() {}
@@ -49,11 +51,19 @@ final class Updater {
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    JSONObject v = new JSONObject(get(VERSION_URL));
+                    byte[] raw = bytes(VERSION_URL);
+                    String sig = new String(bytes(VERSION_SIG_URL), "UTF-8");
+                    if (!Trust.signed(raw, sig)) {
+                        // an unsigned or re-signed manifest is not an update offer: nothing to trust in it
+                        Log.w(TAG, "version.json signature missing or wrong - update refused");
+                        return;
+                    }
+                    JSONObject v = new JSONObject(new String(raw, "UTF-8"));
                     final int remoteCode = v.optInt("versionCode", 0);
                     final String apkUrl = v.optString("apk", "");
                     final String remoteName = v.optString("versionName", "");
                     expectedMd5 = v.optString("md5", "").trim();
+                    expectedSha256 = v.optString("apkSha256", "").trim();
                     expectedSize = v.optLong("size", 0);
                     int localCode = act.getPackageManager().getPackageInfo(act.getPackageName(), 0).versionCode;
                     if (remoteCode <= localCode || apkUrl.length() == 0) return;
@@ -66,6 +76,26 @@ final class Updater {
                 }
             }
         }, "mye-update").start();
+    }
+
+    private static byte[] bytes(String url) throws Exception {
+        HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
+        con.setConnectTimeout(15000);
+        con.setReadTimeout(20000);
+        con.setRequestProperty("User-Agent", "MYE_N");
+        int code = con.getResponseCode();
+        if (code != 200) {
+            con.disconnect();
+            throw new java.io.IOException("http " + code + " for " + url);
+        }
+        InputStream in = con.getInputStream();
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+        in.close();
+        con.disconnect();
+        return bo.toByteArray();
     }
 
     private static String get(String url) throws Exception {
@@ -176,6 +206,10 @@ final class Updater {
         if (expectedSize > 0 && f.length() != expectedSize) {
             return "حجم الملف مش مطابق: " + f.length() + " بايت بدل " + expectedSize + ".";
         }
+        if (expectedSha256.length() > 0) {
+            String got = sha256(f);
+            if (!expectedSha256.equalsIgnoreCase(got)) return "بصمة الملف (SHA-256) مش مطابقة للمعلن.";
+        }
         if (expectedMd5.length() > 0) {
             String got = md5(f);
             if (!expectedMd5.equalsIgnoreCase(got)) return "بصمة الملف (md5) مش مطابقة للمعلن.";
@@ -198,6 +232,23 @@ final class Updater {
             return sb.toString();
         } catch (Throwable t) {
             android.util.Log.w("MYE_ERR", "Updater.java:199: " + t);
+            return "";
+        }
+    }
+
+    static String sha256(File f) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            InputStream in = new java.io.FileInputStream(f);
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            in.close();
+            StringBuilder sb = new StringBuilder();
+            for (byte b : md.digest()) sb.append(String.format(Locale.US, "%02x", b & 0xff));
+            return sb.toString();
+        } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "Updater.sha256: " + t);
             return "";
         }
     }
