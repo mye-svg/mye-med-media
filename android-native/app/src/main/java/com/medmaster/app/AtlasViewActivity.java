@@ -46,11 +46,21 @@ public class AtlasViewActivity extends BaseActivity {
         settings.setAllowUniversalAccessFromFileURLs(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        // anything the viewer complains about lands in the log with its source, so a blank screen
+        // can be traced to the exact file instead of guessed at
+        web.setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
+                android.util.Log.w("MYE_ERR", "viewer console: " + m.message()
+                        + " @ " + m.sourceId() + ":" + m.lineNumber());
+                return true;
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 WebResourceResponse response = loader.shouldInterceptRequest(request.getUrl());
                 if (response == null) {
                     // a missing file is a 404, not an empty 200: the viewer would try to parse nothing
+                    android.util.Log.w("MYE_ERR", "viewer 404: " + request.getUrl());
                     return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
                             new java.util.HashMap<String, String>(), null);
                 }
