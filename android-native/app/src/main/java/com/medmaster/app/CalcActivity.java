@@ -105,6 +105,7 @@ public class CalcActivity extends BaseActivity {
                     }
                     try { vals[i] = Double.parseDouble(s); }
                     catch (Throwable t) {
+                        android.util.Log.w("MYE_ERR", "CalcActivity.java:107: " + t);
                         out.setText(S.t(CalcActivity.this, "رقم غير صحيح: ", "Not a number: ") + s);
                         return;
                     }

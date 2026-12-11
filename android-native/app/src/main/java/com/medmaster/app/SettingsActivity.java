@@ -75,7 +75,7 @@ public class SettingsActivity extends BaseActivity {
     private String version() {
         try {
             return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-        } catch (Throwable t) { return ""; }
+        } catch (Throwable t) { android.util.Log.w("MYE_ERR", "SettingsActivity.java:78: " + t);  return ""; }
     }
 
     private long cacheSize() {

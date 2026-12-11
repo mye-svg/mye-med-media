@@ -415,7 +415,7 @@ final class Repo {
     }
 
     private static int toInt(String s, int def) {
-        try { return Integer.parseInt(s.trim()); } catch (Throwable t) { return def; }
+        try { return Integer.parseInt(s.trim()); } catch (Throwable t) { android.util.Log.w("MYE_ERR", "Repo.java:418: " + t);  return def; }
     }
 
     List<Chapter> chaptersOf(String subjectId) {

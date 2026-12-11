@@ -79,6 +79,7 @@ public class UpdateActivity extends BaseActivity {
             PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
             return pi.versionName + " (" + pi.versionCode + ")";
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "UpdateActivity.java:81: " + t);
             return "?";
         }
     }
@@ -87,6 +88,7 @@ public class UpdateActivity extends BaseActivity {
         try {
             return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "UpdateActivity.java:89: " + t);
             return 0;
         }
     }

@@ -96,6 +96,7 @@ public class AccountActivity extends BaseActivity {
             return getPackageManager().getPackageInfo(getPackageName(), 0).versionName
                     + " (" + getPackageManager().getPackageInfo(getPackageName(), 0).versionCode + ")";
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "AccountActivity.java:98: " + t);
             return "?";
         }
     }

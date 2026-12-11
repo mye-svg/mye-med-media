@@ -102,6 +102,7 @@ final class LayerStore {
             for (int i = 0; i < 8; i++) sb.append(String.format(Locale.US, "%02x", d[i] & 0xff));
             return sb.toString();
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "LayerStore.java:104: " + t);
             return Integer.toHexString(manifestText.hashCode());
         }
     }
@@ -318,6 +319,7 @@ final class LayerStore {
             r.close();
             return line == null ? "" : line.trim();
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "LayerStore.java:320: " + t);
             return "";
         }
     }
@@ -326,6 +328,7 @@ final class LayerStore {
         try {
             return Long.parseLong(readText(f));
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "LayerStore.java:328: " + t);
             return 0;
         }
     }
@@ -340,6 +343,7 @@ final class LayerStore {
             in.close();
             return hex(md.digest());
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "LayerStore.java:342: " + t);
             return "";
         }
     }
@@ -349,6 +353,7 @@ final class LayerStore {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             return hex(md.digest(data));
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "LayerStore.java:351: " + t);
             return "";
         }
     }

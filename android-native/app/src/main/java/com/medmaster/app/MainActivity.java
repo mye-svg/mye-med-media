@@ -518,6 +518,7 @@ public class MainActivity extends BaseActivity {
         try {
             return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "MainActivity.java:520: " + t);
             return "";
         }
     }

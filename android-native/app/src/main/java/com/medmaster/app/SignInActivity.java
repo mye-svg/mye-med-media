@@ -272,6 +272,7 @@ public class SignInActivity extends BaseActivity {
         try {
             return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "SignInActivity.java:274: " + t);
             return "";
         }
     }

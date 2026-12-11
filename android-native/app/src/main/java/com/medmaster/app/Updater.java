@@ -197,6 +197,7 @@ final class Updater {
             for (byte b : md.digest()) sb.append(String.format(Locale.US, "%02x", b & 0xff));
             return sb.toString();
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "Updater.java:199: " + t);
             return "";
         }
     }
@@ -215,6 +216,7 @@ final class Updater {
             }
             return true;
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "Updater.java:217: " + t);
             return false;
         }
     }
@@ -241,6 +243,7 @@ final class Updater {
             raf.setLength(cut);
             raf.close();
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "Updater.java:243: " + t);
             return sb.append("   مش قادر أعمل النسخة المعدّلة: ").append(t).toString();
         }
         sb.append("   الملف: ").append(bad.length()).append(" بايت\n");

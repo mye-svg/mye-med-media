@@ -86,6 +86,6 @@ public class FavoritesActivity extends BaseActivity {
     }
 
     private static int toInt(String s, int def) {
-        try { return Integer.parseInt(s.trim()); } catch (Throwable t) { return def; }
+        try { return Integer.parseInt(s.trim()); } catch (Throwable t) { android.util.Log.w("MYE_ERR", "FavoritesActivity.java:89: " + t);  return def; }
     }
 }

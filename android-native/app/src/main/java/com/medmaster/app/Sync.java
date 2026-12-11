@@ -100,6 +100,7 @@ final class Sync {
             if (restored > 0) msg += " · " + restored + " رجع من حسابك";
             return new Result(true, msg);
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "Sync.java:102: " + t);
             Auth.setPending(c, true);
             return new Result(false, "المزامنة ما تمتش دلوقتي — هنجرب أول ما النت يرجع.");
         }

@@ -121,6 +121,6 @@ public class EcgActivity extends BaseActivity {
         try {
             String s = e.getText().toString().trim().replace(',', '.');
             return s.length() == 0 ? def : Double.parseDouble(s);
-        } catch (Throwable t) { return def; }
+        } catch (Throwable t) { android.util.Log.w("MYE_ERR", "EcgActivity.java:124: " + t);  return def; }
     }
 }

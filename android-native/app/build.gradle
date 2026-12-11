@@ -57,18 +57,43 @@ dependencies {
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
 }
 
-// A failure that disappears is a bug: no catch block may be empty.
-tasks.register('noEmptyCatch') {
+// A failure that disappears is a bug. Two things stop the build:
+//   1. a catch block with nothing in it;
+//   2. a catch that swallows the error and returns a default (null, false, 0, "") with no log line.
+// The second one is the dangerous one: the reader gets a silent wrong answer instead of an error.
+tasks.register('catchAudit') {
     doLast {
-        def bad = []
+        def empty = []
+        def silent = []
+        def logMark = ~/(android\.util\.Log|Log\.[wedi]\(|MYE_ERR|printStackTrace|System\.err|System\.out\.print)/
+        def retMark = ~/\breturn\b/
         fileTree('src/main/java').matching { include '**/*.java' }.each { f ->
             def text = f.getText('UTF-8')
-            def m = text =~ /catch\s*\([^)]*\)\s*\{\s*\}/
-            if (m.find()) bad << f.name
+            def m = text =~ /catch\s*\([^)]*\)\s*\{/
+            while (m.find()) {
+                int i = m.end()
+                int depth = 1
+                while (i < text.length() && depth > 0) {
+                    char c = text.charAt(i)
+                    if (c == ('{' as char)) depth++
+                    else if (c == ('}' as char)) depth--
+                    i++
+                }
+                def body = text.substring(m.end(), i - 1)
+                def line = text.substring(0, m.start()).count('\n') + 1
+                if (body.trim().isEmpty()) {
+                    empty << "${f.name}:${line}"
+                } else if (retMark.matcher(body).find() && !logMark.matcher(body).find()) {
+                    silent << "${f.name}:${line}"
+                }
+            }
         }
-        if (!bad.isEmpty()) {
-            throw new GradleException("Empty catch block in: " + bad.join(', ') + " - log it or show it.")
+        if (!empty.isEmpty()) {
+            throw new GradleException("Empty catch block in: " + empty.join(', ') + " - log it or show it.")
+        }
+        if (!silent.isEmpty()) {
+            throw new GradleException("Catch returns a default without logging in: " + silent.join(', ') + " - log the error before returning.")
         }
     }
 }
-tasks.named('preBuild') { dependsOn 'noEmptyCatch' }
+tasks.named('preBuild') { dependsOn 'catchAudit' }

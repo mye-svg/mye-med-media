@@ -55,6 +55,7 @@ public class CatalogPlayerActivity extends BaseActivity {
         try {
             return audio != null ? audio.getCurrentPosition() : (player == null ? 0 : player.getCurrentPosition());
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "CatalogPlayerActivity.java:57: " + t);
             return 0;
         }
     }
@@ -63,6 +64,7 @@ public class CatalogPlayerActivity extends BaseActivity {
         try {
             return audio != null ? audio.getDuration() : (player == null ? 0 : player.getDuration());
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "CatalogPlayerActivity.java:65: " + t);
             return 0;
         }
     }
@@ -71,6 +73,7 @@ public class CatalogPlayerActivity extends BaseActivity {
         try {
             return audio != null ? audio.isPlaying() : (player != null && player.isPlaying());
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "CatalogPlayerActivity.java:73: " + t);
             return false;
         }
     }

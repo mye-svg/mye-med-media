@@ -95,6 +95,7 @@ final class Auth {
                 ci.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, all, 1, ivLen));
                 return new String(ci.doFinal(all, 1 + ivLen, all.length - 1 - ivLen), "UTF-8");
             } catch (Throwable t) {
+                android.util.Log.w("MYE_ERR", "Auth.java:97: " + t);
                 return "";
             }
         }
@@ -194,6 +195,7 @@ final class Auth {
             android.net.NetworkInfo ni = cm.getActiveNetworkInfo();
             return ni != null && ni.isConnected();
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "Auth.java:196: " + t);
             return true;
         }
     }

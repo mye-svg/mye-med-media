@@ -51,6 +51,7 @@ public class LinkActivity extends BaseActivity {
             startActivity(new Intent(Intent.ACTION_VIEW, uri));
             return true;
         } catch (android.content.ActivityNotFoundException e) {
+            android.util.Log.w("MYE_ERR", "LinkActivity.java:53: " + e);
             android.widget.Toast.makeText(this, S.t(this, "مفيش متصفح على الجهاز.", "No browser on this phone."), android.widget.Toast.LENGTH_SHORT).show();
             return false;
         }

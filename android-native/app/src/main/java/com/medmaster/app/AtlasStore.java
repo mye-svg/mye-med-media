@@ -78,6 +78,7 @@ final class AtlasStore {
             r.close();
             return Long.parseLong(line.trim());
         } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "AtlasStore.java:80: " + t);
             return 0;
         }
     }
