@@ -113,7 +113,7 @@ final class AtlasStore {
 
     private static long dirSize(File f) {
         if (f == null || !f.exists()) return 0;
-        if (f.isFile()) return f.length();
+        if (f.isFile()) return f.getName().startsWith(".") ? 0 : f.length();
         File[] kids = f.listFiles();
         long n = 0;
         if (kids != null) for (int i = 0; i < kids.length; i++) n += dirSize(kids[i]);

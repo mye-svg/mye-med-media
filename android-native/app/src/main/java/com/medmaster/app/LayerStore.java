@@ -157,7 +157,9 @@ final class LayerStore {
                     long total = text.getBytes("UTF-8").length + 4096;
                     List<Entry> list = entries(m);
                     for (int i = 0; i < list.size(); i++) total += list.get(i).bytes;
-                    write(new File(dir(c), ".total"), Long.toString(total).getBytes("UTF-8"));
+                    File d = dir(c);
+                    d.mkdirs();
+                    write(new File(d, ".total"), Long.toString(total).getBytes("UTF-8"));
                 } catch (Throwable ignored) { }
                 if (then != null) then.run();
             }
@@ -258,9 +260,10 @@ final class LayerStore {
         f.delete();
     }
 
+    /** bytes actually downloaded: bookkeeping files (.total, .gen, .complete) do not count */
     private static long size(File f) {
         if (f == null || !f.exists()) return 0;
-        if (f.isFile()) return f.length();
+        if (f.isFile()) return f.getName().startsWith(".") ? 0 : f.length();
         long n = 0;
         File[] kids = f.listFiles();
         if (kids != null) for (int i = 0; i < kids.length; i++) n += size(kids[i]);
