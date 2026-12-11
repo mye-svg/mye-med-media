@@ -270,7 +270,7 @@ public class QuranReaderActivity extends BaseActivity {
         return t;
     }
 
-    private static final String[] AR_DIGITS = {"٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"};
+    private static final String[] AR_DIGITS = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
     private static String toArabic(int n) {
         StringBuilder sb = new StringBuilder();

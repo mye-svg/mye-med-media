@@ -119,7 +119,7 @@ public class DrugsActivity extends BaseActivity {
         String needle = q.trim().toLowerCase(Locale.ROOT);
         if (rows == null) return;
         if (needle.length() == 0) {
-            status.setText(S.t(this, S.n(this, rows.length()) + " دواء — أول ٤٠ دواء، اكتب للبحث", String.format(Locale.US, "%,d", rows.length()) + " drugs — first 40, type to search"));
+            status.setText(S.t(this, S.n(this, rows.length()) + " دواء — أول 40 دواء، اكتب للبحث", String.format(Locale.US, "%,d", rows.length()) + " drugs — first 40, type to search"));
         }
         int shown = 0;
         for (int i = 0; i < rows.length() && shown < 40; i++) {

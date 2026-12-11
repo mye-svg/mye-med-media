@@ -28,7 +28,7 @@ final class Calc {
             new Calc("BMI — كتلة الجسم", "وزن كجم ÷ مربع الطول بالمتر", new String[]{"الوزن (كجم)", "الطول (سم)"}, new String[]{"70", "175"}, new F() {
                 @Override public String run(double[] v) {
                     double b = v[0] / Math.pow(v[1] / 100.0, 2);
-                    String cat = b < 18.5 ? "نقص وزن" : b < 25 ? "طبيعي" : b < 30 ? "زيادة وزن" : b < 35 ? "سمنة ١" : b < 40 ? "سمنة ٢" : "سمنة ٣";
+                    String cat = b < 18.5 ? "نقص وزن" : b < 25 ? "طبيعي" : b < 30 ? "زيادة وزن" : b < 35 ? "سمنة 1" : b < 40 ? "سمنة 2" : "سمنة 3";
                     return n(b, 1) + " kg/m²  ·  " + cat;
                 }
             }),

@@ -216,8 +216,8 @@
     <string name="fav_empty">مفيش مفضلة بعد. افتح أي درس واضغط النجمة ☆ لإضافته هنا.</string>
     <string name="xp_next">%1$s XP للمستوى التالي</string>
     <string name="badge_quiz1">أول كويز</string>
-    <string name="badge_quiz10">١٠ كويزات</string>
-    <string name="badge_streak30">٣٠ يوم متتابع</string>
+    <string name="badge_quiz10">10 كويزات</string>
+    <string name="badge_streak30">30 يوم متتابع</string>
     <string name="chip_usmle">المعادلة الأمريكية</string>
     <string name="chip_usmle_q">أسئلة المعادلة</string>
     <string name="chip_usmle_q_body">بنك أسئلة المعادلة الأمريكية PDF، جاي في تحديث قادم.</string>

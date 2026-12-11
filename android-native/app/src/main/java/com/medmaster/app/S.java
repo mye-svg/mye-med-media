@@ -14,9 +14,8 @@ final class S {
         return Lang.isArabic(c) ? Bidi.wrap(ar) : en;
     }
 
-    /** a count in the reader's own digits: Arabic-Indic in Arabic, Latin in English */
+    /** a count in Latin digits everywhere, grouped with commas */
     static String n(Context c, long v) {
-        if (!Lang.isArabic(c)) return Long.toString(v);
-        return NumberFormat.getInstance(new Locale("ar", "EG")).format(v);
+        return NumberFormat.getInstance(Locale.US).format(v);
     }
 }

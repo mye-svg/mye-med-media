@@ -22,7 +22,7 @@ public class TimerActivity extends BaseActivity {
         Theme.apply(this);
         setContentView(R.layout.activity_screen);
         LinearLayout host = (LinearLayout) findViewById(R.id.host);
-        Ui.header(this, S.t(this, "مؤقت المذاكرة", "Study timer"), S.t(this, "٢٥ دقيقة شغل · ٥ راحة", "25 minutes work · 5 rest"), true);
+        Ui.header(this, S.t(this, "مؤقت المذاكرة", "Study timer"), S.t(this, "25 دقيقة شغل · 5 راحة", "25 minutes work · 5 rest"), true);
 
         big = new TextView(this);
         big.setTextSize(64);

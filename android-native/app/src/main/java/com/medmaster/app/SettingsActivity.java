@@ -63,7 +63,7 @@ public class SettingsActivity extends BaseActivity {
 
         head(S.t(this, "عن التطبيق", "About"));
         row(S.t(this, "الإصدار", "Version"), version() + "  ·  " + getPackageName(), null);
-        row(S.t(this, "حجم المحتوى داخل التطبيق", "Bundled content"), S.t(this, "كتالوج + ٣٦ ألف سؤال + ٤ PDF", "catalogue + 36k questions + 4 PDFs"), null);
+        row(S.t(this, "حجم المحتوى داخل التطبيق", "Bundled content"), S.t(this, "كتالوج + 36 ألف سؤال + 4 PDF", "catalogue + 36k questions + 4 PDFs"), null);
         row(S.t(this, "تحديث التطبيق", "Update the app"), "", new Runnable() {
             @Override public void run() { startActivity(new Intent(SettingsActivity.this, UpdateActivity.class)); }
         });

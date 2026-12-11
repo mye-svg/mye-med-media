@@ -34,7 +34,7 @@ public class MedSearchActivity extends BaseActivity {
         Theme.apply(this);
         setContentView(R.layout.activity_screen);
         host = (LinearLayout) findViewById(R.id.host);
-        Ui.header(this, S.t(this, "البحث الطبي", "Medical search"), S.t(this, "٣٦ ألف سؤال وجواب", "36k questions and answers"), true);
+        Ui.header(this, S.t(this, "البحث الطبي", "Medical search"), S.t(this, "36 ألف سؤال وجواب", "36k questions and answers"), true);
 
         final EditText box = new EditText(this);
         box.setHint(S.t(this, "اكتب أي كلمة: clavicle، asthma، Glasgow…", "Type anything: clavicle, asthma, Glasgow…"));

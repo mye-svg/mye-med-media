@@ -34,7 +34,7 @@ public class AtlasActivity extends BaseActivity {
 
         TextView note = new TextView(this);
         note.setText(S.t(this,
-                "النسخة الخفيفة من الأطلسين حوالي ٦٩ ميجا (٣٦ + ٣٢). التنزيل بيحصل مرة واحدة وبيتحفظ على الجهاز، وبعدها بيفتح من غير إنترنت. الطبقات الثقيلة وشرائح الأشعة مش موجودة في النسخة دي.",
+                "النسخة الخفيفة من الأطلسين حوالي 69 ميجا (36 + 32). التنزيل بيحصل مرة واحدة وبيتحفظ على الجهاز، وبعدها بيفتح من غير إنترنت. الطبقات الثقيلة وشرائح الأشعة مش موجودة في النسخة دي.",
                 "The light copy of both atlases is about 69 MB (36 + 32). It downloads once, stays on the phone and opens without a connection. Heavy layers and scan slices are not included."));
         note.setTextColor(Theme.faint(this));
         note.setTextSize(12);

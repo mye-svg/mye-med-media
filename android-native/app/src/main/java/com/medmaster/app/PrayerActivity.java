@@ -107,7 +107,7 @@ public class PrayerActivity extends BaseActivity {
 
         TextView note = new TextView(this);
         note.setText(S.t(this,
-                "الحساب: رابطة العالم الإسلامي للفجر والعشاء (١٩.٥° / ١٧.٥°) ومذهب الشافعي للعصر. الفرق دقيقة أو دقيقتين عن مسجدك وارد.",
+                "الحساب: رابطة العالم الإسلامي للفجر والعشاء (19.5° / 17.5°) ومذهب الشافعي للعصر. الفرق دقيقة أو دقيقتين عن مسجدك وارد.",
                 "Method: Egyptian General Authority (19.5 / 17.5) and Shafi'i Asr. Expect a minute or two of difference from your mosque."));
         note.setTextColor(Theme.faint(this));
         note.setTextSize(11);

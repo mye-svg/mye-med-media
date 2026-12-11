@@ -14,7 +14,7 @@ public class MatchActivity extends BaseActivity {
                 S.t(this, "متطلبات ومصادر رسمية", "requirements and official sources"), true);
         host.addView(Blocks.h2(this, "USMLE"));
         host.addView(Blocks.p(this, S.t(this,
-                "Step 1 نتيجته نجاح أو رسوب. الحد الأدنى للنجاح في Step 2 CK هو 218 للامتحانات من ١ يوليو ٢٠٢٥. ده حد النجاح، مش توقع قبول في الـMatch.",
+                "Step 1 نتيجته نجاح أو رسوب. الحد الأدنى للنجاح في Step 2 CK هو 218 للامتحانات من 1 يوليو 2025. ده حد النجاح، مش توقع قبول في الـMatch.",
                 "Step 1 is pass/fail. The Step 2 CK passing score is 218 for exams on or after July 1, 2025. This is a passing score, not a Match prediction.")));
         SourceButton.add(this, host, "USMLE · Examination results and scoring", "https://www.usmle.org/scores-transcripts/examination-results-and-scoring");
         host.addView(Blocks.p(this, S.t(this,

@@ -36,7 +36,7 @@ public class QuranActivity extends BaseActivity {
         String title = "hifz".equals(mode)
                 ? S.t(this, "حفظ القرآن", "Memorise")
                 : S.t(this, "القرآن الكريم", "Quran");
-        String sub = S.t(this, "١١٤ سورة · نص عثماني · أوفلاين", "114 surahs · Uthmani · offline");
+        String sub = S.t(this, "114 سورة · نص عثماني · أوفلاين", "114 surahs · Uthmani · offline");
         if (reciter.length() > 0) {
             java.util.List<QuranRepo.Reciter> recs = QuranRepo.get(this).reciters();
             for (int i = 0; i < recs.size(); i++) {

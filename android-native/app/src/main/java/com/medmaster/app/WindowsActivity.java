@@ -29,9 +29,9 @@ public class WindowsActivity extends BaseActivity {
         setContentView(R.layout.activity_screen);
         LinearLayout host = (LinearLayout) findViewById(R.id.host);
         Ui.header(this, S.t(this, "ويندوز", "Windows"),
-                S.t(this, "نسخة الكمبيوتر ٩.٠.٨٣", "desktop copy 9.0.83"), true);
+                S.t(this, "نسخة الكمبيوتر 9.0.83", "desktop copy 9.0.83"), true);
         host.addView(Blocks.p(this, S.t(this,
-                "نسخة MYE للكمبيوتر، نفس المحتوى، حجمها حوالي ١١٥ ميجا. التنزيل بيحصل بمدير التنزيل بتاع الموبايل، وتقدر تبعتها للكمبيوتر بعد كده.",
+                "نسخة MYE للكمبيوتر، نفس المحتوى، حجمها حوالي 115 ميجا. التنزيل بيحصل بمدير التنزيل بتاع الموبايل، وتقدر تبعتها للكمبيوتر بعد كده.",
                 "The desktop copy of MYE, same content, about 115 MB. The phone downloader fetches it, then you can send it to a computer.")));
 
         LinearLayout card = Blocks.card(this);

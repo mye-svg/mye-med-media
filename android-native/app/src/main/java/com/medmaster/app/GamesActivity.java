@@ -37,7 +37,7 @@ public class GamesActivity extends BaseActivity {
     }
 
     private void menu() {
-        Ui.header(this, S.t(this, "الألعاب", "Games"), S.t(this, "٦٠ ثانية للمرحلة", "60 seconds a round"), true);
+        Ui.header(this, S.t(this, "الألعاب", "Games"), S.t(this, "60 ثانية للمرحلة", "60 seconds a round"), true);
         add("tf", S.t(this, "صح ولا غلط", "True or false"), S.t(this, "جملة قدامك، ممكن تكون صح أو متبدلة", "A statement that may have been swapped"));
         add("pick", S.t(this, "اختار الإجابة", "Pick the answer"), S.t(this, "أربع إجابات وواحد صح", "Four answers, one right"));
     }

@@ -227,12 +227,12 @@ final class Updater {
     static String verifyReport(Context ctx) {
         StringBuilder sb = new StringBuilder();
         File self = new File(ctx.getApplicationInfo().sourceDir);
-        sb.append("١) التطبيق المثبّت\n");
+        sb.append("1) التطبيق المثبّت\n");
         sb.append("   الملف: ").append(self.getName()).append(" · ").append(self.length()).append(" بايت\n");
         sb.append("   md5: ").append(md5(self)).append("\n");
         sb.append("   نفس توقيع التطبيق: ").append(sameSigner(ctx, self) ? "أيوه" : "لأ").append("\n\n");
 
-        sb.append("٢) نسخة معدّلة (آخر كيلوبايت مقطوع)\n");
+        sb.append("2) نسخة معدّلة (آخر كيلوبايت مقطوع)\n");
         File bad = new File(ctx.getCacheDir(), "tampered.apk");
         try {
             copy(self, bad);
