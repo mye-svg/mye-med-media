@@ -16,7 +16,7 @@ public class AtlasViewActivity extends BaseActivity {
     private WebView web;
     /** the atlas pages may only load their own downloaded files and may not talk to any other origin */
     private static final String CSP =
-            "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; "
+            "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' data: blob:; "
             + "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; "
             + "connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'";
 

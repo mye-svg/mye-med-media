@@ -560,6 +560,7 @@ public class MainActivity extends BaseActivity {
                 i.putExtra("probe", src.getBooleanExtra("probe", false));
                 i.putExtra("check", src.getBooleanExtra("check", false));
                 i.putExtra("download", src.getBooleanExtra("download", false));
+                i.putExtra("verify", src.getBooleanExtra("verify", false));
             }
         } else if ("practical".equals(screen)) {
             i = new Intent(this, PracticalActivity.class);

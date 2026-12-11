@@ -488,6 +488,13 @@ adb shell am start -W -n com.medmaster.app/.MainActivity --es screen windows
 sleep 7
 ui_tap_first_clickable
 sleep 30
+# the home screen, for the counters
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity >/dev/null 2>&1 || true
+sleep 7
+shot "00-home.png"
+smoke 00-home
+
 # the update file check: the installed APK passes, a tampered copy is refused
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen update --ez verify true >/dev/null 2>&1 || true
