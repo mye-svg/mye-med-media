@@ -32,6 +32,14 @@ final class Images {
 
     private Images() {}
 
+    /**
+     * Views waiting for a URL that is already downloading. One picture is fetched once even when
+     * two views ask for it in the same frame (a cover and the backdrop behind it), so neither can
+     * read the cache file while the other is still writing it.
+     */
+    private static final java.util.Map<String, java.util.List<ImageView>> WAITING =
+            new java.util.HashMap<String, java.util.List<ImageView>>();
+
     static void load(final Context ctx, final ImageView iv, final String url) {
         if (url == null || url.length() == 0) {
             iv.setTag(null);
@@ -47,14 +55,36 @@ final class Images {
         iv.setTag(url);
         iv.setImageDrawable(null);
         final Context app = ctx.getApplicationContext();
+        synchronized (WAITING) {
+            java.util.List<ImageView> list = WAITING.get(url);
+            if (list != null) {
+                list.add(iv);
+                return;
+            }
+            list = new java.util.ArrayList<ImageView>();
+            list.add(iv);
+            WAITING.put(url, list);
+        }
         POOL.execute(new Runnable() {
             @Override public void run() {
                 final Bitmap bm = fetch(app, url);
-                if (bm == null) return;
-                CACHE.put(url, bm);
+                final java.util.List<ImageView> waiting;
+                synchronized (WAITING) {
+                    waiting = WAITING.remove(url);
+                }
+                if (bm != null) CACHE.put(url, bm);
                 UI.post(new Runnable() {
                     @Override public void run() {
-                        if (url.equals(iv.getTag())) iv.setImageBitmap(bm);
+                        if (waiting == null) return;
+                        for (int i = 0; i < waiting.size(); i++) {
+                            ImageView v = waiting.get(i);
+                            if (v == null) continue;
+                            if (bm == null) {
+                                v.setTag(null);
+                                continue;
+                            }
+                            if (url.equals(v.getTag())) v.setImageBitmap(bm);
+                        }
                     }
                 });
             }
