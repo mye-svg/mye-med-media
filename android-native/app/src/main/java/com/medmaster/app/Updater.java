@@ -334,7 +334,12 @@ final class Updater {
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    JSONObject v = new JSONObject(get(VERSION_URL));
+                    byte[] raw = bytes(VERSION_URL);
+                    String sig = new String(bytes(VERSION_SIG_URL), "UTF-8");
+                    if (!Trust.signed(raw, sig)) {
+                        throw new java.io.IOException("المانيفست مش موقّع — مفيش نسخة موثوقة أقدر أعرضها");
+                    }
+                    JSONObject v = new JSONObject(new String(raw, "UTF-8"));
                     final int code = v.optInt("versionCode", 0);
                     final String name = v.optString("versionName", "");
                     final String apk = v.optString("apk", "");
@@ -363,7 +368,12 @@ final class Updater {
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    JSONObject v = new JSONObject(get(VERSION_URL));
+                    byte[] raw = bytes(VERSION_URL);
+                    String sig = new String(bytes(VERSION_SIG_URL), "UTF-8");
+                    if (!Trust.signed(raw, sig)) {
+                        throw new java.io.IOException("المانيفست مش موقّع — مفيش نسخة موثوقة أقدر أعرضها");
+                    }
+                    JSONObject v = new JSONObject(new String(raw, "UTF-8"));
                     final int code = v.optInt("versionCode", 0);
                     final String name = v.optString("versionName", "");
                     final String apk = v.optString("apk", "");
