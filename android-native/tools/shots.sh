@@ -448,6 +448,8 @@ for m in lessons sakina prophets drama; do
 done
 
 # Qibla with a real fix injected into the emulator's GPS.
+adb shell cmd location set-location-enabled true || true
+adb shell settings put secure location_mode 3 || true
 adb shell pm grant com.medmaster.app android.permission.ACCESS_FINE_LOCATION || true
 adb shell pm grant com.medmaster.app android.permission.ACCESS_COARSE_LOCATION || true
 adb shell settings put secure mock_location 1 || true
