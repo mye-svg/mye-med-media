@@ -35,7 +35,7 @@ public class DrugsActivity extends BaseActivity {
         Theme.apply(this);
         setContentView(R.layout.activity_screen);
         LinearLayout host = (LinearLayout) findViewById(R.id.host);
-        Ui.header(this, S.t(this, "دليل الأدوية", "Drug guide"), S.t(this, "٢٧,٤٨٧ دواء مصري · أوفلاين", "27,487 Egyptian drugs · offline"), true);
+        Ui.header(this, S.t(this, "دليل الأدوية", "Drug guide"), S.t(this, "قاعدة مصرية · أوفلاين", "Egyptian database · offline"), true);
 
         final EditText box = new EditText(this);
         box.setHint(S.t(this, "اسم الدواء أو المادة الفعالة", "Trade name or active substance"));
@@ -68,7 +68,14 @@ public class DrugsActivity extends BaseActivity {
                     @Override public void run() {
                         if (isFinishing() || isDestroyed()) return;
                         if (rows == null) status.setText(S.t(DrugsActivity.this, "تعذّر تحميل القاعدة", "Could not load"));
-                        else find(box.getText().toString());
+                        else {
+                            // the header count comes from the file itself, in the same digits as the counter line
+                            TextView sub = (TextView) findViewById(R.id.h_sub);
+                            if (sub != null) sub.setText(S.t(DrugsActivity.this,
+                                    arabic(rows.length()) + " دواء مصري · أوفلاين",
+                                    String.format(Locale.US, "%,d", rows.length()) + " Egyptian drugs · offline"));
+                            find(box.getText().toString());
+                        }
                     }
                 });
             }
@@ -101,6 +108,17 @@ public class DrugsActivity extends BaseActivity {
         }
     }
 
+    /** Latin digits with grouping, then the same digits in Arabic-Indic, like the header. */
+    private static String arabic(long n) {
+        String s = String.format(Locale.US, "%,d", n);
+        StringBuilder b = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            b.append(c >= '0' && c <= '9' ? (char) ('\u0660' + (c - '0')) : c);
+        }
+        return b.toString();
+    }
+
     private static List<String> list(JSONArray a) {
         List<String> out = new ArrayList<String>();
         for (int i = 0; a != null && i < a.length(); i++) out.add(a.optString(i));
@@ -112,7 +130,7 @@ public class DrugsActivity extends BaseActivity {
         String needle = q.trim().toLowerCase(Locale.ROOT);
         if (rows == null) return;
         if (needle.length() == 0) {
-            status.setText(rows.length() + " " + S.t(this, "دواء — أول ٤٠ دواء، اكتب للبحث", "drugs — first 40, type to search"));
+            status.setText(S.t(this, arabic(rows.length()) + " دواء — أول ٤٠ دواء، اكتب للبحث", String.format(Locale.US, "%,d", rows.length()) + " drugs — first 40, type to search"));
         }
         int shown = 0;
         for (int i = 0; i < rows.length() && shown < 40; i++) {
@@ -157,7 +175,7 @@ public class DrugsActivity extends BaseActivity {
             results.addView(t);
             shown++;
         }
-        if (!needle.isEmpty()) status.setText(shown + S.t(this, " نتيجة معروضة", " results shown"));
+        if (!needle.isEmpty()) status.setText(S.t(this, arabic(shown) + " نتيجة معروضة", shown + " results shown"));
         if (shown == 0) {
             TextView t = new TextView(this);
             t.setText(S.t(this, "مفيش دواء بالاسم ده.", "No drug with that name."));
