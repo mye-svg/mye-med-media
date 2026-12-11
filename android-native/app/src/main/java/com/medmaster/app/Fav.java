@@ -23,6 +23,9 @@ final class Fav {
 
     private Fav() { }
 
+    /** set when the saved list could not be read, so the screen can say so */
+    static String lastError = "";
+
     private static SharedPreferences sp(Context c) {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
@@ -43,8 +46,10 @@ final class Fav {
                 it.sub = o.optString("u");
                 out.add(it);
             }
+            lastError = "";
         } catch (Throwable swallowed) {
-            android.util.Log.w("MYE_ERR", "Fav.java:46: " + swallowed); }
+            android.util.Log.w("MYE_ERR", "Fav.java:46: " + swallowed);
+            lastError = "مش قادر أقرا المحفوظات على الجهاز."; }
         return out;
     }
 

@@ -33,6 +33,14 @@ public class FavoritesActivity extends BaseActivity {
         List<Fav.Item> items = Fav.all(this);
         Ui.header(this, S.t(this, "المفضلة", "Saved"),
                 S.n(this, items.size()) + " " + S.t(this, "عنصر محفوظ", "saved"), true);
+        if (Fav.lastError.length() > 0) {
+            TextView warn = new TextView(this);
+            warn.setText(Fav.lastError);
+            warn.setTextColor(Theme.dim(this));
+            warn.setTextSize(13);
+            warn.setPadding(0, Ui.dp(this, 10), 0, 0);
+            host.addView(warn);
+        }
         if (items.isEmpty()) {
             TextView t = new TextView(this);
             t.setText(S.t(this,

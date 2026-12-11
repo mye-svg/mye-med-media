@@ -30,8 +30,15 @@ public class EpisodeActivity extends BaseActivity {
             arr = new JSONArray(raw == null ? "[]" : raw);
         } catch (Throwable swallowed) {
             android.util.Log.w("MYE_ERR", "EpisodeActivity.java:31: " + swallowed);
+            arr = null;
         }
         int count = arr == null ? 0 : arr.length();
+        if (raw != null && raw.length() > 2 && count == 0) {
+            TextView broken = Blocks.p(this, S.t(this, "قايمة الحلقات مش مقروءة. جرّب تفتح السلسلة تاني.",
+                    "The episode list could not be read. Open the series again."));
+            broken.setTextColor(Theme.dim(this));
+            host.addView(broken);
+        }
         Ui.header(this, series == null ? "" : series,
                 S.n(this, count) + S.t(this, " حلقة", " episodes"), true);
         for (int i = 0; i < count; i++) {

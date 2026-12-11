@@ -89,6 +89,8 @@ public class CatalogPlayerActivity extends BaseActivity {
             toggle.setText(S.t(this, "إيقاف", "Pause"));
         } catch (Throwable swallowed) {
             android.util.Log.w("MYE_ERR", "CatalogPlayerActivity.java:89: " + swallowed);
+            android.widget.Toast.makeText(this, S.t(this, "مش قادر أشغّل المقطع ده.", "Could not play this track."),
+                    android.widget.Toast.LENGTH_LONG).show();
         }
     }
 
@@ -98,6 +100,8 @@ public class CatalogPlayerActivity extends BaseActivity {
             toggle.setText(S.t(this, "تشغيل", "Play"));
         } catch (Throwable swallowed) {
             android.util.Log.w("MYE_ERR", "CatalogPlayerActivity.java:97: " + swallowed);
+            android.widget.Toast.makeText(this, S.t(this, "مش قادر أوقف التشغيل.", "Could not pause playback."),
+                    android.widget.Toast.LENGTH_LONG).show();
         }
     }
 

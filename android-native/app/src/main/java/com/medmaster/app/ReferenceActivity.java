@@ -58,6 +58,8 @@ public class ReferenceActivity extends BaseActivity {
             try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(SOURCE))); }
             catch (android.content.ActivityNotFoundException swallowed) {
                 android.util.Log.w("MYE_ERR", "ReferenceActivity.java: no activity for this link: " + swallowed);
+                android.widget.Toast.makeText(ReferenceActivity.this,
+                        "مفيش متصفح يفتح الرابط ده.", android.widget.Toast.LENGTH_LONG).show();
             }
         });
         src.setTextSize(11);

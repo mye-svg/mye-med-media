@@ -56,3 +56,19 @@ dependencies {
     implementation 'androidx.webkit:webkit:1.11.0'
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
 }
+
+// A failure that disappears is a bug: no catch block may be empty.
+tasks.register('noEmptyCatch') {
+    doLast {
+        def bad = []
+        fileTree('src/main/java').matching { include '**/*.java' }.each { f ->
+            def text = f.getText('UTF-8')
+            def m = text =~ /catch\s*\([^)]*\)\s*\{\s*\}/
+            if (m.find()) bad << f.name
+        }
+        if (!bad.isEmpty()) {
+            throw new GradleException("Empty catch block in: " + bad.join(', ') + " - log it or show it.")
+        }
+    }
+}
+tasks.named('preBuild') { dependsOn 'noEmptyCatch' }

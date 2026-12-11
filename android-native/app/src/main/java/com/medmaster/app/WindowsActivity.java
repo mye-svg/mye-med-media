@@ -94,7 +94,11 @@ public class WindowsActivity extends BaseActivity {
                                     try {
                                         startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS));
                                     } catch (Throwable swallowed) {
-            android.util.Log.w("MYE_ERR", "WindowsActivity.java:96: " + swallowed); }
+            android.util.Log.w("MYE_ERR", "WindowsActivity.java:96: " + swallowed);
+                                        android.widget.Toast.makeText(WindowsActivity.this,
+                                                S.t(WindowsActivity.this, "مفيش تطبيق بيفتح مجلد التنزيلات.",
+                                                        "No app can open the downloads folder."),
+                                                android.widget.Toast.LENGTH_LONG).show(); }
                                 }
                             });
                             return;
