@@ -43,7 +43,7 @@ public class CompareActivity extends BaseActivity {
                 name.setTypeface(Theme.display(this));
                 card.addView(name);
                 for (int c = 1; c < cells.length; c++) {
-                    TextView v = Blocks.p(this, cells[c]);
+                    TextView v = Blocks.p(this, Bidi.wrap(cells[c]));
                     v.setTextColor(c == cells.length - 1 ? Theme.faint(this) : Theme.dim(this));
                     card.addView(v);
                 }

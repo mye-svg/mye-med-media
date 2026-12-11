@@ -173,6 +173,20 @@ public class CatalogPlayerActivity extends BaseActivity {
                     .build());
             audio.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
                 @Override public void onPrepared(MediaPlayer mp) {
+                    // an item flagged audio that turns out to carry a picture is played as video,
+                    // so a wrong flag in the catalog never hides the picture behind the poster
+                    if (mp.getVideoWidth() > 0 && mp.getVideoHeight() > 0) {
+                        android.util.Log.i("MYE", "CatalogPlayerActivity: audio-flagged item carries video "
+                                + mp.getVideoWidth() + "x" + mp.getVideoHeight() + ", switching to the video stage");
+                        try { mp.release(); } catch (Throwable released) {
+                            android.util.Log.w("MYE_ERR", "CatalogPlayerActivity.java:onPrepared: " + released); }
+                        audio = null;
+                        poster.setVisibility(View.GONE);
+                        posterBack.setVisibility(View.GONE);
+                        player.setVisibility(View.VISIBLE);
+                        startVideo(url);
+                        return;
+                    }
                     status.setText("");
                     play();
                     tick.post(progress);

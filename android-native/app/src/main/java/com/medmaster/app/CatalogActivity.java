@@ -207,8 +207,11 @@ public class CatalogActivity extends BaseActivity {
                             JSONObject title = e.optJSONObject("title");
                             ep.title = title == null ? String.valueOf(e.optInt("number", j + 1))
                                     : S.t(this, title.optString("ar"), title.optString("en"));
-                            ep.url = e.optString("audioUrl");
-                            ep.audio = !e.optString("videoUrl").isEmpty() ? false : e.optString("audioUrl").length() > 0;
+                            // a series that has a picture plays the picture; the audio file is the fallback
+                            String epVideo = e.optString("videoUrl");
+                            String epAudio = e.optString("audioUrl");
+                            ep.url = epVideo.length() > 0 ? epVideo : epAudio;
+                            ep.audio = epVideo.length() == 0 && epAudio.length() > 0;
                             ep.number = e.optInt("number", j + 1);
                             ep.seconds = e.optInt("duration", 0);
                             if (!ep.url.isEmpty()) it.episodes.add(ep);

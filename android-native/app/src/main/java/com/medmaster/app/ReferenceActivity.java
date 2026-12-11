@@ -81,7 +81,7 @@ public class ReferenceActivity extends BaseActivity {
             for (int i = 1; i < group.length; i++) {
                 if (query.length() == 0 || groupHit || group[i].toLowerCase(java.util.Locale.ROOT).contains(query.toLowerCase(java.util.Locale.ROOT))) {
                     if (body.length() > 0) body.append("\n");
-                    body.append("· ").append(group[i]);
+                    body.append("· ").append(Bidi.wrap(group[i]));
                 }
             }
             if (body.length() == 0) continue;

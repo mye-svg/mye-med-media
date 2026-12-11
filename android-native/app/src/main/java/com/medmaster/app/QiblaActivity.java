@@ -139,7 +139,9 @@ public class QiblaActivity extends BaseActivity implements SensorEventListener, 
         bearing = bearingTo(l.getLatitude(), l.getLongitude());
         double km = distanceKm(l.getLatitude(), l.getLongitude());
         line.setText(String.format(Locale.US, "%.0f°", bearing));
-        status.setText(S.t(this, "المسافة للكعبة ", "Distance to the Kaaba ") + String.format(Locale.US, "%.0f km", km));
+        // the unit is Arabic in the Arabic UI, so the number does not jump to the wrong side of the line
+        status.setText(S.t(this, "المسافة للكعبة ", "Distance to the Kaaba ")
+                + String.format(Locale.US, "%.0f", km) + S.t(this, " كم", " km"));
         needle.setBearing(bearing, azimuth);
     }
 

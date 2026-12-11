@@ -82,7 +82,7 @@ public class CourseActivity extends BaseActivity {
 
     private void draw() {
         host.removeAllViews();
-        Ui.header(this, title, S.t(this, "بطاقة ", "card ") + (at + 1) + " / " + deck.length, true);
+        Ui.header(this, title, S.t(this, "بطاقة ", "card ") + (at + 1) + S.t(this, " من ", " / ") + deck.length, true);
         final String[] c = deck[at];
 
         LinearLayout card = Blocks.card(this);

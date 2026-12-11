@@ -70,7 +70,7 @@
     <string name="lang_switch_to">EN</string>
     <string name="update_sub">تحديث ذاتي · DownloadManager + FileProvider</string>
     <string name="update_installed">النسخة المثبتة: %1$s</string>
-    <string name="update_server_idle">آخر نسخة على السيرفر: —</string>
+    <string name="update_server_idle">آخر نسخة على السيرفر: لسه ما اتفحصتش</string>
     <string name="update_asking">بيسأل السيرفر…</string>
     <string name="update_server">آخر نسخة على السيرفر: %1$s</string>
     <string name="update_newer"> · فيه تحديث</string>
