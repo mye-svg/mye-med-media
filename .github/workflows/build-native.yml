@@ -173,7 +173,7 @@ jobs:
           ls -l /tmp/shots
           cd /tmp/shots
           shopt -s nullglob
-          files=(*.png)
+          files=(*.png 95-catalog-*-player.txt 95-catalog-*-audio.txt)
           for p in logcat.txt atlas-network.txt atlas-webview.txt 94-playback-audio.txt 94-playback-player.txt 96-qibla-location.txt 97-windows-files.txt 97-windows-downloadmgr.txt; do
             if [ -f "$p" ]; then files+=("$p"); fi
           done

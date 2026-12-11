@@ -427,6 +427,10 @@ for m in lessons sakina prophets drama; do
   sleep 9
   ui_tap_first_clickable
   sleep 14
+  if [ "$m" = drama ]; then
+    ui_tap_first_clickable
+    sleep 14
+  fi
   shot "95-catalog-$m-open.png"
   adb shell dumpsys media.player > "$OUT/95-catalog-$m-player.txt" || true
   adb shell dumpsys audio > "$OUT/95-catalog-$m-audio.txt" || true
@@ -435,9 +439,12 @@ done
 # Qibla with a real fix injected into the emulator's GPS.
 adb shell pm grant com.medmaster.app android.permission.ACCESS_FINE_LOCATION || true
 adb shell pm grant com.medmaster.app android.permission.ACCESS_COARSE_LOCATION || true
-adb emu geo fix 31.1300 30.9300 || true
-sleep 2
-adb emu geo fix 31.1301 30.9301 || true
+adb shell settings put secure mock_location 1 || true
+adb shell cmd location providers set-test-provider-enabled gps true || true
+adb shell cmd location providers set-test-provider-location gps --location 31.1300,30.9300 || true
+adb shell cmd location providers set-test-provider-enabled fused true || true
+adb shell cmd location providers set-test-provider-location fused --location 31.1300,30.9300 || true
+adb emu geo fix 30.9300 31.1300 || true
 sleep 6
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen qibla
