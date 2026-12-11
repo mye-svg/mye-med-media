@@ -320,6 +320,18 @@ done
 
 fi
 
+# the menu, top to bottom, so the whole entry list is on record
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen menu
+sleep 7
+for i in $(seq -w 1 8); do
+  shot "70-menu-$i.png"
+  adb shell input swipe 540 1700 540 500 400
+  sleep 2
+done
+shot "71-menu-end.png"
+smoke 71-menu-end
+
 # the newer native screens: reference values, comparison tables, case of the day, USMLE, import,
 # pin, share, rate and the two language courses
 for scr in reference compare case match import pin share rate; do
@@ -503,6 +515,8 @@ else
 fi
 
 # Real first-run downloads, then process restart with Wi-Fi and mobile data disabled.
+# Start from a clean device so the cards show what a new reader sees, not a leftover partial file.
+adb shell pm clear com.medmaster.app >/dev/null 2>&1 || true
 atlas_open() {
   adb shell am force-stop com.medmaster.app
   adb shell am start -W -n com.medmaster.app/.MainActivity --es screen atlas
@@ -526,6 +540,8 @@ atlas_wait() {
   return 1
 }
 atlas_open
+shot "89-atlas-fresh.png"
+smoke 89-atlas-fresh
 atlas_tap 71 35
 atlas_wait new || { atlas_open; atlas_tap 71 35; atlas_wait new || true; }
 atlas_tap 71 51
