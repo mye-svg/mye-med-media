@@ -56,15 +56,17 @@ public class CatalogPlayerActivity extends BaseActivity {
         status = (TextView) findViewById(R.id.status);
         // the video surface must not inherit the RTL layout, or it sits against the right edge
         stage.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        toggle.setText("▶");
+        toggle.setText(S.t(this, "تشغيل", "Play"));
+        toggle.setTextSize(13);
+        time.setTextDirection(View.TEXT_DIRECTION_LTR);
         toggle.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 if (player.isPlaying()) {
                     player.pause();
-                    toggle.setText("▶");
+                    toggle.setText(S.t(CatalogPlayerActivity.this, "تشغيل", "Play"));
                 } else {
                     player.start();
-                    toggle.setText("⏸");
+                    toggle.setText(S.t(CatalogPlayerActivity.this, "إيقاف", "Pause"));
                 }
             }
         });
@@ -103,7 +105,7 @@ public class CatalogPlayerActivity extends BaseActivity {
                     });
                 }
                 player.start();
-                toggle.setText("⏸");
+                toggle.setText(S.t(CatalogPlayerActivity.this, "إيقاف", "Pause"));
                 tick.post(progress);
             }
         });

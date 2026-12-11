@@ -26,9 +26,10 @@
 
         <TextView
             android:id="@+id/toggle"
-            android:layout_width="52dp" android:layout_height="52dp"
-            android:gravity="center" android:textSize="22sp"
-            android:textColor="@color/accent" android:text="▶" />
+            android:layout_width="wrap_content" android:layout_height="48dp"
+            android:gravity="center" android:textSize="13sp"
+            android:minWidth="64dp" android:paddingStart="10dp" android:paddingEnd="10dp"
+            android:textColor="@color/accent" android:text="تشغيل" />
 
         <SeekBar
             android:id="@+id/seek"
@@ -38,7 +39,8 @@
         <TextView
             android:id="@+id/time"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textSize="12sp" android:textColor="@color/text_dim" android:text="0:00 / 0:00" />
+            android:textSize="12sp" android:textColor="@color/text_dim"
+            android:textDirection="ltr" android:text="0:00 / 0:00" />
     </LinearLayout>
 
     <TextView
