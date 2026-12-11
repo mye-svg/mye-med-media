@@ -403,9 +403,15 @@ try:
     s = open('/tmp/ui.xml', encoding='utf-8').read()
 except Exception:
     raise SystemExit
-for m in re.finditer(r'<node[^>]*clickable="true"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
-    x1, y1, x2, y2 = map(int, m.groups())
-    if y1 < 300 or (x2 - x1) < 200 or (y2 - y1) < 60:
+for m in re.finditer(r'<node[^>]*>', s):
+    tag = m.group(0)
+    if 'clickable="true"' not in tag or 'EditText' in tag:
+        continue
+    b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+    if not b:
+        continue
+    x1, y1, x2, y2 = map(int, b.groups())
+    if y1 < 400 or (x2 - x1) < 400 or (y2 - y1) < 100:
         continue
     print((x1 + x2) // 2, (y1 + y2) // 2)
     break
@@ -427,11 +433,15 @@ for m in lessons sakina prophets drama; do
 done
 
 # Qibla with a real fix injected into the emulator's GPS.
-adb emu geo fix 30.9300 31.1300 || true
-sleep 4
+adb shell pm grant com.medmaster.app android.permission.ACCESS_FINE_LOCATION || true
+adb shell pm grant com.medmaster.app android.permission.ACCESS_COARSE_LOCATION || true
+adb emu geo fix 31.1300 30.9300 || true
+sleep 2
+adb emu geo fix 31.1301 30.9301 || true
+sleep 6
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen qibla
-sleep 10
+sleep 14
 shot "96-qibla.png"
 adb shell dumpsys location > "$OUT/96-qibla-location.txt" || true
 
