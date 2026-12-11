@@ -16,7 +16,9 @@ public class AtlasViewActivity extends BaseActivity {
     private WebView web;
     /** the atlas pages may only load their own downloaded files and may not talk to any other origin */
     private static final String CSP =
-            "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' data: blob:; "
+            // 'wasm-unsafe-eval' is what the viewer's WebAssembly decoder needs; it is narrower than
+            // 'unsafe-eval' because it allows WebAssembly only, never eval of a string
+            "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' data: blob:; "
             + "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; "
             + "connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'";
 
@@ -47,7 +49,11 @@ public class AtlasViewActivity extends BaseActivity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 WebResourceResponse response = loader.shouldInterceptRequest(request.getUrl());
-                if (response == null) return new WebResourceResponse("text/plain", "UTF-8", null);
+                if (response == null) {
+                    // a missing file is a 404, not an empty 200: the viewer would try to parse nothing
+                    return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
+                            new java.util.HashMap<String, String>(), null);
+                }
                 String type = response.getMimeType();
                 if (type != null && type.startsWith("text/html")) {
                     java.util.HashMap<String, String> headers = new java.util.HashMap<String, String>();
