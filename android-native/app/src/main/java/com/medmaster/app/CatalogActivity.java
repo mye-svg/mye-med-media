@@ -235,11 +235,16 @@ public class CatalogActivity extends BaseActivity {
                     it.group = key;
                     JSONObject video = o.optJSONObject("video");
                     String v = video == null ? "" : video.optString("url");
+                    String dur = video == null ? "" : video.optString("duration");
+                    // a lesson we host ourselves carries its file in "s" and its minutes in "d"
+                    if (v.isEmpty()) v = o.optString("s");
+                    if (dur.isEmpty() && !o.optString("d").isEmpty()) dur = o.optString("d") + " min";
                     it.url = v;
                     it.pdf = o.optString("p");
                     if (it.url.isEmpty() && it.pdf.isEmpty()) continue;
                     it.sub = v.isEmpty() ? "PDF" : S.t(this, "فيديو", "Video")
-                            + (it.pdf.isEmpty() ? "" : " + PDF");
+                            + (it.pdf.isEmpty() ? "" : " + PDF")
+                            + (dur.isEmpty() ? "" : " · " + dur);
                     items.add(it);
                 }
             }
