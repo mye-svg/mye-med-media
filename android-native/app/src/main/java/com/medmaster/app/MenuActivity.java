@@ -45,25 +45,34 @@ public class MenuActivity extends BaseActivity {
         for (int g = 0; g < GROUPS.length; g++) {
             String[] group = GROUPS[g];
             if (group[0].length() > 0) heading(list, group[0]);
-            // two cards per line, and in an odd group the single card stays on the right in RTL
+            // two cards per line; a lone card in an odd group is centred, so no line ends in an empty square
             int n = group.length - 1;
             for (int i = 1; i <= n; i += 2) {
                 LinearLayout row = new LinearLayout(this);
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 row.setLayoutParams(new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-                row.addView(card(group[i]));
-                if (i + 1 <= n) {
-                    row.addView(card(group[i + 1]));
-                } else {
-                    View spacer = new View(this);
-                    spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
-                    row.addView(spacer);
+                boolean lone = i + 1 > n;
+                if (lone) row.addView(spacer());
+                TextView c = card(group[i]);
+                if (lone) {
+                    LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) c.getLayoutParams();
+                    lp.weight = 2f;
+                    c.setLayoutParams(lp);
                 }
+                row.addView(c);
+                if (lone) row.addView(spacer());
+                else row.addView(card(group[i + 1]));
                 list.addView(row);
             }
         }
         footer(list);
+    }
+
+    private View spacer() {
+        View v = new View(this);
+        v.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
+        return v;
     }
 
     private void heading(LinearLayout list, String text) {
