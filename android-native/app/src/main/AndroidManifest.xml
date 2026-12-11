@@ -79,6 +79,7 @@
         <activity android:name=".CourseActivity" android:exported="false" />
         <activity android:name=".GlossaryActivity" android:exported="false" />
         <activity android:name=".QiblaActivity" android:exported="false" />
+        <activity android:name=".BadgesActivity" android:exported="false" />
         <activity android:name=".CatalogPlayerActivity" android:exported="false" />
         <activity android:name=".EpisodeActivity" android:exported="false" />
         <activity android:name=".CatalogActivity" android:exported="false" />

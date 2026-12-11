@@ -46,7 +46,7 @@ public class QuizActivity extends BaseActivity {
     private String subjectId = "";
     private int count = 20, chap;
     private int idx, right;
-    private boolean exam, cards;
+    private boolean exam, cards, recorded;
     private CountDownTimer timer;
     private long msLeft;
 
@@ -297,6 +297,7 @@ public class QuizActivity extends BaseActivity {
         if (timer != null) { timer.cancel(); timer = null; }
         host.removeAllViews();
         int total = qs.size();
+        if (!recorded) { recorded = true; Stats.quiz(this, right, total); }
         int pct = total == 0 ? 0 : Math.round(right * 100f / total);
         Ui.header(this, S.t(this, "النتيجة", "Result"), name, true);
 
@@ -346,6 +347,7 @@ public class QuizActivity extends BaseActivity {
                 Collections.shuffle(qs);
                 idx = 0;
                 right = 0;
+                recorded = false;
                 picked.clear();
                 missed.clear();
                 if (exam) startTimer();

@@ -78,7 +78,7 @@ public class PartActivity extends BaseActivity {
                 // home offers "continue where you stopped" from this list
                 Recent.add(PartActivity.this,
                         (su == null ? subjectId : su.nameAr) + " · " + title, "", subjectId, chapNum);
-                empty.setText(p == null ? getString(R.string.part_missing) : getString(R.string.no_cards, p.lessons));
+                empty.setText(p == null ? getString(R.string.part_missing) : S.f(PartActivity.this, R.string.no_cards, p.lessons));
                 final String key = p == null ? "" : p.key;
                 new Thread(new Runnable() {
                     @Override public void run() {

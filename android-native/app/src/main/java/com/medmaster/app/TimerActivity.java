@@ -87,6 +87,7 @@ public class TimerActivity extends BaseActivity {
             @Override public void onTick(long ms) { left = ms; paint(); }
             @Override public void onFinish() {
                 running = false;
+                if (!rest) Stats.focus(TimerActivity.this, 25);
                 rest = !rest;
                 left = (rest ? 5 : 25) * 60 * 1000L;
                 paint();

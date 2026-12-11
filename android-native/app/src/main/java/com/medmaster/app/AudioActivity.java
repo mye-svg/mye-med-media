@@ -83,7 +83,7 @@ public class AudioActivity extends BaseActivity {
         repo.start();
         tracks = repo.tracks();
         Ui.header(this, getString(R.string.audio_title),
-                tracks.isEmpty() ? getString(R.string.no_tracks) : getString(R.string.audio_sub, tracks.size()), true);
+                tracks.isEmpty() ? getString(R.string.no_tracks) : S.f(AudioActivity.this, R.string.audio_sub, tracks.size()), true);
         ad.set(tracks);
         ui.post(tick);
 

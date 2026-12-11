@@ -2,6 +2,7 @@ package com.medmaster.app;
 
 import android.content.BroadcastReceiver;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -9,6 +10,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.List;
 import java.util.Locale;
 
@@ -102,13 +105,13 @@ public class MainActivity extends BaseActivity {
             @Override public void onClick(View v) { startActivity(new Intent(MainActivity.this, AccountActivity.class)); }
         });
         addIcon("\uD83C\uDF19", getString(R.string.tb_theme), new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.tb_theme, R.string.tb_theme_body); }
+            @Override public void onClick(View v) { startActivity(new android.content.Intent(MainActivity.this, SettingsActivity.class)); }
         });
         addIcon("Aa", getString(R.string.tb_size), new View.OnClickListener() {
             @Override public void onClick(View v) { Lang.cycleScale(MainActivity.this); }
         });
         addIcon("\u0639A", getString(R.string.tb_font), new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.tb_font, R.string.tb_font_body); }
+            @Override public void onClick(View v) { startActivity(new android.content.Intent(MainActivity.this, SettingsActivity.class)); }
         });
         addIcon("\u21BB", getString(R.string.tb_update), new View.OnClickListener() {
             @Override public void onClick(View v) { startActivity(new Intent(MainActivity.this, UpdateActivity.class)); }
@@ -122,8 +125,8 @@ public class MainActivity extends BaseActivity {
         addIcon("\u2630", getString(R.string.tb_menu), new View.OnClickListener() {
             @Override public void onClick(View v) { startActivity(new Intent(MainActivity.this, MenuActivity.class)); }
         });
-        addIcon(getString(R.string.tb_badges_value), getString(R.string.tb_badges), new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.tb_badges, R.string.tb_badges_body); }
+        addIcon(S.n(this, Stats.earned(this)), getString(R.string.tb_badges), new View.OnClickListener() {
+            @Override public void onClick(View v) { startActivity(new android.content.Intent(MainActivity.this, BadgesActivity.class)); }
         });
     }
 
@@ -178,24 +181,24 @@ public class MainActivity extends BaseActivity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         statsCard.addView(row);
-        Ui.stat(this, row, 0, getString(R.string.stat_streak));
-        Ui.stat(this, row, 1, getString(R.string.stat_level));
-        Ui.stat(this, row, 0, getString(R.string.stat_focus));
+        Ui.stat(this, row, Stats.streak(this), getString(R.string.stat_streak));
+        Ui.stat(this, row, Stats.level(this), getString(R.string.stat_level));
+        Ui.stat(this, row, Stats.focusMinutes(this), getString(R.string.stat_focus));
 
         TextView xp = new TextView(this);
-        xp.setText(getString(R.string.xp_next, S.n(this, 50), S.n(this, 2)));
+        xp.setText(S.f(this, R.string.xp_next, S.n(this, Stats.xpToNext(this))));
         xp.setTextColor(Theme.dim(this));
         xp.setTextSize(12);
         xp.setPadding(0, Ui.dp(this, 8), 0, 0);
         statsCard.addView(xp);
 
         TextView badges = new TextView(this);
-        badges.setText(getString(R.string.badges_show, 0, 7) + " \u25BE");
+        badges.setText(S.f(this, R.string.badges_show, Stats.earned(this), Stats.badges(this).size()) + " \u25BE");
         badges.setTextColor(Theme.accent(this));
         badges.setTextSize(13);
         badges.setPadding(0, Ui.dp(this, 10), 0, 0);
         badges.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.tb_badges, R.string.tb_badges_body); }
+            @Override public void onClick(View v) { startActivity(new android.content.Intent(MainActivity.this, BadgesActivity.class)); }
         });
         statsCard.addView(badges);
 
@@ -238,25 +241,25 @@ public class MainActivity extends BaseActivity {
             @Override public void onClick(View v) { jump(extra); }
         });
         chip(chips, getString(R.string.chip_dis), new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.chip_dis, R.string.mi_dis_body); }
+            @Override public void onClick(View v) { glossary("disease"); }
         });
         chip(chips, getString(R.string.chip_drama), new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.chip_drama, R.string.chip_drama_body); }
+            @Override public void onClick(View v) { catalog("drama"); }
         });
         chip(chips, getString(R.string.chip_mozakerti), new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.chip_mozakerti, R.string.chip_mozakerti_body); }
+            @Override public void onClick(View v) { startActivity(new android.content.Intent(MainActivity.this, PlanActivity.class)); }
         });
         chip(chips, getString(R.string.chip_anat3d), new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.chip_anat3d, R.string.chip_anat3d_body); }
+            @Override public void onClick(View v) { startActivity(new android.content.Intent(MainActivity.this, AtlasActivity.class)); }
         });
         chip(chips, getString(R.string.chip_qbank), new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.chip_qbank, R.string.chip_qbank_body); }
+            @Override public void onClick(View v) { startActivity(new android.content.Intent(MainActivity.this, BankActivity.class)); }
         });
         chip(chips, getString(R.string.chip_usmle), new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.chip_usmle, R.string.chip_usmle_body); }
+            @Override public void onClick(View v) { startActivity(new android.content.Intent(MainActivity.this, MatchActivity.class)); }
         });
         chip(chips, getString(R.string.chip_usmle_q), new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.chip_usmle_q, R.string.chip_usmle_q_body); }
+            @Override public void onClick(View v) { bank("exam"); }
         });
     }
 
@@ -310,7 +313,7 @@ public class MainActivity extends BaseActivity {
 
         heading(extra, R.string.sec_pg_title);
         card(extra, getString(R.string.sec_pg_title), getString(R.string.pg_card_sub), new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.sec_pg_title, R.string.pg_card_body); }
+            @Override public void onClick(View v) { openSection("pgm"); }
         });
         heading(extra, R.string.sec_fav_title);
         TextView none = new TextView(this);
@@ -333,7 +336,7 @@ public class MainActivity extends BaseActivity {
         num.setTypeface(Theme.display(this));
         ((TextView) v.findViewById(R.id.name_ar)).setText(s.nameAr);
         ((TextView) v.findViewById(R.id.name_en)).setText(s.nameEn);
-        ((TextView) v.findViewById(R.id.count)).setText(getString(R.string.sec_count, s.subjects.size(), chapters));
+        ((TextView) v.findViewById(R.id.count)).setText(S.f(this, R.string.sec_count, s.subjects.size(), chapters));
         v.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) { openSection(s.id); }
         });
@@ -404,10 +407,10 @@ public class MainActivity extends BaseActivity {
             @Override public void onClick(View v) { startActivity(new Intent(MainActivity.this, AccountActivity.class)); }
         });
         pillButton(row, R.string.more_export, new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.more_export, R.string.more_backup_body); }
+            @Override public void onClick(View v) { exportBackup(); }
         });
         pillButton(row, R.string.more_import, new View.OnClickListener() {
-            @Override public void onClick(View v) { soon(R.string.more_import, R.string.more_backup_body); }
+            @Override public void onClick(View v) { importBackup(); }
         });
 
         TextView foot = new TextView(this);
@@ -508,6 +511,116 @@ public class MainActivity extends BaseActivity {
         Intent i = new Intent(this, SubjectsActivity.class);
         i.putExtra("section", id);
         startActivity(i);
+    }
+
+    private void glossary(String mode) {
+        Intent i = new Intent(this, GlossaryActivity.class);
+        i.putExtra(GlossaryActivity.MODE, mode);
+        startActivity(i);
+    }
+
+    private void catalog(String mode) {
+        Intent i = new Intent(this, CatalogActivity.class);
+        i.putExtra(CatalogActivity.MODE, mode);
+        startActivity(i);
+    }
+
+    private void bank(String mode) {
+        Intent i = new Intent(this, BankActivity.class);
+        i.putExtra(BankActivity.MODE, mode);
+        startActivity(i);
+    }
+
+    // ---------------------------------------------------------------- backup
+
+    private static final int REQ_EXPORT = 9101;
+    private static final int REQ_IMPORT = 9102;
+
+    private void exportBackup() {
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("application/json");
+        i.putExtra(Intent.EXTRA_TITLE, Backup.name());
+        try {
+            startActivityForResult(i, REQ_EXPORT);
+        } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "MainActivity.exportBackup: " + t);
+            say(S.t(this, "مفيش تطبيق على الجهاز بيحفظ الملفات.", "No app on this phone can save a file."));
+        }
+    }
+
+    private void importBackup() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("*/*");
+        try {
+            startActivityForResult(i, REQ_IMPORT);
+        } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "MainActivity.importBackup: " + t);
+            say(S.t(this, "مفيش تطبيق على الجهاز بيفتح ملفات.", "No app on this phone can open a file."));
+        }
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (res != RESULT_OK || data == null || data.getData() == null) return;
+        final Uri uri = data.getData();
+        if (req == REQ_EXPORT) {
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    String msg;
+                    try {
+                        String text = Backup.dump(MainActivity.this);
+                        OutputStream out = getContentResolver().openOutputStream(uri);
+                        if (out == null) throw new java.io.IOException("no stream");
+                        out.write(text.getBytes("UTF-8"));
+                        out.close();
+                        msg = S.t(MainActivity.this, "النسخة الاحتياطية اتحفظت.", "The backup was saved.");
+                    } catch (Throwable t) {
+                        android.util.Log.w("MYE_ERR", "MainActivity.export: " + t);
+                        msg = S.t(MainActivity.this, "الحفظ فشل: ", "Saving failed: ") + t;
+                    }
+                    final String m = msg;
+                    runOnUiThread(new Runnable() {
+                        @Override public void run() { say(m); }
+                    });
+                }
+            }, "mye-backup-out").start();
+        } else if (req == REQ_IMPORT) {
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    String msg;
+                    boolean ok = false;
+                    try {
+                        InputStream in = getContentResolver().openInputStream(uri);
+                        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                        byte[] buf = new byte[16384];
+                        int n;
+                        while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                        in.close();
+                        int count = Backup.restore(MainActivity.this, new String(bo.toByteArray(), "UTF-8"));
+                        msg = S.f(MainActivity.this, R.string.backup_restored, count);
+                        ok = true;
+                    } catch (Throwable t) {
+                        android.util.Log.w("MYE_ERR", "MainActivity.import: " + t);
+                        msg = S.t(MainActivity.this, "الملف ده مش نسخة احتياطية للتطبيق.", "That file is not a MYE_N backup.");
+                    }
+                    final String m = msg;
+                    final boolean good = ok;
+                    runOnUiThread(new Runnable() {
+                        @Override public void run() {
+                            say(m);
+                            if (good) build();
+                        }
+                    });
+                }
+            }, "mye-backup-in").start();
+        }
+    }
+
+    /** a short line at the top of the screen, in the app's own colours */
+    private void say(String text) {
+        android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show();
     }
 
     private void soon(int titleRes, int bodyRes) {

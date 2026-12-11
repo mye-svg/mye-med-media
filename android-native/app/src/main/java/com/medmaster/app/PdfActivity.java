@@ -62,7 +62,7 @@ public class PdfActivity extends BaseActivity {
                 if (renderer == null) return;
                 int first = lm.findFirstVisibleItemPosition();
                 Ui.header(PdfActivity.this, getString(R.string.pdf_title),
-                        getString(R.string.pdf_page_of, first + 1, renderer.getPageCount()), true);
+                        S.f(this, R.string.pdf_page_of, first + 1, renderer.getPageCount()), true);
             }
         });
 
@@ -157,7 +157,7 @@ public class PdfActivity extends BaseActivity {
             }
             ad.setCount(n);
             msg.setVisibility(View.GONE);
-            Ui.header(this, getString(R.string.pdf_title), getString(R.string.pdf_page_of, 1, n), true);
+            Ui.header(this, getString(R.string.pdf_title), S.f(this, R.string.pdf_page_of, 1, n), true);
         } catch (Throwable t) {
             Log.w(TAG, "open failed: " + t);
             msg.setText(getString(R.string.pdf_failed) + "\n" + t);

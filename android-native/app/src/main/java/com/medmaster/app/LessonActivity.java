@@ -126,7 +126,7 @@ public class LessonActivity extends BaseActivity {
                 String ar = l.length > 1 && l[1] != null ? l[1] : "";
                 if (en.equals("null")) en = "";
                 if (ar.equals("null")) ar = "";
-                t.setText(ar.isEmpty() ? (en.isEmpty() ? getString(R.string.lesson_n, n) : en) : ar);
+                t.setText(ar.isEmpty() ? (en.isEmpty() ? S.f(LessonActivity.this, R.string.lesson_n, n) : en) : ar);
                 sub.setText(en.isEmpty() ? "" : en);
             }
         }

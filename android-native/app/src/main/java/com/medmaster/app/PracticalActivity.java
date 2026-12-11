@@ -125,7 +125,7 @@ public class PracticalActivity extends BaseActivity {
                     @Override public void run() {
                         cards.clear();
                         cards.addAll(found);
-                        state.setText(getString(R.string.practical_count, found.size()));
+                        state.setText(S.f(PracticalActivity.this, R.string.practical_count, found.size()));
                         filter(query.getText().toString());
                     }
                 });

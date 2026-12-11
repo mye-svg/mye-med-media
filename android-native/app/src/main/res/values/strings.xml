@@ -111,6 +111,8 @@
     <string name="stat_level">المستوى</string>
     <string name="stat_focus">دقايق تركيز</string>
     <string name="badges_show">%1$d من %2$d أوسمة مفتوحة</string>
+    <string name="badge_no">%1$d</string>
+    <string name="backup_restored">تم استرجاع %1$d قيمة من النسخة الاحتياطية.</string>
     <string name="chip_modules">الموديولات</string>
     <string name="chip_rounds">الراوندات</string>
     <string name="chip_fav">المفضلة</string>

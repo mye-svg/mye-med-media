@@ -52,7 +52,7 @@ public class AllSubjectsActivity extends BaseActivity {
                 }
                 ad.set(rows);
                 Ui.header(AllSubjectsActivity.this, getString(R.string.all_subjects_title),
-                        getString(R.string.all_subjects_sub, rows.size()), true);
+                        S.f(AllSubjectsActivity.this, R.string.all_subjects_sub, rows.size()), true);
                 empty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
             }
         });
