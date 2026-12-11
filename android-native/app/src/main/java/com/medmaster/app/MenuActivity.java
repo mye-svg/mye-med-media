@@ -23,7 +23,7 @@ public class MenuActivity extends BaseActivity {
                 "خطة المذاكرة", "القيم المرجعية للتحاليل", "المفضلة", "البحث الطبي"},
         {"أدوات ومزايا", "الأدوية", "ترجمة طبية", "ECG والأشعة", "تشريح 3D", "الأمراض", "الحاسبات الطبية",
                 "التحديثات والألعاب", "كورس الإنجليزية", "كورس الألمانية", "استيراد ملفات", "المساعد الذكي",
-                "نماذج الذكاء", "تسبيت التطبيق", "أوصي الصور", "خريطة ذهنية",
+                "نماذج الذكاء", "تثبيت التطبيق", "أوصي الصور", "خريطة ذهنية",
                 "الموقع والبود"},
         {"", "المكتبة", "بحث الأدوية", "مؤقت المذاكرة", "المكتبة المنظمة (PDF)", "جداول مقارنة",
                 "حالة اليوم", "فيديوهات الدروس", "المعادلة الأمريكية"},
@@ -161,7 +161,7 @@ public class MenuActivity extends BaseActivity {
         if (name.equals("حالة اليوم")) { go(CaseActivity.class); return; }
         if (name.equals("المعادلة الأمريكية")) { go(MatchActivity.class); return; }
         if (name.equals("استيراد ملفات") || name.equals("أدوات الملفات (PDF وصور)")) { go(ImportActivity.class); return; }
-        if (name.equals("تسبيت التطبيق")) { go(PinActivity.class); return; }
+        if (name.equals("تثبيت التطبيق")) { go(PinActivity.class); return; }
         if (name.equals("أوصي الصور")) { go(ShareActivity.class); return; }
         if (name.equals("قيّم التطبيق")) { go(RateActivity.class); return; }
         if (name.equals("كورس الإنجليزية")) { course("en"); return; }
