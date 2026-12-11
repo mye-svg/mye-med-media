@@ -105,8 +105,8 @@ public class CatalogPlayerActivity extends BaseActivity {
         String title = getIntent().getStringExtra("title");
         String sub = getIntent().getStringExtra("sub");
         boolean audioOnly = getIntent().getBooleanExtra("audio", false);
-        Ui.header(this, title == null ? "" : title,
-                sub == null || sub.length() == 0 ? S.t(this, "تشغيل", "Now playing") : sub, true);
+        // the line under the title carries the series name, and stays empty when the item has none
+        Ui.header(this, title == null ? "" : title, sub == null ? "" : sub, true);
         stage = (FrameLayout) findViewById(R.id.stage);
         poster = (ImageView) findViewById(R.id.poster);
         posterBack = (ImageView) findViewById(R.id.posterBack);
