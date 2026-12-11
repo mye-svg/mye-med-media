@@ -29,6 +29,9 @@ final class Ui {
         if (b != null) {
             // the platform can draw its own button plate behind the arrow on some screens
             b.setBackground(null);
+            // and a focused view gets a grey highlight square from colorControlHighlight
+            if (android.os.Build.VERSION.SDK_INT >= 26) b.setDefaultFocusHighlightEnabled(false);
+            b.setFocusable(false);
             if (back) {
                 b.setVisibility(View.VISIBLE);
                 b.setOnClickListener(new View.OnClickListener() {
