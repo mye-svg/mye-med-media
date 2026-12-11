@@ -433,7 +433,8 @@ for m in lessons sakina prophets drama; do
   if [ "$m" = drama ]; then
     # the series card opens the episode list; the next tap opens the first episode row
     cp "$OUT/95-catalog-$m-open.png" "$OUT/95-catalog-drama-episodes.png"
-    ui_tap_first_clickable
+    # the only row on this screen is the first episode, right under the header
+    adb shell input tap "$((w * 50 / 100))" "$((h * 21 / 100))"
     sleep 18
     shot "95-catalog-drama-play.png"
   fi
