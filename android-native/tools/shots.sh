@@ -435,7 +435,11 @@ for m in lessons sakina prophets drama; do
   fi
   shot "95-catalog-$m-open.png"
   if [ "$m" = drama ]; then
-    adb shell input tap "$((w * 50 / 100))" "$((h * 50 / 100))"
+    # the series card opens the episode list; tap the first episode row there
+    adb shell input tap "$((w * 50 / 100))" "$((h * 30 / 100))"
+    sleep 6
+    shot "95-catalog-drama-episodes.png"
+    adb shell input tap "$((w * 50 / 100))" "$((h * 30 / 100))"
     sleep 16
     shot "95-catalog-drama-play.png"
   fi

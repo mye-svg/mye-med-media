@@ -80,20 +80,27 @@ public class CatalogPlayerActivity extends BaseActivity {
         player.setOnPreparedListener(new android.media.MediaPlayer.OnPreparedListener() {
             @Override public void onPrepared(android.media.MediaPlayer mp) {
                 status.setText("");
-                int vw = mp.getVideoWidth();
-                int vh = mp.getVideoHeight();
+                final int vw = mp.getVideoWidth();
+                final int vh = mp.getVideoHeight();
                 if (vw > 0 && vh > 0) {
-                    int screenW = getResources().getDisplayMetrics().widthPixels;
-                    int maxH = (int) (getResources().getDisplayMetrics().heightPixels * 0.58f);
-                    int w = screenW;
-                    int h = (int) ((float) w * vh / vw);
-                    if (h > maxH) {
-                        h = maxH;
-                        w = (int) ((float) h * vw / vh);
-                    }
-                    stage.getLayoutParams().width = w;
-                    stage.getLayoutParams().height = Math.max(Ui.dp(CatalogPlayerActivity.this, 180), h);
-                    stage.requestLayout();
+                    // the stage owns whatever height the controls leave; fit the video inside it
+                    stage.post(new Runnable() {
+                        @Override public void run() {
+                            int sh = stage.getHeight();
+                            int sw = stage.getWidth();
+                            if (sh <= 0 || sw <= 0) return;
+                            int w = sw;
+                            int h = (int) ((float) w * vh / vw);
+                            if (h > sh) {
+                                h = sh;
+                                w = (int) ((float) h * vw / vh);
+                            }
+                            android.view.ViewGroup.LayoutParams lp = player.getLayoutParams();
+                            lp.width = w;
+                            lp.height = h;
+                            player.setLayoutParams(lp);
+                        }
+                    });
                 }
                 player.start();
                 toggle.setText("⏸");

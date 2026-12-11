@@ -286,10 +286,21 @@ public class CatalogActivity extends BaseActivity {
             return;
         }
         if (it.episodes != null && !it.episodes.isEmpty()) {
-            String[] names = new String[it.episodes.size()];
-            for (int j = 0; j < names.length; j++) names[j] = it.episodes.get(j).title;
-            new android.app.AlertDialog.Builder(this).setTitle(it.title)
-                    .setItems(names, (dialog, which) -> open(it.episodes.get(which))).show();
+            org.json.JSONArray arr = new org.json.JSONArray();
+            for (int j = 0; j < it.episodes.size(); j++) {
+                Item ep = it.episodes.get(j);
+                org.json.JSONObject o = new org.json.JSONObject();
+                try {
+                    o.put("t", ep.title == null ? "" : ep.title);
+                    o.put("u", ep.url == null ? "" : ep.url);
+                    o.put("d", ep.seconds);
+                } catch (Throwable ignored) {
+                }
+                arr.put(o);
+            }
+            startActivity(new Intent(this, EpisodeActivity.class)
+                    .putExtra(EpisodeActivity.TITLE, it.title)
+                    .putExtra(EpisodeActivity.EPISODES, arr.toString()));
             return;
         }
         if (it.pdf != null && !it.pdf.isEmpty() && it.url != null && !it.url.isEmpty()) {
