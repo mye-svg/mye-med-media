@@ -417,6 +417,8 @@ final class LayerStore {
     }
 
     private static String readText(File f) {
+        // a file that is not there yet is the normal first run, not a failure worth logging
+        if (f == null || !f.isFile()) return "";
         try {
             java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f));
             String line = r.readLine();
@@ -429,8 +431,10 @@ final class LayerStore {
     }
 
     private static long readLong(File f) {
+        String text = readText(f);
+        if (text.length() == 0) return 0;   // nothing stored yet
         try {
-            return Long.parseLong(readText(f));
+            return Long.parseLong(text);
         } catch (Throwable t) {
             android.util.Log.w("MYE_ERR", "LayerStore.java:328: " + t);
             return 0;
