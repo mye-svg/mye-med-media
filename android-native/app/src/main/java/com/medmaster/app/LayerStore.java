@@ -73,6 +73,27 @@ final class LayerStore {
     }
 
     /**
+     * Data files the viewer page reads beside the layer files. The manifest does not list them yet,
+     * so they are fetched by name and kept in step by length; a name that the site does not serve is
+     * skipped. Once the manifest carries them, that path takes over and this list stops mattering.
+     */
+    static final String[] COMPANIONS = {"cards.json", "sysmap.json", "parts.json"};
+
+    private static String companionUrl(String name) {
+        return BASE + "/cand/layers/" + name;
+    }
+
+    /** the bytes of a companion file, or null when the site does not serve it */
+    private static byte[] maybe(String url) {
+        try {
+            return bytes(url);
+        } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "LayerStore.maybe: " + t);
+            return null;
+        }
+    }
+
+    /**
      * The manifest carries the hash of every layer file, so it is the thing an attacker would
      * rewrite. It is only believed when the site's detached signature over its exact bytes checks
      * out against the key built into the app.
@@ -187,6 +208,10 @@ final class LayerStore {
                     long total = pageLen + scriptLen + manifest.getBytes("UTF-8").length;
                     List<Entry> list = entries(m);
                     for (int i = 0; i < list.size(); i++) total += list.get(i).bytes;
+                    for (int i = 0; i < COMPANIONS.length; i++) {
+                        long len = remoteLength(companionUrl(COMPANIONS[i]));
+                        if (len > 0) total += len;
+                    }
                     File d = dir(c);
                     d.mkdirs();
                     write(new File(d, ".total"), Long.toString(total).getBytes("UTF-8"));
@@ -235,6 +260,11 @@ final class LayerStore {
 
             long total = page.length + js.length + manifest.getBytes("UTF-8").length;
             for (int i = 0; i < list.size(); i++) total += list.get(i).bytes;
+            byte[][] extra = new byte[COMPANIONS.length][];
+            for (int i = 0; i < COMPANIONS.length; i++) {
+                extra[i] = maybe(companionUrl(COMPANIONS[i]));
+                if (extra[i] != null) total += extra[i].length;
+            }
             write(new File(root, ".total"), Long.toString(total).getBytes("UTF-8"));
 
             long done = 0;
@@ -268,6 +298,23 @@ final class LayerStore {
                 if (p != null) p.onProgress(done, total, e.path);
             }
 
+            for (int i = 0; i < COMPANIONS.length; i++) {
+                if (extra[i] == null) continue;
+                File out = new File(root, "cand/layers/" + COMPANIONS[i]);
+                out.getParentFile().mkdirs();
+                if (out.isFile() && out.length() == extra[i].length) {
+                    done += extra[i].length;
+                    if (p != null) p.onProgress(done, total, COMPANIONS[i]);
+                    continue;
+                }
+                File part = new File(out.getPath() + ".part");
+                write(part, extra[i]);
+                if (!part.renameTo(out)) throw new java.io.IOException("cannot store " + COMPANIONS[i]);
+                done += extra[i].length;
+                changed = true;
+                if (p != null) p.onProgress(done, total, COMPANIONS[i]);
+            }
+
             changed |= prune(new File(root, "cand/layers"), list);
 
             write(new File(root, ".gen"), generation(manifest).getBytes("UTF-8"));
@@ -287,6 +334,7 @@ final class LayerStore {
             int slash = p.lastIndexOf('/');
             if (slash >= 0) names.add(p.substring(slash + 1));
         }
+        for (int i = 0; i < COMPANIONS.length; i++) names.add(COMPANIONS[i]);
         boolean removed = false;
         File[] kids = dir.listFiles();
         if (kids == null) return false;
