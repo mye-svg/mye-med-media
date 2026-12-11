@@ -137,6 +137,23 @@ final class AtlasStore {
         return out;
     }
 
+    /** a plain sentence for the reader instead of a raw exception */
+    static String reason(Context ctx, Throwable t) {
+        String m = String.valueOf(t);
+        if (m.contains("ENOSPC") || m.toLowerCase(java.util.Locale.US).contains("no space left"))
+            return S.t(ctx, "المساحة على الموبايل مش كفاية. امسح حاجات وجرب تاني.",
+                    "The phone is out of space. Free some room and try again.");
+        if (t instanceof java.net.UnknownHostException || t instanceof java.net.SocketTimeoutException
+                || t instanceof java.net.ConnectException)
+            return S.t(ctx, "مفيش نت أو الاتصال اتقطع. جرب تاني والنت شغال.",
+                    "No connection, or it dropped. Try again when you are online.");
+        if (m.contains("did not match manifest") || m.contains("larger than manifest"))
+            return S.t(ctx, "ملف من الأطلس نزل ناقص. جرب التنزيل تاني.",
+                    "One atlas file came down incomplete. Start the download again.");
+        return S.t(ctx, "حصلت مشكلة في التنزيل. جرب تاني.",
+                "Something went wrong during the download. Try again.");
+    }
+
     /** downloads the light copy; call from a background thread */
     static synchronized void download(Context ctx, Atlas a, Progress p) {
         try {
@@ -185,7 +202,7 @@ final class AtlasStore {
             if (p != null) p.onDone(true, null);
         } catch (Throwable t) {
             Log.w(TAG, "download " + a.id + ": " + t);
-            if (p != null) p.onDone(false, String.valueOf(t));
+            if (p != null) p.onDone(false, reason(ctx, t));
         }
     }
 }
