@@ -101,6 +101,10 @@ final class Auth {
         return sp(c).getString("tokenPlain", "");
     }
 
+    static void clear(Context c) {
+        sp(c).edit().remove("tokenSealed").remove("tokenPlain").apply();
+    }
+
     static long lastSync(Context c) {
         return sp(c).getLong("lastSync", 0);
     }
