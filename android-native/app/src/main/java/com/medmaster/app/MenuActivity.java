@@ -18,7 +18,7 @@ public class MenuActivity extends BaseActivity {
     private static final String[][] GROUPS = {
         {"تحميل التطبيق", "تطبيق أندرويد (APK)", "ويندوز"},
         {"بنك الأسئلة والامتحانات", "بنك الأسئلة", "امتحان تجريبي"},
-        {"الحساب", "حسابي", "قيّم التطبيق"},
+        {"الحساب", "حسابي", "المزامنة بين الأجهزة", "قيّم التطبيق"},
         {"المواد والمذاكرة", "المواد", "الموديولات", "الراوندات / الكلينيكال", "الامتياز", "البطاقات",
                 "خطة المذاكرة", "القيم المرجعية للتحاليل", "المفضلة", "البحث الطبي"},
         {"أدوات ومزايا", "الأدوية", "ترجمة طبية", "ECG والأشعة", "تشريح 3D", "الأمراض", "الحاسبات الطبية",
@@ -131,8 +131,8 @@ public class MenuActivity extends BaseActivity {
         if (name.equals("تطبيق أندرويد (APK)")) { go(UpdateActivity.class); return; }
         if (name.equals("بنك الأسئلة")) { go(BankActivity.class); return; }
         if (name.equals("امتحان تجريبي")) { bank("exam"); return; }
-        if (name.equals("حسابي") || name.equals("المزامنة بين الأجهزة") || name.equals("تقدمك")
-                || name.equals("النسخ الاحتياطي")) { go(AccountActivity.class); return; }
+        if (name.equals("المزامنة بين الأجهزة")) { go(SyncActivity.class); return; }
+        if (name.equals("حسابي")) { go(AccountActivity.class); return; }
         if (name.equals("المواد")) { go(AllSubjectsActivity.class); return; }
         if (name.equals("الموديولات")) { section("bms"); return; }
         if (name.equals("الراوندات / الكلينيكال")) { section("rounds"); return; }

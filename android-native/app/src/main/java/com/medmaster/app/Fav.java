@@ -54,6 +54,26 @@ final class Fav {
         return false;
     }
 
+    static boolean hasKey(Context c, String key) {
+        List<Item> l = all(c);
+        for (int i = 0; i < l.size(); i++) if (l.get(i).key().equals(key)) return true;
+        return false;
+    }
+
+    /** used when a favourite comes back from the account */
+    static void addItem(Context c, String subject, String part, String id, String q, String sub) {
+        if (hasKey(c, subject + "|" + part + "|" + id)) return;
+        Item it = new Item();
+        it.subject = subject;
+        it.part = part;
+        it.id = id;
+        it.q = q;
+        it.sub = sub;
+        List<Item> l = all(c);
+        l.add(it);
+        save(c, l);
+    }
+
     /** add or remove; returns true when the item is now saved */
     static boolean toggle(Context c, Item it) {
         List<Item> l = all(c);

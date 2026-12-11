@@ -495,6 +495,17 @@ sleep 7
 shot "00-home.png"
 smoke 00-home
 
+# the account: the sign-in screen and the sync screen
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen signin >/dev/null 2>&1 || true
+sleep 6
+shot "99-signin.png"
+smoke 99-signin
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen sync >/dev/null 2>&1 || true
+sleep 5
+shot "99-sync.png"
+smoke 99-sync
+
 # the update file check: the installed APK passes, a tampered copy is refused
 adb shell am force-stop com.medmaster.app
 adb shell am start -W -n com.medmaster.app/.MainActivity --es screen update --ez verify true >/dev/null 2>&1 || true

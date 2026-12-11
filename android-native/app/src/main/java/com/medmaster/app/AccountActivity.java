@@ -46,6 +46,28 @@ public class AccountActivity extends BaseActivity {
                 Ui.stat(AccountActivity.this, stats, parts, getString(R.string.stat_parts));
 
                 List<RowAdapter.Row> rows = new ArrayList<RowAdapter.Row>();
+                final boolean in = Auth.signedIn(AccountActivity.this);
+                rows.add(new RowAdapter.Row(
+                        in ? Auth.email(AccountActivity.this) : "مش داخل بحساب",
+                        in ? "الحساب اللي المزامنة شغالة عليه" : "دخول بكود على الإيميل",
+                        in ? "خروج" : "دخول",
+                        new Runnable() {
+                            @Override public void run() {
+                                if (in) {
+                                    Auth.clear(AccountActivity.this);
+                                    recreate();
+                                } else {
+                                    startActivity(new Intent(AccountActivity.this, SignInActivity.class));
+                                }
+                            }
+                        }));
+                rows.add(new RowAdapter.Row("المزامنة بين الأجهزة",
+                        Auth.lastSync(AccountActivity.this) == 0 ? "لسه ما اتزامنتش" : "شغالة على حسابك",
+                        "", new Runnable() {
+                            @Override public void run() {
+                                startActivity(new Intent(AccountActivity.this, SyncActivity.class));
+                            }
+                        }));
                 rows.add(new RowAdapter.Row(getString(R.string.lessons_title), getString(R.string.acct_lessons_sub), "", new Runnable() {
                     @Override public void run() { startActivity(new Intent(AccountActivity.this, LessonActivity.class)); }
                 }));

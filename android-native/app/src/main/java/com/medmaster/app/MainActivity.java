@@ -41,6 +41,8 @@ public class MainActivity extends BaseActivity {
         Theme.apply(this);
         setContentView(R.layout.activity_main);
         Ui.bottomNav(this, "home");
+        // if the reader signed in before, catch up on anything the phone saved while offline
+        Sync.syncQuietly(this);
 
         topbar = (LinearLayout) findViewById(R.id.topbar);
         scroll = (ScrollView) findViewById(R.id.scroll);
@@ -554,6 +556,10 @@ public class MainActivity extends BaseActivity {
         } else if ("audio".equals(screen)) {
             i = new Intent(this, AudioActivity.class);
             if (src != null) i.putExtra("track", src.getIntExtra("track", -1));
+        } else if ("signin".equals(screen)) {
+            i = new Intent(this, SignInActivity.class);
+        } else if ("sync".equals(screen)) {
+            i = new Intent(this, SyncActivity.class);
         } else if ("update".equals(screen)) {
             i = new Intent(this, UpdateActivity.class);
             if (src != null) {
