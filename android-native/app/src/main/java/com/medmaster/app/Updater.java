@@ -179,7 +179,7 @@ final class Updater {
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                     && !act.getPackageManager().canRequestPackageInstalls()) {
-                Toast.makeText(act, "اسمح بتثبيت التطبيقات من MYE_N ثم حاول تاني", Toast.LENGTH_LONG).show();
+                Toast.makeText(act, Bidi.wrap("اسمح بتثبيت التطبيقات من MYE_N ثم حاول تاني"), Toast.LENGTH_LONG).show();
                 act.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         Uri.parse("package:" + act.getPackageName())));
                 return;

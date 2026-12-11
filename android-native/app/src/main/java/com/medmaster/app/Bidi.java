@@ -18,7 +18,7 @@ final class Bidi {
         switch (ch) {
             case ' ': case '.': case ',': case ':': case ';': case '/': case '\\':
             case '%': case '-': case '\u2013': case '\u2014': case '+': case '\u00b0':
-            case '\'': case '\u2019': case '(': case ')': case '[': case ']':
+            case '\'': case '\u2019': case '(': case ')': case '[': case ']': case '_':
             case '<': case '>': case '=': case '*': case '\u00d7': case '\u00f7':
             case '\u2248': case '~': case '&':
                 return true;
