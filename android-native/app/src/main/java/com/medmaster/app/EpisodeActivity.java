@@ -37,6 +37,7 @@ public class EpisodeActivity extends BaseActivity {
             JSONObject o = arr.optJSONObject(i);
             if (o == null) continue;
             final String url = o.optString("u");
+            final boolean audioOnly = o.optBoolean("a", false);
             final String title = o.optString("t");
             int secs = o.optInt("d", 0);
             LinearLayout card = Blocks.card(this);
@@ -53,7 +54,8 @@ public class EpisodeActivity extends BaseActivity {
                 @Override public void onClick(View v) {
                     startActivity(new Intent(EpisodeActivity.this, CatalogPlayerActivity.class)
                             .putExtra("url", url).putExtra("title", title)
-                            .putExtra("sub", seriesName).putExtra("poster", cover));
+                            .putExtra("sub", seriesName).putExtra("poster", cover)
+                            .putExtra("audio", audioOnly));
                 }
             });
             host.addView(card);

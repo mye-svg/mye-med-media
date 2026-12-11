@@ -1,5 +1,7 @@
 package com.medmaster.app;
 
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -13,10 +15,15 @@ import android.widget.VideoView;
 
 import java.util.Locale;
 
-/** Plays one video or audio item from a catalog, with its own play control, seek bar and time. */
+/**
+ * Plays one video or audio item from a catalog, with its own play control, seek bar and time.
+ * An audio episode has no picture, so it plays through a plain MediaPlayer and shows the cover
+ * of its series in the stage instead of an empty black surface.
+ */
 public class CatalogPlayerActivity extends BaseActivity {
 
     private VideoView player;
+    private MediaPlayer audio;
     private TextView toggle;
     private TextView time;
     private TextView status;
@@ -28,9 +35,8 @@ public class CatalogPlayerActivity extends BaseActivity {
 
     private final Runnable progress = new Runnable() {
         @Override public void run() {
-            if (player == null) return;
-            int pos = player.getCurrentPosition();
-            int dur = player.getDuration();
+            int pos = position();
+            int dur = duration();
             if (dur > 0 && !dragging) {
                 seek.setProgress((int) (1000L * pos / dur));
                 time.setText(fmt(pos) + " / " + fmt(dur));
@@ -44,12 +50,60 @@ public class CatalogPlayerActivity extends BaseActivity {
         return String.format(Locale.US, "%d:%02d", s / 60, s % 60);
     }
 
+    private int position() {
+        try {
+            return audio != null ? audio.getCurrentPosition() : (player == null ? 0 : player.getCurrentPosition());
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    private int duration() {
+        try {
+            return audio != null ? audio.getDuration() : (player == null ? 0 : player.getDuration());
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    private boolean playing() {
+        try {
+            return audio != null ? audio.isPlaying() : (player != null && player.isPlaying());
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private void seekTo(int ms) {
+        try {
+            if (audio != null) audio.seekTo(ms); else if (player != null) player.seekTo(ms);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void play() {
+        try {
+            if (audio != null) audio.start(); else if (player != null) player.start();
+            toggle.setText(S.t(this, "إيقاف", "Pause"));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void pause() {
+        try {
+            if (audio != null) audio.pause(); else if (player != null) player.pause();
+            toggle.setText(S.t(this, "تشغيل", "Play"));
+        } catch (Throwable ignored) {
+        }
+    }
+
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         Theme.apply(this);
         setContentView(R.layout.activity_player);
         String title = getIntent().getStringExtra("title");
         String sub = getIntent().getStringExtra("sub");
+        boolean audioOnly = getIntent().getBooleanExtra("audio", false);
         Ui.header(this, title == null ? "" : title,
                 sub == null || sub.length() == 0 ? S.t(this, "تشغيل", "Now playing") : sub, true);
         stage = (FrameLayout) findViewById(R.id.stage);
@@ -66,35 +120,68 @@ public class CatalogPlayerActivity extends BaseActivity {
         time.setTextDirection(View.TEXT_DIRECTION_LTR);
         toggle.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                if (player.isPlaying()) {
-                    player.pause();
-                    toggle.setText(S.t(CatalogPlayerActivity.this, "تشغيل", "Play"));
-                } else {
-                    player.start();
-                    toggle.setText(S.t(CatalogPlayerActivity.this, "إيقاف", "Pause"));
-                }
+                if (playing()) pause(); else play();
             }
         });
         seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar bar, int p, boolean fromUser) {
-                if (fromUser && player.getDuration() > 0) {
-                    player.seekTo((int) (player.getDuration() * (p / 1000f)));
-                }
+                if (fromUser && duration() > 0) seekTo((int) (duration() * (p / 1000f)));
             }
             @Override public void onStartTrackingTouch(SeekBar bar) { dragging = true; }
             @Override public void onStopTrackingTouch(SeekBar bar) { dragging = false; }
         });
-        player.setOnPreparedListener(new android.media.MediaPlayer.OnPreparedListener() {
-            @Override public void onPrepared(android.media.MediaPlayer mp) {
+        final String cover = getIntent().getStringExtra("poster");
+        if (cover != null && cover.length() > 0) Images.load(this, poster, cover);
+        String url = getIntent().getStringExtra("url");
+        if (url == null) return;
+        status.setText(S.t(this, "بيحمّل…", "Loading…"));
+        if (audioOnly) {
+            player.setVisibility(View.GONE);
+            poster.setVisibility(View.VISIBLE);
+            startAudio(url);
+        } else {
+            player.setVisibility(View.VISIBLE);
+            poster.setVisibility(View.GONE);
+            startVideo(url);
+        }
+    }
+
+    private void startAudio(String url) {
+        try {
+            audio = new MediaPlayer();
+            audio.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build());
+            audio.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+                @Override public void onPrepared(MediaPlayer mp) {
+                    status.setText("");
+                    play();
+                    tick.post(progress);
+                }
+            });
+            audio.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+                @Override public boolean onError(MediaPlayer mp, int what, int extra) {
+                    status.setText(S.t(CatalogPlayerActivity.this,
+                            "التشغيل فشل. اتأكد إن النت شغال وجرب تاني.",
+                            "Playback failed. Check your connection and retry."));
+                    return true;
+                }
+            });
+            audio.setDataSource(this, Uri.parse(url));
+            audio.prepareAsync();
+        } catch (Throwable t) {
+            status.setText(S.t(this, "تعذّر فتح الملف: ", "Could not open the file: ") + t);
+        }
+    }
+
+    private void startVideo(String url) {
+        player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+            @Override public void onPrepared(MediaPlayer mp) {
                 status.setText("");
                 final int vw = mp.getVideoWidth();
                 final int vh = mp.getVideoHeight();
-                if (vw <= 0 || vh <= 0) {
-                    // an audio episode has no picture: the cover stands in for the video
-                    player.setVisibility(View.INVISIBLE);
-                    poster.setVisibility(View.VISIBLE);
-                } else {
-                    poster.setVisibility(View.GONE);
+                if (vw > 0 && vh > 0) {
                     // the stage owns whatever height the controls leave; fit the video inside it
                     stage.post(new Runnable() {
                         @Override public void run() {
@@ -114,38 +201,32 @@ public class CatalogPlayerActivity extends BaseActivity {
                         }
                     });
                 }
-                player.start();
-                toggle.setText(S.t(CatalogPlayerActivity.this, "إيقاف", "Pause"));
+                play();
                 tick.post(progress);
             }
         });
-        player.setOnErrorListener(new android.media.MediaPlayer.OnErrorListener() {
-            @Override public boolean onError(android.media.MediaPlayer mp, int what, int extra) {
+        player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+            @Override public boolean onError(MediaPlayer mp, int what, int extra) {
                 status.setText(S.t(CatalogPlayerActivity.this,
                         "التشغيل فشل. اتأكد إن النت شغال وجرب تاني.",
                         "Playback failed. Check your connection and retry."));
                 return true;
             }
         });
-        final String cover = getIntent().getStringExtra("poster");
-        if (cover != null && cover.length() > 0) {
-            poster.setVisibility(View.VISIBLE);
-            Images.load(this, poster, cover);
-        }
-        String url = getIntent().getStringExtra("url");
-        if (url != null) {
-            status.setText(S.t(this, "بيحمّل…", "Loading…"));
-            player.setVideoURI(Uri.parse(url));
-        }
+        player.setVideoURI(Uri.parse(url));
     }
 
     @Override protected void onStop() {
-        if (player != null && player.isPlaying()) player.pause();
+        if (playing()) pause();
         super.onStop();
     }
 
     @Override protected void onDestroy() {
         tick.removeCallbacks(progress);
+        if (audio != null) {
+            try { audio.release(); } catch (Throwable ignored) { }
+            audio = null;
+        }
         super.onDestroy();
     }
 }

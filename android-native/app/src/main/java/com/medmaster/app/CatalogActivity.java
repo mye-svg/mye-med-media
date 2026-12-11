@@ -32,6 +32,7 @@ public class CatalogActivity extends BaseActivity {
 
     private static final class Item {
         String title, sub, url, group, pdf, cover;
+        boolean audio;
         List<Item> episodes;
         int prophetIndex = -1;
         int number;
@@ -205,6 +206,7 @@ public class CatalogActivity extends BaseActivity {
                             ep.title = title == null ? String.valueOf(e.optInt("number", j + 1))
                                     : S.t(this, title.optString("ar"), title.optString("en"));
                             ep.url = e.optString("audioUrl");
+                            ep.audio = !e.optString("videoUrl").isEmpty() ? false : e.optString("audioUrl").length() > 0;
                             ep.number = e.optInt("number", j + 1);
                             ep.seconds = e.optInt("duration", 0);
                             if (!ep.url.isEmpty()) it.episodes.add(ep);
@@ -295,6 +297,7 @@ public class CatalogActivity extends BaseActivity {
                     o.put("t", ep.title == null ? "" : ep.title);
                     o.put("u", ep.url == null ? "" : ep.url);
                     o.put("d", ep.seconds);
+                    o.put("a", ep.audio);
                 } catch (Throwable ignored) {
                 }
                 arr.put(o);
