@@ -9,7 +9,7 @@ import android.widget.TextView;
 /** Cross-device sync: the account, the last run, and a button that really talks to /api/sync. */
 public class SyncActivity extends BaseActivity {
 
-    private TextView who, state, count, run;
+    private TextView who, line, count, run;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -26,9 +26,9 @@ public class SyncActivity extends BaseActivity {
         count.setTextColor(Theme.dim(this));
         host.addView(count);
 
-        state = Blocks.p(this, "");
-        state.setTextColor(Theme.dim(this));
-        host.addView(state);
+        line = Blocks.p(this, "");
+        line.setTextColor(Theme.dim(this));
+        host.addView(line);
 
         run = Blocks.btn(this, S.t(this, "زامن دلوقتي", "Sync now"), true, new View.OnClickListener() {
             @Override public void onClick(View v) { go(); }
@@ -58,13 +58,13 @@ public class SyncActivity extends BaseActivity {
         count.setText(S.t(this, "المحفوظ على الجهاز: ", "Saved on this phone: ") + S.n(this, Fav.all(this).size()));
         long last = Auth.lastSync(this);
         if (last == 0) {
-            state.setText(Auth.signedIn(this)
+            line.setText(Auth.signedIn(this)
                     ? S.t(this, "لسه ما اتزامنتش.", "Not synced yet.")
                     : S.t(this, "سجّل دخول عشان المزامنة تشتغل.", "Sign in so sync can run."));
         } else {
             java.text.DateFormat df = java.text.DateFormat.getDateTimeInstance(
                     java.text.DateFormat.SHORT, java.text.DateFormat.SHORT);
-            state.setText(S.t(this, "آخر مزامنة: ", "Last sync: ") + df.format(new java.util.Date(last))
+            line.setText(S.t(this, "آخر مزامنة: ", "Last sync: ") + df.format(new java.util.Date(last))
                     + (Auth.pending(this) ? S.t(this, " · فيه تغييرات مستنية", " · changes waiting") : ""));
         }
     }
@@ -75,7 +75,7 @@ public class SyncActivity extends BaseActivity {
             return;
         }
         run.setEnabled(false);
-        state.setText(S.t(this, "بنتزامن…", "Syncing…"));
+        line.setText(S.t(this, "بنتزامن…", "Syncing…"));
         new Thread(new Runnable() {
             @Override public void run() {
                 final Sync.Result r = Sync.syncNow(SyncActivity.this);
@@ -83,7 +83,7 @@ public class SyncActivity extends BaseActivity {
                     @Override public void run() {
                         run.setEnabled(true);
                         refresh();
-                        state.setText(r.message);
+                        line.setText(r.message);
                     }
                 });
             }

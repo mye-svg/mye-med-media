@@ -3,9 +3,17 @@ package com.medmaster.app;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
 
-import androidx.security.crypto.EncryptedSharedPreferences;
-import androidx.security.crypto.MasterKey;
+import java.security.KeyStore;
+import java.security.spec.AlgorithmParameterSpec;
+
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
 
 import org.json.JSONObject;
 
@@ -26,22 +34,27 @@ final class Auth {
 
     private Auth() { }
 
+    private static final String ALIAS = "mye_account_key";
+
     private static SharedPreferences sp(Context c) {
-        try {
-            MasterKey key = new MasterKey.Builder(c)
-                    .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                    .build();
-            return EncryptedSharedPreferences.create(c, PREFS, key,
-                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM);
-        } catch (Throwable t) {
-            // some devices refuse the keystore; the file is still private to the app
-            return c.getSharedPreferences(PREFS + "_plain", Context.MODE_PRIVATE);
-        }
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    static String token(Context c) {
-        return sp(c).getString("token", "");
+    /** the token is sealed with a key that never leaves the phone's keystore */
+    private static SecretKey key() throws Exception {
+        KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
+        ks.load(null);
+        if (!ks.containsAlias(ALIAS)) {
+            KeyGenerator kg = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            AlgorithmParameterSpec spec = new KeyGenParameterSpec.Builder(ALIAS,
+                    KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .build();
+            kg.init(spec);
+            kg.generateKey();
+        }
+        return (SecretKey) ks.getKey(ALIAS, null);
     }
 
     static String email(Context c) {
@@ -53,12 +66,39 @@ final class Auth {
     }
 
     static void save(Context c, String token, String email) {
-        sp(c).edit().putString("token", token == null ? "" : token)
-                .putString("email", email == null ? "" : email).apply();
+        String t = token == null ? "" : token;
+        try {
+            Cipher ci = Cipher.getInstance("AES/GCM/NoPadding");
+            ci.init(Cipher.ENCRYPT_MODE, key());
+            byte[] iv = ci.getIV();
+            byte[] ct = ci.doFinal(t.getBytes("UTF-8"));
+            byte[] all = new byte[1 + iv.length + ct.length];
+            all[0] = (byte) iv.length;
+            System.arraycopy(iv, 0, all, 1, iv.length);
+            System.arraycopy(ct, 0, all, 1 + iv.length, ct.length);
+            sp(c).edit().putString("tokenSealed", Base64.encodeToString(all, Base64.NO_WRAP))
+                    .remove("tokenPlain").putString("email", email == null ? "" : email).apply();
+        } catch (Throwable t2) {
+            // no keystore: keep it in the app-private file rather than fail the sign-in
+            sp(c).edit().putString("tokenPlain", t).remove("tokenSealed")
+                    .putString("email", email == null ? "" : email).apply();
+        }
     }
 
-    static void clear(Context c) {
-        sp(c).edit().remove("token").apply();
+    static String token(Context c) {
+        String sealed = sp(c).getString("tokenSealed", "");
+        if (sealed.length() > 0) {
+            try {
+                byte[] all = Base64.decode(sealed, Base64.NO_WRAP);
+                int ivLen = all[0] & 0xff;
+                Cipher ci = Cipher.getInstance("AES/GCM/NoPadding");
+                ci.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, all, 1, ivLen));
+                return new String(ci.doFinal(all, 1 + ivLen, all.length - 1 - ivLen), "UTF-8");
+            } catch (Throwable t) {
+                return "";
+            }
+        }
+        return sp(c).getString("tokenPlain", "");
     }
 
     static long lastSync(Context c) {
