@@ -79,7 +79,7 @@
     <string name="no_subjects">No subjects in this section</string>
     <string name="no_chapters">No chapters</string>
     <string name="no_parts">No parts</string>
-    <string name="home_lead">All of anatomy and physiology in your pocket: %1$d sections, %2$d subjects and %3$s parts, all offline.</string>
+    <string name="home_lead">All of anatomy and physiology in your pocket: %1$s sections, %2$s subjects and %3$s parts, all offline.</string>
     <string name="foot_line">v%1$s · %2$d subjects · %3$s parts · offline</string>
 
     <!-- old-home controls -->
@@ -209,7 +209,7 @@
     <string name="sec_fav_title">Favorites</string>
     <string name="sec_prog_title">Your progress</string>
     <string name="fav_empty">No favorites yet. Open any lesson and tap the star to add it here.</string>
-    <string name="xp_next">%1$d XP to level %2$d</string>
+    <string name="xp_next">%1$s XP to level %2$s</string>
     <string name="badge_quiz1">First quiz</string>
     <string name="badge_quiz10">10 quizzes</string>
     <string name="badge_streak30">30 day streak</string>

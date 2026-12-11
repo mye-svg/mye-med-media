@@ -84,7 +84,7 @@
     <string name="no_subjects">مفيش مواد في القسم ده</string>
     <string name="no_chapters">مفيش فصول</string>
     <string name="no_parts">مفيش أجزاء</string>
-    <string name="home_lead">كل التشريح والفسيولوجي في جيبك: %1$d أقسام، %2$d مادة و%3$s جزء، كلها تشتغل بدون إنترنت.</string>
+    <string name="home_lead">كل التشريح والفسيولوجي في جيبك: %1$s أقسام، %2$s مادة و%3$s جزء، كلها تشتغل بدون إنترنت.</string>
     <string name="foot_line">v%1$s · %2$d مادة · %3$s جزء · أوفلاين</string>
 
     <!-- old-home controls -->
@@ -214,7 +214,7 @@
     <string name="sec_fav_title">المفضلة</string>
     <string name="sec_prog_title">تقدمك</string>
     <string name="fav_empty">مفيش مفضلة بعد. افتح أي درس واضغط النجمة ☆ لإضافته هنا.</string>
-    <string name="xp_next">%1$d XP للمستوى التالي</string>
+    <string name="xp_next">%1$s XP للمستوى التالي</string>
     <string name="badge_quiz1">أول كويز</string>
     <string name="badge_quiz10">١٠ كويزات</string>
     <string name="badge_streak30">٣٠ يوم متتابع</string>

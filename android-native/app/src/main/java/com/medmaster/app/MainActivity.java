@@ -181,7 +181,7 @@ public class MainActivity extends BaseActivity {
         Ui.stat(this, row, 0, getString(R.string.stat_focus));
 
         TextView xp = new TextView(this);
-        xp.setText(getString(R.string.xp_next, 50, 2));
+        xp.setText(getString(R.string.xp_next, S.n(this, 50), S.n(this, 2)));
         xp.setTextColor(Theme.dim(this));
         xp.setTextSize(12);
         xp.setPadding(0, Ui.dp(this, 8), 0, 0);

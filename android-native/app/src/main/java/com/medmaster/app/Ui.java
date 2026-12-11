@@ -91,7 +91,7 @@ final class Ui {
         cell.setPadding(0, dp(a, 12), 0, 0);
 
         TextView v = new TextView(a);
-        v.setText(String.format(Locale.US, "%,d", value));
+        v.setText(S.n(a, value));
         v.setTypeface(Theme.display(a));
         v.setTextSize(26);
         v.setTextColor(Theme.text(a));
