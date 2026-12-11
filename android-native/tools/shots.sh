@@ -413,7 +413,7 @@ for m in re.finditer(r'<node[^>]*>', s):
     if not b:
         continue
     x1, y1, x2, y2 = map(int, b.groups())
-    if y1 < 400 or (x2 - x1) < 400 or (y2 - y1) < 100:
+    if y1 < 200 or (x2 - x1) < 300 or (y2 - y1) < 80:
         continue
     print((x1 + x2) // 2, (y1 + y2) // 2)
     break
@@ -436,10 +436,9 @@ for m in lessons sakina prophets drama; do
   shot "95-catalog-$m-open.png"
   if [ "$m" = drama ]; then
     # the series card opens the episode list; tap the first episode row there
-    adb shell input tap "$((w * 50 / 100))" "$((h * 30 / 100))"
     sleep 6
     shot "95-catalog-drama-episodes.png"
-    adb shell input tap "$((w * 50 / 100))" "$((h * 30 / 100))"
+    ui_tap_first_clickable
     sleep 16
     shot "95-catalog-drama-play.png"
   fi
