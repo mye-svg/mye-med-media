@@ -43,6 +43,8 @@ public class AtlasActivity extends BaseActivity {
         note.setLineSpacing(0, 1.5f);
         host.addView(note);
 
+        layerCard(host);
+
         final AtlasStore.Atlas[] list = AtlasStore.all();
         for (int i = 0; i < list.length; i++) {
             final AtlasStore.Atlas a = list[i];
@@ -134,6 +136,125 @@ public class AtlasActivity extends BaseActivity {
         });
         host.addView(explorer);
     }
+
+
+    /** the layered atlas: about four megabytes, seven files, opens in the /layers viewer */
+    private void layerCard(LinearLayout host) {
+        boolean ready = LayerStore.ready(this);
+        long onDisk = LayerStore.sizeOnDisk(this);
+        long total = LayerStore.total(this);
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
+        card.setBackground(Theme.card(this));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Ui.dp(this, 12);
+        card.setLayoutParams(lp);
+
+        TextView t = new TextView(this);
+        t.setText(S.t(this, "الأطلس الطبقي — الجديد", "Layered atlas — new"));
+        t.setTextSize(17);
+        t.setTextColor(Theme.text(this));
+        t.setTypeface(Theme.display(this));
+        card.addView(t);
+
+        final TextView state = new TextView(this);
+        state.setTextSize(12);
+        state.setTextColor(ready ? Theme.accent(this) : Theme.faint(this));
+        state.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 10));
+        if (ready) {
+            state.setText(S.t(this, "جاهز على الجهاز · ", "on the phone · ") + amount(onDisk));
+        } else if (onDisk > 0 && total > onDisk) {
+            int pct = (int) (onDisk * 100 / total);
+            state.setText(amount(onDisk) + S.t(this, " من ", " of ") + amount(total) + " (" + pct + "%)");
+        } else if (total > 0) {
+            state.setText(S.t(this, "مش منزّل — التنزيل مرة واحدة، ", "not downloaded — one download, ") + amount(total));
+        } else {
+            state.setText(S.t(this, "مش منزّل — التنزيل مرة واحدة بس", "not downloaded — one download only"));
+        }
+        card.addView(state);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        String label = ready
+                ? S.t(this, "إعادة التنزيل", "Download again")
+                : onDisk > 0
+                    ? S.t(this, "كمّل التنزيل", "Continue the download")
+                    : total > 0
+                        ? S.t(this, "تنزيل — ", "Download — ") + amount(total)
+                        : S.t(this, "تنزيل", "Download");
+        TextView download = btn(label, !ready);
+        TextView open = btn(S.t(this, "افتح", "Open"), ready);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        blp.setMarginEnd(Ui.dp(this, 8));
+        download.setLayoutParams(blp);
+        open.setLayoutParams(blp);
+        open.setEnabled(ready);
+        open.setAlpha(ready ? 1f : 0.4f);
+        download.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { startLayers(state); }
+        });
+        open.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (!LayerStore.ready(AtlasActivity.this)) return;
+                Intent i = new Intent(AtlasActivity.this, AtlasViewActivity.class);
+                i.putExtra(AtlasViewActivity.ATLAS_ID, "layers");
+                startActivity(i);
+            }
+        });
+        row.addView(download);
+        row.addView(open);
+        card.addView(row);
+
+        TextView why = new TextView(this);
+        why.setTextSize(11);
+        why.setTextColor(Theme.faint(this));
+        why.setPadding(0, Ui.dp(this, 6), 0, 0);
+        why.setText(ready ? "" : S.t(this, "زر «افتح» بيتفتح بعد ما التنزيل يخلص",
+                "«Open» unlocks when the download finishes"));
+        card.addView(why);
+        host.addView(card);
+
+        if (!askedLayersTotal) {
+            askedLayersTotal = true;
+            if (LayerStore.total(this) == 0) {
+                LayerStore.fetchTotal(this, new Runnable() {
+                    @Override public void run() { ui.post(new Runnable() { @Override public void run() { build(); } }); }
+                });
+            }
+        }
+    }
+
+    private void startLayers(final TextView state) {
+        state.setText(S.t(this, "بيبدأ…", "Starting…"));
+        new Thread(new Runnable() {
+            @Override public void run() {
+                LayerStore.download(AtlasActivity.this, new LayerStore.Progress() {
+                    @Override public void onProgress(final long done, final long total, String file) {
+                        ui.post(new Runnable() {
+                            @Override public void run() {
+                                int pct = total <= 0 ? 0 : (int) (done * 100 / total);
+                                state.setText(amount(done) + S.t(AtlasActivity.this, " من ", " of ")
+                                        + amount(total) + " (" + pct + "%)");
+                            }
+                        });
+                    }
+                    @Override public void onDone(final boolean ok, final String error) {
+                        ui.post(new Runnable() {
+                            @Override public void run() {
+                                if (ok) build();
+                                else state.setText(S.t(AtlasActivity.this, "التنزيل فشل: ", "Download failed: ") + error);
+                            }
+                        });
+                    }
+                });
+            }
+        }, "mye-layers-dl").start();
+    }
+
+    private boolean askedLayersTotal;
 
     private String stateText(AtlasStore.Atlas a, boolean ready, long onDisk) {
         long total = AtlasStore.total(this, a);

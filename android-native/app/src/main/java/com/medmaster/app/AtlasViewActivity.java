@@ -24,12 +24,15 @@ public class AtlasViewActivity extends BaseActivity {
         super.onCreate(saved);
         Theme.apply(this);
         setContentView(R.layout.activity_atlas);
-        AtlasStore.Atlas atlas = "atlas3d".equals(getIntent().getStringExtra(ATLAS_ID))
-                ? AtlasStore.ATLAS3D : AtlasStore.ATLAS;
-        Ui.header(this, atlas.title, S.t(this, "الطبقات الأساسية", "Core layers"), true);
-        if (!AtlasStore.ready(this, atlas)) { finish(); return; }
+        String id = getIntent().getStringExtra(ATLAS_ID);
+        boolean layered = "layers".equals(id);
+        AtlasStore.Atlas atlas = "atlas3d".equals(id) ? AtlasStore.ATLAS3D : AtlasStore.ATLAS;
+        Ui.header(this, layered ? S.t(this, "الأطلس الطبقي", "Layered atlas") : atlas.title,
+                S.t(this, "الطبقات الأساسية", "Core layers"), true);
+        if (layered ? !LayerStore.ready(this) : !AtlasStore.ready(this, atlas)) { finish(); return; }
+        java.io.File root = layered ? LayerStore.dir(this) : AtlasStore.dir(this, atlas);
         WebViewAssetLoader loader = new WebViewAssetLoader.Builder().addPathHandler("/offline/",
-                new WebViewAssetLoader.InternalStoragePathHandler(this, AtlasStore.dir(this, atlas))).build();
+                new WebViewAssetLoader.InternalStoragePathHandler(this, root)).build();
         web = findViewById(R.id.web);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -60,7 +63,7 @@ public class AtlasViewActivity extends BaseActivity {
             }
         });
         web.loadUrl("https://appassets.androidplatform.net/offline/index.html" +
-                (atlas == AtlasStore.ATLAS ? "?lite=1" : ""));
+                (!layered && atlas == AtlasStore.ATLAS ? "?lite=1" : ""));
     }
     @Override protected void onDestroy() {
         if (web != null) { web.destroy(); web = null; }
