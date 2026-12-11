@@ -148,24 +148,54 @@ final class LayerStore {
         }, "mye-layers-check").start();
     }
 
-    /** read the manifest once so the screen can show a real size before anything is downloaded */
+    /**
+     * The size the download will actually cost: the viewer page, its script, the manifest and every
+     * layer file. It must match what download() adds up, or the card promises 3.6 and the phone
+     * shows 4.4 once it is done. The page and the script are measured from Content-Length, so the
+     * estimate costs a header, not 800 KB of data.
+     */
     static void fetchTotal(final Context c, final Runnable then) {
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    String text = text(MANIFEST);
-                    JSONObject m = new JSONObject(text);
-                    long total = text.getBytes("UTF-8").length + 4096;
+                    String manifest = text(MANIFEST);
+                    JSONObject m = new JSONObject(manifest);
+                    long pageLen = remoteLength(PAGE);
+                    if (pageLen <= 0) pageLen = bytes(PAGE).length;
+                    long scriptLen = remoteLength(SCRIPT);
+                    if (scriptLen <= 0) scriptLen = bytes(SCRIPT).length;
+                    long total = pageLen + scriptLen + manifest.getBytes("UTF-8").length;
                     List<Entry> list = entries(m);
                     for (int i = 0; i < list.size(); i++) total += list.get(i).bytes;
                     File d = dir(c);
                     d.mkdirs();
                     write(new File(d, ".total"), Long.toString(total).getBytes("UTF-8"));
-                } catch (Throwable swallowed) {
-            android.util.Log.w("MYE_ERR", "LayerStore.java:163: " + swallowed); }
+                } catch (Throwable t) {
+                    android.util.Log.w("MYE_ERR", "LayerStore.fetchTotal: " + t);
+                }
                 if (then != null) then.run();
             }
         }, "mye-layers-total").start();
+    }
+
+    /** how many bytes a URL will cost, read from Content-Length without downloading the body */
+    private static long remoteLength(String url) {
+        HttpURLConnection con = null;
+        try {
+            con = (HttpURLConnection) new URL(url).openConnection();
+            con.setConnectTimeout(20000);
+            con.setReadTimeout(20000);
+            con.setRequestProperty("User-Agent", "MYE_N");
+            con.setRequestProperty("Accept-Encoding", "identity");
+            con.connect();
+            long len = con.getContentLength();
+            return len;
+        } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "LayerStore.remoteLength: " + t);
+            return -1;
+        } finally {
+            if (con != null) con.disconnect();
+        }
     }
 
     // ------------------------------------------------------------------ sync
