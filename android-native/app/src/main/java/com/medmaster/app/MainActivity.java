@@ -693,6 +693,9 @@ public class MainActivity extends BaseActivity {
                 i.putExtra("check", src.getBooleanExtra("check", false));
                 i.putExtra("download", src.getBooleanExtra("download", false));
                 i.putExtra("verify", src.getBooleanExtra("verify", false));
+                // the download-half proof: without this line the flag never reaches the screen, the
+                // check never runs, and the run looks like a passing screen with nothing in it
+                i.putExtra("verifydl", src.getBooleanExtra("verifydl", false));
             }
         } else if ("practical".equals(screen)) {
             i = new Intent(this, PracticalActivity.class);

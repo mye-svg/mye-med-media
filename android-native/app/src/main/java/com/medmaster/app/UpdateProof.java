@@ -195,6 +195,9 @@ final class UpdateProof {
             @Override public void run() {
                 StringBuilder b = new StringBuilder();
                 File dest = new File(act.getCacheDir(), "verify-download.apk");
+                // said out loud before the first network call, so a run where this never appears is
+                // a routing problem and not a slow download
+                Log.i(TAG, "download check started: " + LIVE_MANIFEST + " -> " + dest);
                 try {
                     byte[] raw = Updater.bytes(LIVE_MANIFEST);
                     byte[] sig = Updater.bytes(LIVE_MANIFEST_SIG);
