@@ -655,34 +655,6 @@ shot "88-drugs-search.png"
 smoke 88-drugs-search
 
 # The update gate proof: every case the app claims to refuse, plus the file it must accept.
-if [ -s "$OUT/87-atlas-bundled-offline.xml" ] && ! grep -q "جاهز على الجهاز" "$OUT/87-atlas-bundled-offline.xml"; then
-  echo "BUNDLED ATLAS NOT READY OFFLINE"
-  exit 1
-fi
-if [ -s "$OUT/96-hardening.txt" ] && grep -q "النتيجة:" "$OUT/96-hardening.txt"; then
-  if grep -q "✘" "$OUT/96-hardening.txt"; then
-    echo "HARDENING PROOF FAILED - a rule did not hold on the device"
-    cat "$OUT/96-hardening.txt"
-    exit 1
-  fi
-else
-  echo "HARDENING PROOF MISSING OR TRUNCATED"
-  cat "$OUT/96-hardening.txt" 2>/dev/null || true
-  exit 1
-fi
-if [ -s "$OUT/98-update-proof.txt" ] && grep -q "النتيجة:" "$OUT/98-update-proof.txt"; then
-  head -3 "$OUT/98-update-proof.txt"
-  if grep -q "✘" "$OUT/98-update-proof.txt"; then
-    echo "UPDATE PROOF FAILED - a case did not behave as claimed"
-    cat "$OUT/98-update-proof.txt"
-    exit 1
-  fi
-else
-  echo "UPDATE PROOF MISSING OR TRUNCATED - the report did not reach logcat"
-  cat "$OUT/98-update-proof.txt" 2>/dev/null || true
-  exit 1
-fi
-
 # The hardening rules, measured on this build: backups off, no custom scheme, no listening port,
 # traversal refused by the asset loader, the WebView flags read back, and the CSP enforced.
 adb shell am force-stop com.medmaster.app
@@ -709,5 +681,34 @@ adb logcat -d -s MYE_LINKS:W MYE_ERR:W >> "$OUT/95-player-refuse.txt" 2>&1 || tr
 cat "$OUT/95-player-refuse.txt"
 if grep -q "CatalogPlayerActivity" "$OUT/95-player-refuse.txt"; then
   echo "PLAYER ACCEPTED AN ADDRESS IT SHOULD REFUSE"
+  exit 1
+fi
+
+# --- every proof must be present and must not show a failing case
+if [ -s "$OUT/87-atlas-bundled-offline.xml" ] && ! grep -q "جاهز على الجهاز" "$OUT/87-atlas-bundled-offline.xml"; then
+  echo "BUNDLED ATLAS NOT READY OFFLINE"
+  exit 1
+fi
+if [ -s "$OUT/96-hardening.txt" ] && grep -q "النتيجة:" "$OUT/96-hardening.txt"; then
+  if grep -q "✘" "$OUT/96-hardening.txt"; then
+    echo "HARDENING PROOF FAILED - a rule did not hold on the device"
+    cat "$OUT/96-hardening.txt"
+    exit 1
+  fi
+else
+  echo "HARDENING PROOF MISSING OR TRUNCATED"
+  cat "$OUT/96-hardening.txt" 2>/dev/null || true
+  exit 1
+fi
+if [ -s "$OUT/98-update-proof.txt" ] && grep -q "النتيجة:" "$OUT/98-update-proof.txt"; then
+  head -3 "$OUT/98-update-proof.txt"
+  if grep -q "✘" "$OUT/98-update-proof.txt"; then
+    echo "UPDATE PROOF FAILED - a case did not behave as claimed"
+    cat "$OUT/98-update-proof.txt"
+    exit 1
+  fi
+else
+  echo "UPDATE PROOF MISSING OR TRUNCATED - the report did not reach logcat"
+  cat "$OUT/98-update-proof.txt" 2>/dev/null || true
   exit 1
 fi
