@@ -45,6 +45,10 @@ public class DrugsActivity extends BaseActivity {
         box.setHintTextColor(Theme.faint(this));
         box.setBackgroundColor(Theme.surface(this));
         box.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
+        // the hint sat low enough to look cut off at the bottom of the box on a 1080-wide phone
+        box.setMinHeight(Ui.dp(this, 56));
+        box.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        box.setIncludeFontPadding(false);
         host.addView(box);
 
         String prefill = getIntent().getStringExtra("q");

@@ -513,6 +513,8 @@ adb shell am start -W -n com.medmaster.app/.MainActivity --es screen update --ez
 sleep 12
 shot "98-update-verify.png"
 smoke 98-update-verify
+# a release build cannot be read with run-as, so the report also goes to logcat as it is produced
+adb logcat -d -s MYE_PROOF:I | sed -n 's/.*MYE_PROOF: //p' > "$OUT/98-update-proof.txt" || true
 
 shot "97-windows-download.png"
 adb shell ls -l /sdcard/Download > "$OUT/97-windows-files.txt" 2>&1 || true
@@ -621,7 +623,7 @@ shot "88-drugs.png"
 smoke 88-drugs
 timeout 25s adb shell uiautomator dump /sdcard/drugs.xml >/dev/null 2>&1 || true
 adb shell cat /sdcard/drugs.xml > "$OUT/88-drugs-text.xml" 2>/dev/null || true
-adb shell input tap 360 430
+adb shell input tap 360 700
 sleep 3
 shot "88-drugs-entry.png"
 adb shell am force-stop com.medmaster.app
@@ -631,19 +633,15 @@ shot "88-drugs-search.png"
 smoke 88-drugs-search
 
 # The update gate proof: every case the app claims to refuse, plus the file it must accept.
-# the app writes the proof into its own files dir, which run-as can read on every API level
-adb exec-out run-as com.medmaster.app cat files/update-proof.txt > "$OUT/98-update-proof.txt" 2>/dev/null || true
-if [ ! -s "$OUT/98-update-proof.txt" ]; then
-  adb pull /sdcard/Android/data/com.medmaster.app/files/update-proof.txt "$OUT/98-update-proof.txt" 2>/dev/null || true
-fi
-if [ -s "$OUT/98-update-proof.txt" ]; then
-  head -4 "$OUT/98-update-proof.txt"
+if [ -s "$OUT/98-update-proof.txt" ] && grep -q "النتيجة:" "$OUT/98-update-proof.txt"; then
+  head -3 "$OUT/98-update-proof.txt"
   if grep -q "✘" "$OUT/98-update-proof.txt"; then
     echo "UPDATE PROOF FAILED - a case did not behave as claimed"
     cat "$OUT/98-update-proof.txt"
     exit 1
   fi
 else
-  echo "UPDATE PROOF FILE MISSING"
+  echo "UPDATE PROOF MISSING OR TRUNCATED - the report did not reach logcat"
+  cat "$OUT/98-update-proof.txt" 2>/dev/null || true
   exit 1
 fi
