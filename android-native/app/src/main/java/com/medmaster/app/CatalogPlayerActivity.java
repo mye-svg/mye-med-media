@@ -110,6 +110,12 @@ public class CatalogPlayerActivity extends BaseActivity {
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        // defence in depth: the activity is not exported, but the address is checked here too
+        if (!Links.media(getIntent().getStringExtra("url"))) {
+            android.util.Log.w("MYE_ERR", "CatalogPlayerActivity: refused an address it will not stream");
+            finish();
+            return;
+        }
         Theme.apply(this);
         setContentView(R.layout.activity_player);
         String title = getIntent().getStringExtra("title");

@@ -770,11 +770,16 @@ public class MainActivity extends BaseActivity {
         } else if ("windows".equals(screen)) {
             i = new Intent(this, WindowsActivity.class);
         } else if ("player".equals(screen)) {
-            i = new Intent(this, CatalogPlayerActivity.class);
-            if (src != null) {
-                i.putExtra("url", src.getStringExtra("url"));
-                i.putExtra("title", src.getStringExtra("title"));
+            String mediaUrl = src == null ? null : src.getStringExtra("url");
+            if (!Links.media(mediaUrl)) {
+                // this intent can come from any app on the phone: an address we would not stream
+                // from ourselves does not get to open the player
+                android.util.Log.w("MYE_ERR", "MainActivity: player intent refused (address not allowed)");
+                return;
             }
+            i = new Intent(this, CatalogPlayerActivity.class);
+            i.putExtra("url", mediaUrl);
+            i.putExtra("title", src.getStringExtra("title"));
         } else if ("qibla".equals(screen)) {
             i = new Intent(this, QiblaActivity.class);
         } else if ("search".equals(screen)) {

@@ -645,3 +645,21 @@ else
   cat "$OUT/98-update-proof.txt" 2>/dev/null || true
   exit 1
 fi
+
+# An exported MainActivity must not let any other app push an address into the player.
+adb shell am force-stop com.medmaster.app
+adb logcat -c || true
+adb shell am start -n com.medmaster.app/.MainActivity --es screen player --es url 'file:///etc/hosts' >/dev/null 2>&1 || true
+sleep 4
+adb shell dumpsys activity activities | grep -m1 mResumedActivity > "$OUT/95-player-refuse.txt" 2>&1 || true
+adb logcat -d -s MYE_LINKS:W MYE_ERR:W >> "$OUT/95-player-refuse.txt" 2>&1 || true
+adb shell am force-stop com.medmaster.app
+adb shell am start -n com.medmaster.app/.MainActivity --es screen player --es url 'https://example.com/not-ours.mp4' >/dev/null 2>&1 || true
+sleep 4
+adb shell dumpsys activity activities | grep -m1 mResumedActivity >> "$OUT/95-player-refuse.txt" 2>&1 || true
+adb logcat -d -s MYE_LINKS:W MYE_ERR:W >> "$OUT/95-player-refuse.txt" 2>&1 || true
+cat "$OUT/95-player-refuse.txt"
+if grep -q "CatalogPlayerActivity" "$OUT/95-player-refuse.txt"; then
+  echo "PLAYER ACCEPTED AN ADDRESS IT SHOULD REFUSE"
+  exit 1
+fi
