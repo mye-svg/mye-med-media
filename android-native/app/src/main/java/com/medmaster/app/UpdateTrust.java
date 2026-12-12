@@ -3,7 +3,6 @@ package com.medmaster.app;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.content.pm.Signature;
 import android.content.pm.SigningInfo;
 import android.os.Build;
 import android.util.Base64;
@@ -222,16 +221,16 @@ final class UpdateTrust {
                     : pm.getPackageArchiveInfo(apkPath, flags);
             if (pi == null || pi.signingInfo == null) return out;
             SigningInfo si = pi.signingInfo;
-            Signature[] arr = si.hasMultipleSigners() ? si.getApkContentsSigners() : si.getSigningCertificateHistory();
+            android.content.pm.Signature[] arr = si.hasMultipleSigners() ? si.getApkContentsSigners() : si.getSigningCertificateHistory();
             if (arr == null) return out;
-            for (Signature s : arr) out.add(sha256Hex(s.toByteArray()));
+            for (android.content.pm.Signature s : arr) out.add(sha256Hex(s.toByteArray()));
         } else {
             int flags = PackageManager.GET_SIGNATURES;
             PackageInfo pi = pkg != null
                     ? pm.getPackageInfo(pkg, flags)
                     : pm.getPackageArchiveInfo(apkPath, flags);
             if (pi == null || pi.signatures == null) return out;
-            for (Signature s : pi.signatures) out.add(sha256Hex(s.toByteArray()));
+            for (android.content.pm.Signature s : pi.signatures) out.add(sha256Hex(s.toByteArray()));
         }
         return out;
     }
