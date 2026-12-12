@@ -104,7 +104,7 @@ tasks.register('drawerAudit') {
         def f = file('src/main/java/com/medmaster/app/MenuActivity.java')
         if (!f.exists()) return
         def text = f.getText('UTF-8')
-        def m = text =~ /GROUPS\s*=\s*\{(.*?)\n    \};/
+        def m = text =~ /(?s)GROUPS\s*=\s*\{(.*?)\n    \};/
         if (!m.find()) {
             throw new GradleException('drawerAudit: GROUPS array not found in MenuActivity.java')
         }
