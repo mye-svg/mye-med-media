@@ -183,6 +183,67 @@ final class UpdateProof {
         return text;
     }
 
+    /**
+     * The download half of the update path, run against the published file: stream it to the phone,
+     * then put it through the same gate the installer runs (size, SHA-256, signing certificate).
+     * Nothing is installed: there is no published native build newer than this one, and Android
+     * refuses to install an older versionCode anyway. That last step is reported as not covered
+     * instead of being dressed up as a pass.
+     */
+    static void runDownloadCheck(final android.app.Activity act, final Cb cb) {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                StringBuilder b = new StringBuilder();
+                File dest = new File(act.getCacheDir(), "verify-download.apk");
+                try {
+                    byte[] raw = Updater.bytes(LIVE_MANIFEST);
+                    byte[] sig = Updater.bytes(LIVE_MANIFEST_SIG);
+                    UpdateTrust.Check c = UpdateTrust.check(act, raw, sig);
+                    if (!c.ok) {
+                        b.append("✘ المانيفست مرفوض — ").append(c.detail()).append('\n');
+                    } else {
+                        b.append("✔ المانيفست اتقبل — ").append(Bidi.wrap(c.sigChars + " حرف → "
+                                + c.sigBytes + " بايت")).append('\n');
+                        JSONObject v = new JSONObject(new String(raw, "UTF-8"));
+                        String apk = v.optString("apk", "");
+                        String sha = v.optString("apkSha256", "").trim();
+                        long size = v.optLong("size", 0);
+                        if (dest.exists() && !dest.delete()) Log.w(TAG, "stale download not deleted");
+                        long started = android.os.SystemClock.elapsedRealtime();
+                        long got = Updater.saveTo(apk, dest);
+                        long ms = Math.max(1, android.os.SystemClock.elapsedRealtime() - started);
+                        long perSec = got * 1000L / ms;
+                        b.append("• التنزيل — ").append(Bidi.wrap(got + " بايت")).append(" · ")
+                                .append(Bidi.wrap(perSec / 1024 + " كيلو/ثانية")).append('\n');
+                        boolean sizeOk = size > 0 && got == size;
+                        b.append(sizeOk ? "✔ " : "✘ ").append("الحجم المنزّل = المعلن — ")
+                                .append(Bidi.wrap(got + " / " + size)).append('\n');
+                        String problem = Updater.gate(act, dest, sha, size);
+                        b.append(problem == null ? "✔ " : "✘ ").append("البصمة والشهادة — ")
+                                .append(problem == null ? "مطابقة، والملف موقّع بنفس شهادة التطبيق" : problem)
+                                .append('\n');
+                    }
+                } catch (Throwable t) {
+                    Log.w(TAG, "download check failed: " + t);
+                    b.append("✘ التنزيل فشل — ").append(String.valueOf(t)).append('\n');
+                } finally {
+                    boolean gone = !dest.exists() || dest.delete();
+                    b.append("• الملف المؤقت — ").append(gone ? "اتمسح" : "لسه موجود").append('\n');
+                }
+                b.append("… التركيب — مش متحقّق: مفيش نسخة أصلية منشورة أرقّ من المثبتة، ")
+                        .append("وأندرويد بيرفض تركيب versionCode أقدم\n");
+                final String text = b.toString();
+                for (String line : text.split("\n")) Log.i(TAG, line);
+                act.runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (act.isFinishing() || act.isDestroyed()) return;
+                        cb.onReport(text);
+                    }
+                });
+            }
+        }, "mye-dlcheck").start();
+    }
+
     private static void liveCase(Context ctx, StringBuilder body, Tally t, String label, String url, String sigUrl) {
         try {
             byte[] raw = Updater.bytes(url);

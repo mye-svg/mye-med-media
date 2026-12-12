@@ -138,6 +138,40 @@ final class Updater {
         return null;
     }
 
+    /**
+     * Streams a URL to a file instead of holding it in memory: the published APK is 78 MB and a
+     * byte[] of that size is an OutOfMemoryError waiting for a slower phone. Returns bytes written.
+     */
+    static long saveTo(String url, File dest) throws Exception {
+        HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
+        con.setConnectTimeout(20000);
+        con.setReadTimeout(60000);
+        con.setRequestProperty("User-Agent", "MYE_N");
+        con.setRequestProperty("Cache-Control", "no-store");
+        int code = con.getResponseCode();
+        if (code != 200) {
+            con.disconnect();
+            throw new java.io.IOException("http " + code + " for " + url);
+        }
+        InputStream in = con.getInputStream();
+        FileOutputStream out = new FileOutputStream(dest);
+        long total = 0;
+        try {
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+                total += n;
+            }
+        } finally {
+            out.close();
+            in.close();
+            con.disconnect();
+        }
+        Log.i(TAG, "downloaded " + total + " bytes from " + url);
+        return total;
+    }
+
     static byte[] bytes(String url) throws Exception {
         HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
         con.setConnectTimeout(15000);

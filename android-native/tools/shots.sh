@@ -537,6 +537,20 @@ shot "98b-update-live.png"
 smoke 98b-update-live
 adb logcat -d | grep -E 'MYE_TRUST|MYE_UPDATER' | sed -e 's/^.*MYE_/MYE_/' > "$OUT/98b-update-log.txt" || true
 
+# The download half of the update path against the published file: stream 78 MB to the phone, then
+# run the installer's own gate on it (size, SHA-256, certificate). Installing is not attempted: there
+# is no newer published native build, and Android refuses an older versionCode.
+adb shell am force-stop com.medmaster.app
+launch -n com.medmaster.app/.MainActivity --es screen update --ez verifydl true >/dev/null 2>&1 || true
+for i in $(seq 1 36); do
+  adb logcat -d -s MYE_PROOF:I | grep -q "الملف المؤقت" && break
+  sleep 5
+done
+sleep 2
+shot "98c-update-download.png"
+smoke 98c-update-download
+adb logcat -d -s MYE_PROOF:I | sed -n 's/.*MYE_PROOF: //p' > "$OUT/98c-update-download.txt" || true
+
 shot "97-windows-download.png"
 adb shell ls -l /sdcard/Download > "$OUT/97-windows-files.txt" 2>&1 || true
 adb shell dumpsys download > "$OUT/97-windows-downloadmgr.txt" 2>&1 || true
@@ -745,5 +759,22 @@ fi
 if ! grep -q "update refused: not-newer" "$OUT/98b-update-log.txt"; then
   echo "THE OLDER PUBLISHED BUILD WAS NOT REFUSED AS NOT-NEWER"
   cat "$OUT/98b-update-log.txt" 2>/dev/null || true
+  exit 1
+fi
+
+# the published APK really came down and passed the installer's gate on this phone
+if ! grep -q "البصمة والشهادة — مطابقة" "$OUT/98c-update-download.txt"; then
+  echo "THE PUBLISHED APK DID NOT PASS THE DOWNLOAD GATE ON THE DEVICE"
+  cat "$OUT/98c-update-download.txt" 2>/dev/null || true
+  exit 1
+fi
+if ! grep -q "الحجم المنزّل = المعلن" "$OUT/98c-update-download.txt"; then
+  echo "THE DOWNLOADED SIZE DID NOT MATCH THE SIGNED MANIFEST"
+  cat "$OUT/98c-update-download.txt" 2>/dev/null || true
+  exit 1
+fi
+if grep -q "✘" "$OUT/98c-update-download.txt"; then
+  echo "DOWNLOAD PROOF HAS A FAILED CASE"
+  cat "$OUT/98c-update-download.txt"
   exit 1
 fi

@@ -127,7 +127,13 @@ final class HardeningProof {
         line("مفيش أي مقبس مفتوح في العملية", fds == 0,
                 fds < 0 ? "مش قادر أقرا مقابس العملية" : fds + " مقبس مفتوح");
         int listeners = listeningSockets();
-        if (listeners < 0) {
+        if (fds == 0) {
+            // A listener IS a socket, so zero open sockets in the process is zero listeners. This is a
+            // conclusion drawn from the count above, not a second measurement, and the line says so.
+            // The moment any socket exists the conclusion stops holding and the table read decides.
+            line("التطبيق مش بيفتح أي بورت", true,
+                    "مشتق من صفر مقابس مفتوحة · جدول المقابس نفسه مش مقروء من جوه التطبيق");
+        } else if (listeners < 0) {
             skipped++;
             body.append("… التطبيق مش بيفتح أي بورت — متعذّر القياس: أندرويد بيمنع قراءة جدول المقابس للتطبيق\n");
         } else {

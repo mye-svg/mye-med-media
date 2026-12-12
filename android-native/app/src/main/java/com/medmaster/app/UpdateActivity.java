@@ -44,6 +44,13 @@ public class UpdateActivity extends BaseActivity {
                 @Override public void onReport(String text) { tvInstall.setText(text); }
             });
         }
+        if (getIntent().getBooleanExtra("verifydl", false)) {
+            tvInstall.setTextSize(11);
+            tvInstall.setText("بينزّل النسخة المنشورة ويتحقق منها…");
+            UpdateProof.runDownloadCheck(this, new UpdateProof.Cb() {
+                @Override public void onReport(String text) { tvInstall.setText(text); }
+            });
+        }
         if (getIntent().getBooleanExtra("probe", false)) {
             tvInstall.setText(Updater.installPathReport(this));
         }
