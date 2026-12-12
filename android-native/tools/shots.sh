@@ -651,12 +651,12 @@ adb shell am force-stop com.medmaster.app
 adb logcat -c || true
 adb shell am start -n com.medmaster.app/.MainActivity --es screen player --es url 'file:///etc/hosts' >/dev/null 2>&1 || true
 sleep 4
-adb shell dumpsys activity activities | grep -m1 mResumedActivity > "$OUT/95-player-refuse.txt" 2>&1 || true
+adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity" > "$OUT/95-player-refuse.txt" 2>&1 || echo "resumed activity line missing" > "$OUT/95-player-refuse.txt"
 adb logcat -d -s MYE_LINKS:W MYE_ERR:W >> "$OUT/95-player-refuse.txt" 2>&1 || true
 adb shell am force-stop com.medmaster.app
 adb shell am start -n com.medmaster.app/.MainActivity --es screen player --es url 'https://example.com/not-ours.mp4' >/dev/null 2>&1 || true
 sleep 4
-adb shell dumpsys activity activities | grep -m1 mResumedActivity >> "$OUT/95-player-refuse.txt" 2>&1 || true
+adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity" >> "$OUT/95-player-refuse.txt" 2>&1 || echo "resumed activity line missing" >> "$OUT/95-player-refuse.txt"
 adb logcat -d -s MYE_LINKS:W MYE_ERR:W >> "$OUT/95-player-refuse.txt" 2>&1 || true
 cat "$OUT/95-player-refuse.txt"
 if grep -q "CatalogPlayerActivity" "$OUT/95-player-refuse.txt"; then
