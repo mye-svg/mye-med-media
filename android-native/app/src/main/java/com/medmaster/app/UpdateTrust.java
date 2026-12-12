@@ -29,16 +29,22 @@ import java.util.Set;
  * attacker can rewrite version.json, but it cannot produce a signature that this key accepts. The
  * SHA-256 of the key's DER is pinned here too, so swapping the resource file is caught as well.
  *
- * Scheme, measured on the live files on 12 Dec 2026, not assumed: version.json.sig is Base64 text
- * of a 384-byte signature, and `openssl dgst -sha256 -verify` (PKCS#1 v1.5) accepts it over the
- * bytes as served, which a PSS signature would not. So: SHA256withRSA, PKCS#1 v1.5.
+ * Scheme, measured on the live files on 13 Dec 2026, not assumed: version.json.rsa.sig is 512
+ * characters of Base64 text with no trailing newline, which decodes to 384 raw bytes, and
+ * `openssl dgst -sha256 -verify` (PKCS#1 v1.5) accepts those bytes over the manifest body exactly as
+ * served. So: SHA256withRSA, PKCS#1 v1.5, and the length rule is applied AFTER the decode: the body
+ * is 512 characters, the signature is 384 bytes, and confusing the two refuses everything.
+ *
+ * The key was replaced on 13 Dec 2026. The old 845c0267...b983 is retired and this build does not
+ * carry it. version.json.pub still serves the old key, and version.json.sig is now a 64-byte
+ * Ed25519 signature; neither is what this app reads.
  */
 final class UpdateTrust {
 
     static final String TAG = "MYE_TRUST";
 
     /** SHA-256 of the SPKI DER of res/raw/update_key.pem; the key that signed the live manifests */
-    static final String KEY_FP = "845c0267ee7b52fe4aa3ba3deca1752bc898ba4b805c3eff75df0deec9c1b983";
+    static final String KEY_FP = "27df86af73ebd9a0ac1f674814212d07773d9668e6d419b9fab59154c80d6159";
 
     /** RSA-3072 signature length; anything else is not a signature from our key */
     static final int SIG_BYTES = 384;
@@ -105,31 +111,64 @@ final class UpdateTrust {
     // ------------------------------------------------------------------ manifest signature
 
     /**
-     * null when rawManifest carries a signature from our key over exactly these bytes; otherwise
-     * the reason it does not. A manifest that fails this is not an update offer at all: nothing
-     * inside it may be believed, including its hashes.
+     * A refusal with a stable English kind, so a log line can tell a bad signature from a missing
+     * file, a stale manifest, or a length that is wrong after the decode. The Arabic message is what
+     * the screen shows; the kind is what someone reading logs two years from now needs.
      */
-    static String manifestProblem(Context ctx, byte[] rawManifest, byte[] sigText) {
+    static final class Check {
+        final boolean ok;
+        final String kind;
+        final String message;
+        /** decoded signature length, or -1 when the body never decoded */
+        final int sigBytes;
+        /** characters in the signature body as served */
+        final int sigChars;
+        final int manifestBytes;
+
+        Check(boolean ok, String kind, String message, int sigBytes, int sigChars, int manifestBytes) {
+            this.ok = ok; this.kind = kind; this.message = message;
+            this.sigBytes = sigBytes; this.sigChars = sigChars; this.manifestBytes = manifestBytes;
+        }
+
+        /** one line for a log: the kind, then the numbers that would explain a surprise */
+        String detail() {
+            return kind + " (sig " + sigChars + " chars -> "
+                    + (sigBytes < 0 ? "?" : sigBytes + " bytes") + ", manifest " + manifestBytes + " bytes)";
+        }
+    }
+
+    /**
+     * The full result of checking a manifest. ok=true means the signature is ours and covers exactly
+     * these bytes, and only then may anything inside the manifest be believed.
+     */
+    static Check check(Context ctx, byte[] rawManifest, byte[] sigText) {
+        int mBytes = rawManifest == null ? 0 : rawManifest.length;
+        int sChars = sigText == null ? 0 : noSpace(new String(sigText, java.nio.charset.Charset.forName("US-ASCII"))).length();
         if (rawManifest == null || rawManifest.length == 0) {
             Log.w(TAG, "manifest empty");
-            return "المانيفست فاضي.";
+            return new Check(false, "empty-manifest", "المانيفست فاضي.", -1, sChars, mBytes);
         }
         PublicKey key = key(ctx);
-        if (key == null) return keyProblem(ctx);
+        if (key == null) {
+            Log.w(TAG, "no usable pinned key: " + keyProblem(ctx));
+            return new Check(false, "no-key", keyProblem(ctx), -1, sChars, mBytes);
+        }
         if (sigText == null || sigText.length == 0) {
             Log.w(TAG, "manifest has no signature beside it (" + rawManifest.length + " bytes)");
-            return "المانيفست مش موقّع: مفيش ملف .sig.";
+            return new Check(false, "no-signature", "المانيفست مش موقّع: مفيش ملف .sig.", -1, 0, mBytes);
         }
         byte[] sig;
         try {
             sig = Base64.decode(noSpace(new String(sigText, "US-ASCII")), Base64.DEFAULT);
         } catch (Throwable t) {
             Log.w(TAG, "manifest signature is not Base64: " + t);
-            return "التوقيع مش Base64 سليم.";
+            return new Check(false, "not-base64", "التوقيع مش Base64 سليم.", -1, sChars, mBytes);
         }
         if (sig.length != SIG_BYTES) {
-            Log.w(TAG, "manifest signature is " + sig.length + " bytes, expected " + SIG_BYTES);
-            return "طول التوقيع " + sig.length + " بايت بدل " + SIG_BYTES + ".";
+            Log.w(TAG, "manifest signature is " + sig.length + " bytes (" + sChars
+                    + " characters as served), expected " + SIG_BYTES);
+            return new Check(false, "bad-length",
+                    "طول التوقيع " + sig.length + " بايت بدل " + SIG_BYTES + ".", sig.length, sChars, mBytes);
         }
         try {
             Signature s = Signature.getInstance("SHA256withRSA");
@@ -138,13 +177,32 @@ final class UpdateTrust {
             if (!s.verify(sig)) {
                 Log.w(TAG, "manifest signature does not verify against the pinned key over "
                         + rawManifest.length + " bytes");
-                return "توقيع المانيفست مش توقيع مفتاحنا.";
+                return new Check(false, "not-our-signature", "توقيع المانيفست مش توقيع مفتاحنا.",
+                        sig.length, sChars, mBytes);
             }
-            Log.i(TAG, "manifest signature ok over " + rawManifest.length + " bytes");
-            return null;
+            Log.i(TAG, "manifest signature ok over " + rawManifest.length + " bytes, " + sChars
+                    + " chars -> " + sig.length + " bytes");
+            return new Check(true, "ok", null, sig.length, sChars, mBytes);
         } catch (Throwable t) {
             Log.w(TAG, "manifest signature check threw: " + t);
-            return "التحقق من التوقيع وقع: " + t;
+            return new Check(false, "verify-threw", "التحقق من التوقيع وقع: " + t, sig.length, sChars, mBytes);
+        }
+    }
+
+    /** null when rawManifest carries a signature from our key over exactly these bytes */
+    static String manifestProblem(Context ctx, byte[] rawManifest, byte[] sigText) {
+        Check c = check(ctx, rawManifest, sigText);
+        return c.ok ? null : c.message;
+    }
+
+    /** decoded length of a Base64 signature body, or -1 when it does not decode */
+    static int sigByteLength(byte[] sigText) {
+        if (sigText == null || sigText.length == 0) return -1;
+        try {
+            return Base64.decode(noSpace(new String(sigText, "US-ASCII")), Base64.DEFAULT).length;
+        } catch (Throwable t) {
+            Log.w(TAG, "signature body is not Base64: " + t);
+            return -1;
         }
     }
 

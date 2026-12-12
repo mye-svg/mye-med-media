@@ -41,7 +41,12 @@ final class Updater {
 
     private static final String TAG = "MYE_UPDATER";
     private static final String VERSION_URL = "https://mye-med.pages.dev/version.json";
-    private static final String VERSION_SIG_URL = VERSION_URL + ".sig";
+    /**
+     * The RSA signature the site publishes beside the manifest. It is NOT version.json.sig: that file
+     * now carries a 64-byte Ed25519 signature for the Windows build. This one is 512 Base64
+     * characters that decode to a 384-byte RSA-3072 signature over the manifest bytes as served.
+     */
+    private static final String VERSION_SIG_URL = VERSION_URL + ".rsa.sig";
     private static final String PREFS = "mye_update";
     private static long pendingId = -1;
     private static boolean autoInstall;
@@ -62,13 +67,27 @@ final class Updater {
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    byte[] raw = bytes(VERSION_URL);
-                    byte[] sig = bytes(VERSION_SIG_URL);
-                    String bad = UpdateTrust.manifestProblem(act, raw, sig);
-                    if (bad != null) {
+                    byte[] raw;
+                    byte[] sig;
+                    try {
+                        raw = bytes(VERSION_URL);
+                    } catch (Throwable net) {
+                        refusal = "مش قادر أجيب المانيفست: " + net.getMessage();
+                        Log.w(TAG, "update refused: missing-manifest (" + net + ")");
+                        return;
+                    }
+                    try {
+                        sig = bytes(VERSION_SIG_URL);
+                    } catch (Throwable net) {
+                        refusal = "مش قادر أجيب توقيع المانيفست: " + net.getMessage();
+                        Log.w(TAG, "update refused: missing-signature (" + net + ")");
+                        return;
+                    }
+                    UpdateTrust.Check checked = UpdateTrust.check(act, raw, sig);
+                    if (!checked.ok) {
                         // an unsigned or re-signed manifest is not an update offer: nothing to trust in it
-                        refusal = bad;
-                        Log.w(TAG, "version.json refused: " + bad);
+                        refusal = checked.message;
+                        Log.w(TAG, "update refused: " + checked.detail());
                         return;
                     }
                     JSONObject v = new JSONObject(new String(raw, "UTF-8"));
@@ -85,7 +104,18 @@ final class Updater {
                         return;
                     }
                     int localCode = act.getPackageManager().getPackageInfo(act.getPackageName(), 0).versionCode;
-                    if (remoteCode <= localCode || apkUrl.length() == 0) return;
+                    if (remoteCode <= localCode) {
+                        // a replay of an older, validly signed manifest is not an update; it is refused
+                        // and said out loud, so a stale channel is a log line and not a mystery
+                        Log.i(TAG, "update refused: not-newer (signed versionCode " + remoteCode
+                                + " <= installed " + localCode + ")");
+                        return;
+                    }
+                    if (apkUrl.length() == 0) {
+                        refusal = "المانيفست الموقّع مفيهوش رابط للـAPK.";
+                        Log.w(TAG, "update refused: no-apk-url (signed manifest has no apk field)");
+                        return;
+                    }
                     SharedPreferences sp = act.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
                     if (sp.getInt("offered", 0) >= remoteCode) return;
                     sp.edit().putInt("offered", remoteCode).apply();

@@ -527,6 +527,16 @@ smoke 98-update-verify
 # a release build cannot be read with run-as, so the report also goes to logcat as it is produced
 adb logcat -d -s MYE_PROOF:I | sed -n 's/.*MYE_PROOF: //p' > "$OUT/98-update-proof.txt" || true
 
+# The manifest path against the live channel, on the device: the signature over the bytes as served
+# has to verify against the key built into this APK, and the offer has to be refused afterwards
+# because the published build is older than the one installed here. Two separate facts, two lines.
+adb shell am force-stop com.medmaster.app
+launch -n com.medmaster.app/.MainActivity --es screen update --ez check true >/dev/null 2>&1 || true
+sleep 10
+shot "98b-update-live.png"
+smoke 98b-update-live
+adb logcat -d | grep -E 'MYE_TRUST|MYE_UPDATER' | sed -e 's/^.*MYE_/MYE_/' > "$OUT/98b-update-log.txt" || true
+
 shot "97-windows-download.png"
 adb shell ls -l /sdcard/Download > "$OUT/97-windows-files.txt" 2>&1 || true
 adb shell dumpsys download > "$OUT/97-windows-downloadmgr.txt" 2>&1 || true
@@ -722,5 +732,18 @@ if [ -s "$OUT/98-update-proof.txt" ] && grep -q "النتيجة:" "$OUT/98-updat
 else
   echo "UPDATE PROOF MISSING OR TRUNCATED - the report did not reach logcat"
   cat "$OUT/98-update-proof.txt" 2>/dev/null || true
+  exit 1
+fi
+
+# the live manifest must verify with the key in this APK, and the older published build must be
+# refused as not-newer. Either line missing means one of the two claims is not proven on the device.
+if ! grep -q "manifest signature ok over" "$OUT/98b-update-log.txt"; then
+  echo "LIVE MANIFEST SIGNATURE DID NOT VERIFY ON THE DEVICE"
+  cat "$OUT/98b-update-log.txt" 2>/dev/null || true
+  exit 1
+fi
+if ! grep -q "update refused: not-newer" "$OUT/98b-update-log.txt"; then
+  echo "THE OLDER PUBLISHED BUILD WAS NOT REFUSED AS NOT-NEWER"
+  cat "$OUT/98b-update-log.txt" 2>/dev/null || true
   exit 1
 fi

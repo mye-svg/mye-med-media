@@ -20,7 +20,7 @@ final class UpdateProof {
 
     private static final String TAG = "MYE_PROOF";
     private static final String LIVE_MANIFEST = "https://mye-med.pages.dev/version.json";
-    private static final String LIVE_MANIFEST_SIG = LIVE_MANIFEST + ".sig";
+    private static final String LIVE_MANIFEST_SIG = LIVE_MANIFEST + ".rsa.sig";
     private static final String LIVE_LAYERS = LayerStore.MANIFEST;
     private static final String LIVE_LAYERS_SIG = LayerStore.MANIFEST_SIG;
 
@@ -84,29 +84,48 @@ final class UpdateProof {
         t.line(body, "المفتاح المبني في التطبيق", keyBad.length() == 0,
                 keyBad.length() == 0 ? "بصمة " + Bidi.wrap(UpdateTrust.keyFingerprint(ctx)) : keyBad);
 
-        // 2. a fixed payload with the real signature over it
-        byte[] payload = raw(ctx, R.raw.proof_payload);
-        byte[] good = raw(ctx, R.raw.proof_payload_good);
-        byte[] foreign = raw(ctx, R.raw.proof_payload_foreign);
-        String p2 = UpdateTrust.manifestProblem(ctx, payload, good);
-        t.line(body, "توقيع مفتاحنا على حمولة سليمة", p2 == null, p2 == null ? "اتقبل" : p2);
+        // 2. the published pair, captured from the live site on 13 Dec 2026 and kept in res/raw:
+        //    version.json 2660 bytes (sha256 2b22a260...ddd035) and its 512-character RSA signature.
+        //    No private key is needed for this: both halves are public files.
+        byte[] payload = raw(ctx, R.raw.proof_manifest);
+        byte[] good = raw(ctx, R.raw.proof_manifest_sig);
+        byte[] foreign = raw(ctx, R.raw.proof_manifest_foreign_sig);
+        byte[] flippedManifest = raw(ctx, R.raw.proof_manifest_flipped);
+        byte[] flippedSig = raw(ctx, R.raw.proof_manifest_flipped_sig);
 
-        // 3. the same signature over one changed byte
-        byte[] flipped = payload == null ? null : payload.clone();
-        if (flipped != null && flipped.length > 0) flipped[flipped.length - 1] ^= 0x01;
-        String p3 = UpdateTrust.manifestProblem(ctx, flipped, good);
-        t.line(body, "بايت واحد اتغير في الحمولة", p3 != null, p3 == null ? "اتقبل — ده غلط" : p3);
+        UpdateTrust.Check c2 = UpdateTrust.check(ctx, payload, good);
+        t.line(body, "توقيع المفتاح المبني على مانيفست حقيقي", c2.ok,
+                c2.ok ? Bidi.wrap(c2.manifestBytes + " بايت مانيفست") : c2.message);
 
-        // 4. a real RSA-3072 signature, but from another key
-        String p4 = UpdateTrust.manifestProblem(ctx, payload, foreign);
-        t.line(body, "توقيع مفتاح تاني (3072 برضه)", p4 != null, p4 == null ? "اتقبل — ده غلط" : p4);
+        // 2b. the trap that would have refused everything: the body is 512 characters, the signature
+        //     is 384 bytes, and the length rule belongs after the decode.
+        int rawChars = good == null ? 0 : new String(good, java.nio.charset.Charset.forName("US-ASCII")).trim().length();
+        int decoded = UpdateTrust.sigByteLength(good);
+        t.line(body, "طول التوقيع بيتقاس بعد الـdecode", decoded == 384 && rawChars != 384,
+                Bidi.wrap(rawChars + " حرف") + " → " + Bidi.wrap(decoded + " بايت"));
 
-        // 5. a signature that is not 384 bytes
+        // 3. the same signature over a manifest with one changed byte
+        UpdateTrust.Check c3 = UpdateTrust.check(ctx, flippedManifest, good);
+        t.line(body, "بايت واحد اتغير في المانيفست", !c3.ok,
+                c3.ok ? "اتقبل — ده غلط" : c3.message + " · " + Bidi.wrap(c3.kind));
+
+        // 4. the right manifest with one changed byte in the signature
+        UpdateTrust.Check c4 = UpdateTrust.check(ctx, payload, flippedSig);
+        t.line(body, "بايت واحد اتغير في التوقيع", !c4.ok,
+                c4.ok ? "اتقبل — ده غلط" : c4.message + " · " + Bidi.wrap(c4.kind));
+
+        // 5. a real RSA-3072 signature over the same bytes, but from the retired key
+        UpdateTrust.Check c5 = UpdateTrust.check(ctx, payload, foreign);
+        t.line(body, "توقيع مفتاح تاني (3072 برضه)", !c5.ok,
+                c5.ok ? "اتقبل — ده غلط" : c5.message + " · " + Bidi.wrap(c5.kind));
+
+        // 6. a signature body that is the right manifest but far too short
         String shortSig = good == null ? null : new String(good, java.nio.charset.Charset.forName("US-ASCII"));
         if (shortSig != null && shortSig.length() > 128) shortSig = shortSig.substring(0, 128);
-        String p5 = UpdateTrust.manifestProblem(ctx, payload, shortSig == null ? null
+        UpdateTrust.Check c6 = UpdateTrust.check(ctx, payload, shortSig == null ? null
                 : shortSig.getBytes(java.nio.charset.Charset.forName("US-ASCII")));
-        t.line(body, "توقيع مقصوص", p5 != null, p5 == null ? "اتقبل — ده غلط" : p5);
+        t.line(body, "توقيع مقصوص", !c6.ok,
+                c6.ok ? "اتقبل — ده غلط" : c6.message + " · " + Bidi.wrap(c6.kind));
 
         // 6/7. the live site, over the network
         liveCase(ctx, body, t, "مانيفست التحديث اللايف", LIVE_MANIFEST, LIVE_MANIFEST_SIG);
@@ -168,10 +187,19 @@ final class UpdateProof {
         try {
             byte[] raw = Updater.bytes(url);
             byte[] sig = Updater.bytes(sigUrl);
-            String bad = UpdateTrust.manifestProblem(ctx, raw, sig);
-            t.line(body, label, bad == null, bad == null
-                    ? Bidi.wrap(raw.length + " بايت") + " · " + Bidi.wrap(sig.length + " بايت توقيع")
-                    : bad);
+            UpdateTrust.Check c = UpdateTrust.check(ctx, raw, sig);
+            if (c.ok) {
+                t.line(body, label, true, Bidi.wrap(raw.length + " بايت") + " · "
+                        + Bidi.wrap(c.sigChars + " حرف → " + c.sigBytes + " بايت"));
+                return;
+            }
+            if ("not-our-signature".equals(c.kind)) {
+                // the app is right to refuse: the site still signs this manifest with a key that is
+                // not the one built into the app. Reported as an open state, never as a pass.
+                t.info(body, label + " (مرفوض — الموقع لسه بيوقّع بمفتاح تاني)", c.detail());
+                return;
+            }
+            t.line(body, label, false, c.message);
         } catch (Throwable e) {
             Log.w(TAG, label + " unreachable: " + e);
             t.skip(body, label, "السيرفر مش متاح (" + e + ")");
