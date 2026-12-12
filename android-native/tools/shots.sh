@@ -21,6 +21,17 @@ adb shell pm list packages | grep com.medmaster.app
 
 shot() { adb exec-out screencap -p > "$OUT/$1"; }
 
+# `am start -W` blocks until the activity reports Displayed. On a wedged emulator that
+# report never comes, and one launch then eats the whole run: on 9.2.86 the atlas launch
+# hung 16 minutes and the hardening proof was never written. Cap every launch, and fall
+# back to a start that does not wait, so a slow screen costs 90 seconds instead of the run.
+launch() {
+  if ! timeout 90s adb shell am start -W "$@"; then
+    echo "LAUNCH: no Displayed report within 90s, retrying without -W"
+    timeout 30s adb shell am start "$@" || echo "LAUNCH: start command failed"
+  fi
+}
+
 # after every launch: if the process is gone the screen is the launcher, not the app
 smoke() {
   local p
@@ -33,25 +44,25 @@ smoke() {
 
 if [[ ${2:-full} != focused ]]; then
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity
+launch -n com.medmaster.app/.MainActivity
 sleep 10
 shot 1-home.png
 smoke 1-home
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen subjects --es section bms
+launch -n com.medmaster.app/.MainActivity --es screen subjects --es section bms
 sleep 5
 shot 2-subjects.png
 smoke 2-subjects
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen chapters --es subj anat
+launch -n com.medmaster.app/.MainActivity --es screen chapters --es subj anat
 sleep 5
 shot 3-chapters.png
 smoke 3-chapters
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen part --es subj anat --ei chap 1 --ei part 1
+launch -n com.medmaster.app/.MainActivity --es screen part --es subj anat --ei chap 1 --ei part 1
 sleep 12
 shot 4-part-cards.png
 smoke 4-part-cards
@@ -62,38 +73,38 @@ shot 5-part-scrolled.png
 smoke 5-part-scrolled
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen search --es q clavicle
+launch -n com.medmaster.app/.MainActivity --es screen search --es q clavicle
 sleep 6
 shot 6-search.png
 smoke 6-search
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen lessons --es subj anat --ei chap 1 --ei part 1
+launch -n com.medmaster.app/.MainActivity --es screen lessons --es subj anat --ei chap 1 --ei part 1
 sleep 6
 shot 8-lessons.png
 smoke 8-lessons
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen pdf --es subj anat --ei chap 1 --ei part 1
+launch -n com.medmaster.app/.MainActivity --es screen pdf --es subj anat --ei chap 1 --ei part 1
 sleep 14
 shot 9-pdf.png
 smoke 9-pdf
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen audio --ei track 0
+launch -n com.medmaster.app/.MainActivity --es screen audio --ei track 0
 sleep 8
 shot 10-audio.png
 smoke 10-audio
 
 # --- question bank, quiz, mock exam, saved items, settings ---
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen bank
+launch -n com.medmaster.app/.MainActivity --es screen bank
 sleep 8
 shot 31-bank.png
 smoke 31-bank
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen quiz
+launch -n com.medmaster.app/.MainActivity --es screen quiz
 sleep 35
 shot 32-quiz.png
 smoke 32-quiz
@@ -103,56 +114,56 @@ shot 33-quiz-answered.png
 smoke 33-quiz-answered
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen exam
+launch -n com.medmaster.app/.MainActivity --es screen exam
 sleep 35
 shot 34-exam.png
 smoke 34-exam
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen fav
+launch -n com.medmaster.app/.MainActivity --es screen fav
 sleep 6
 shot 35-favorites.png
 smoke 35-favorites
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen settings
+launch -n com.medmaster.app/.MainActivity --es screen settings
 sleep 6
 shot 36-settings.png
 smoke 36-settings
 
 # --- Quran, reciters, tajweed, hadith, prayer times ---
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen quran
+launch -n com.medmaster.app/.MainActivity --es screen quran
 sleep 6
 shot 37-quran.png
 smoke 37-quran
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen quran --es mode hifz
+launch -n com.medmaster.app/.MainActivity --es screen quran --es mode hifz
 sleep 6
 shot 38-hifz.png
 smoke 38-hifz
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen qiraat
+launch -n com.medmaster.app/.MainActivity --es screen qiraat
 sleep 6
 shot 39-qiraat.png
 smoke 39-qiraat
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen tajweed
+launch -n com.medmaster.app/.MainActivity --es screen tajweed
 sleep 6
 shot 40-tajweed.png
 smoke 40-tajweed
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen hadith
+launch -n com.medmaster.app/.MainActivity --es screen hadith
 sleep 6
 shot 41-hadith.png
 smoke 41-hadith
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen prayer
+launch -n com.medmaster.app/.MainActivity --es screen prayer
 sleep 6
 shot 42-prayer.png
 smoke 42-prayer
@@ -161,7 +172,7 @@ smoke 42-prayer
 for pair in "calc:43-calc" "ecg:44-ecg" "mindmap:45-mindmap" "timer:46-timer" "library:47-library"; do
   scr="${pair%%:*}"; name="${pair##*:}"
   adb shell am force-stop com.medmaster.app
-  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen "$scr"
+  launch -n com.medmaster.app/.MainActivity --es screen "$scr"
   sleep 6
   shot "$name.png"
   smoke "$name"
@@ -179,69 +190,69 @@ adb shell pm list packages | grep -i packageinstaller >> "$OUT/resumed.txt" || t
 
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen account
+launch -n com.medmaster.app/.MainActivity --es screen account
 sleep 6
 shot 14-account.png
 smoke 14-account
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen allsubjects
+launch -n com.medmaster.app/.MainActivity --es screen allsubjects
 sleep 6
 shot 15-allsubjects.png
 smoke 15-allsubjects
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es lang en
+launch -n com.medmaster.app/.MainActivity --es lang en
 sleep 8
 shot 16-home-en.png
 smoke 16-home-en
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es lang en --es screen account
+launch -n com.medmaster.app/.MainActivity --es lang en --es screen account
 sleep 6
 shot 17-account-en.png
 smoke 17-account-en
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es lang ar
+launch -n com.medmaster.app/.MainActivity --es lang ar
 sleep 6
 shot 18-home-ar-again.png
 smoke 18-home-ar-again
 
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen subjects --es section path
+launch -n com.medmaster.app/.MainActivity --es screen subjects --es section path
 sleep 6
 shot 19-subjects-path.png
 smoke 19-subjects-path
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen subjects --es section sys
+launch -n com.medmaster.app/.MainActivity --es screen subjects --es section sys
 sleep 6
 shot 20-subjects-sys.png
 smoke 20-subjects-sys
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen subjects --es section intern
+launch -n com.medmaster.app/.MainActivity --es screen subjects --es section intern
 sleep 6
 shot 21-subjects-intern.png
 smoke 21-subjects-intern
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen subjects --es section rounds
+launch -n com.medmaster.app/.MainActivity --es screen subjects --es section rounds
 sleep 6
 shot 22-subjects-rounds.png
 smoke 22-subjects-rounds
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen subjects --es section pgm
+launch -n com.medmaster.app/.MainActivity --es screen subjects --es section pgm
 sleep 6
 shot 23-subjects-pgm.png
 smoke 23-subjects-pgm
 
 # the whole index in one frame: start home again, then scroll the list to its end
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity
+launch -n com.medmaster.app/.MainActivity
 sleep 7
 adb shell input swipe 360 1150 360 550 400
 sleep 2
@@ -252,7 +263,7 @@ smoke 24-home-bottom
 
 # the rebuilt home: top of the page, the middle (chips, continue, filters) and the end of the page
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity
+launch -n com.medmaster.app/.MainActivity
 sleep 8
 shot 25-home-top.png
 smoke 25-home-top
@@ -267,20 +278,20 @@ smoke 27-home-more
 
 # the menu screen (every group the old ☰ had) and one "coming soon" screen
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen menu
+launch -n com.medmaster.app/.MainActivity --es screen menu
 sleep 6
 shot 28-menu.png
 smoke 28-menu
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen soon
+launch -n com.medmaster.app/.MainActivity --es screen soon
 sleep 6
 shot 29-soon.png
 smoke 29-soon
 
 # العملي: the practical cards, with the search box and the section filters
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen practical
+launch -n com.medmaster.app/.MainActivity --es screen practical
 sleep 14
 shot 30-practical.png
 smoke 30-practical
@@ -290,7 +301,7 @@ adb shell svc wifi disable || true
 adb shell svc data disable || true
 sleep 3
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen part --es subj anat --ei chap 1 --ei part 1
+launch -n com.medmaster.app/.MainActivity --es screen part --es subj anat --ei chap 1 --ei part 1
 sleep 10
 shot 7-part-offline.png
 smoke 7-part-offline
@@ -303,7 +314,7 @@ ls -l "$OUT"
 for pair in "ospe:48-ospe" "games:49-games" "medsearch:50-medsearch" "plan:51-plan" "anatomy:52-anatomy"; do
   scr="${pair%%:*}"; name="${pair##*:}"
   adb shell am force-stop com.medmaster.app
-  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen "$scr"
+  launch -n com.medmaster.app/.MainActivity --es screen "$scr"
   sleep 8
   shot "$name.png"
   smoke "$name"
@@ -312,7 +323,7 @@ done
 for pair in "drugs:53-drugs" "atlas:54-atlas"; do
   scr="${pair%%:*}"; name="${pair##*:}"
   adb shell am force-stop com.medmaster.app
-  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen "$scr"
+  launch -n com.medmaster.app/.MainActivity --es screen "$scr"
   sleep 10
   shot "$name.png"
   smoke "$name"
@@ -322,7 +333,7 @@ fi
 
 # the menu, top to bottom, so the whole entry list is on record
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen menu
+launch -n com.medmaster.app/.MainActivity --es screen menu
 sleep 7
 for i in $(seq -w 1 8); do
   shot "70-menu-$i.png"
@@ -336,7 +347,7 @@ smoke 71-menu-end
 # pin, share, rate and the two language courses
 for scr in reference compare case match import pin share rate; do
   adb shell am force-stop com.medmaster.app
-  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen "$scr"
+  launch -n com.medmaster.app/.MainActivity --es screen "$scr"
   sleep 4
   shot "60-$scr.png"
   smoke "60-$scr"
@@ -344,7 +355,7 @@ done
 
 for tr in en de; do
   adb shell am force-stop com.medmaster.app
-  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen course --es track "$tr"
+  launch -n com.medmaster.app/.MainActivity --es screen course --es track "$tr"
   sleep 4
   shot "61-course-$tr.png"
   smoke "61-course-$tr"
@@ -352,13 +363,13 @@ done
 
 # the drug list with rows on screen, and a real search result
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen drugs
+launch -n com.medmaster.app/.MainActivity --es screen drugs
 sleep 8
 shot "62-drugs-list.png"
 smoke 62-drugs-list
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen drugs
+launch -n com.medmaster.app/.MainActivity --es screen drugs
 sleep 5
 size=$(adb shell wm size | tail -1 | awk '{print $NF}')
 w=${size%x*}; h=${size#*x}
@@ -371,7 +382,7 @@ smoke 63-drugs-search
 
 for scr in terms diseases video sticker windows qibla; do
   adb shell am force-stop com.medmaster.app
-  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen "$scr"
+  launch -n com.medmaster.app/.MainActivity --es screen "$scr"
   sleep 4
   shot "64-$scr.png"
   smoke "64-$scr"
@@ -380,7 +391,7 @@ done
 if [[ ${2:-full} != focused ]]; then
 # the whole menu, top to bottom, one frame after each scroll so nothing is missed
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen menu
+launch -n com.medmaster.app/.MainActivity --es screen menu
 sleep 7
 for i in $(seq -w 1 14); do
   shot "70-menu-$i.png"
@@ -395,14 +406,14 @@ fi
 # the four manifest-driven lists and the desktop download
 for m in lessons sakina prophets drama; do
   adb shell am force-stop com.medmaster.app
-  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen catalog --es mode "$m"
+  launch -n com.medmaster.app/.MainActivity --es screen catalog --es mode "$m"
   sleep 9
   shot "80-$m.png"
   smoke "80-$m"
 done
 
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen windows
+launch -n com.medmaster.app/.MainActivity --es screen windows
 sleep 5
 shot "81-windows.png"
 smoke 81-windows
@@ -437,7 +448,7 @@ PYX
 # Open each catalog from the list itself and see what a tap actually does.
 for m in lessons sakina prophets drama; do
   adb shell am force-stop com.medmaster.app
-  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen catalog --es mode "$m"
+  launch -n com.medmaster.app/.MainActivity --es screen catalog --es mode "$m"
   sleep 9
   ui_tap_first_clickable
   sleep 14
@@ -471,7 +482,7 @@ done
 adb emu geo fix 30.9300 31.1300 || true
 sleep 6
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen qibla
+launch -n com.medmaster.app/.MainActivity --es screen qibla
 sleep 5
 for prov in gps network fused; do
   adb shell cmd location providers set-test-provider-location $prov --location 31.1300,30.9300 || true
@@ -484,32 +495,32 @@ adb shell dumpsys location > "$OUT/96-qibla-location.txt" || true
 
 # A real Windows installer download from the app's own button.
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen windows
+launch -n com.medmaster.app/.MainActivity --es screen windows
 sleep 7
 ui_tap_first_clickable
 sleep 30
 # the home screen, for the counters
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity >/dev/null 2>&1 || true
+launch -n com.medmaster.app/.MainActivity >/dev/null 2>&1 || true
 sleep 7
 shot "00-home.png"
 smoke 00-home
 
 # the account: the sign-in screen and the sync screen
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen signin >/dev/null 2>&1 || true
+launch -n com.medmaster.app/.MainActivity --es screen signin >/dev/null 2>&1 || true
 sleep 6
 shot "99-signin.png"
 smoke 99-signin
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen sync >/dev/null 2>&1 || true
+launch -n com.medmaster.app/.MainActivity --es screen sync >/dev/null 2>&1 || true
 sleep 5
 shot "99-sync.png"
 smoke 99-sync
 
 # the update file check: the installed APK passes, a tampered copy is refused
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen update --ez verify true >/dev/null 2>&1 || true
+launch -n com.medmaster.app/.MainActivity --es screen update --ez verify true >/dev/null 2>&1 || true
 sleep 12
 shot "98-update-verify.png"
 smoke 98-update-verify
@@ -526,7 +537,8 @@ MP4=$(curl -sSL --fail --max-time 30 https://mye-med.pages.dev/data/sakina-video
 if [ -n "$MP4" ] && [ "$MP4" != "null" ]; then
   echo "playback url=$MP4"
   adb shell am force-stop com.medmaster.app
-  adb shell "am start -W -n com.medmaster.app/.MainActivity --es screen player --es url '$MP4' --es title sakina"
+  timeout 90s adb shell "am start -W -n com.medmaster.app/.MainActivity --es screen player --es url '$MP4' --es title sakina" \
+    || echo "LAUNCH: player start timed out"
   sleep 14
   shot 94-playback-1.png
   sleep 6
@@ -548,7 +560,7 @@ adb shell cmd connectivity airplane-mode enable >/dev/null 2>&1 || true
 adb shell svc wifi disable >/dev/null 2>&1 || true
 adb shell svc data disable >/dev/null 2>&1 || true
 sleep 3
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen atlas >/dev/null 2>&1 || true
+launch -n com.medmaster.app/.MainActivity --es screen atlas >/dev/null 2>&1 || true
 sleep 12
 shot "87-atlas-bundled-offline.png"
 smoke 87-atlas-bundled-offline
@@ -569,7 +581,7 @@ sleep 5
 adb shell pm clear com.medmaster.app >/dev/null 2>&1 || true
 atlas_open() {
   adb shell am force-stop com.medmaster.app
-  adb shell am start -W -n com.medmaster.app/.MainActivity --es screen atlas
+  launch -n com.medmaster.app/.MainActivity --es screen atlas
   sleep 6
 }
 atlas_tap() {
@@ -639,7 +651,7 @@ adb shell svc data enable
 
 # The Egyptian drug guide, opened the way a reader opens it: the list, one entry, then a search.
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen drugs >/dev/null 2>&1 || true
+launch -n com.medmaster.app/.MainActivity --es screen drugs >/dev/null 2>&1 || true
 sleep 14
 shot "88-drugs.png"
 smoke 88-drugs
@@ -649,7 +661,7 @@ adb shell input tap 360 700
 sleep 3
 shot "88-drugs-entry.png"
 adb shell am force-stop com.medmaster.app
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen drugs --es q panadol >/dev/null 2>&1 || true
+launch -n com.medmaster.app/.MainActivity --es screen drugs --es q panadol >/dev/null 2>&1 || true
 sleep 14
 shot "88-drugs-search.png"
 smoke 88-drugs-search
@@ -659,7 +671,7 @@ smoke 88-drugs-search
 # traversal refused by the asset loader, the WebView flags read back, and the CSP enforced.
 adb shell am force-stop com.medmaster.app
 adb logcat -c || true
-adb shell am start -W -n com.medmaster.app/.MainActivity --es screen hardening >/dev/null 2>&1 || true
+launch -n com.medmaster.app/.MainActivity --es screen hardening >/dev/null 2>&1 || true
 sleep 14
 shot "96-hardening.png"
 smoke 96-hardening
