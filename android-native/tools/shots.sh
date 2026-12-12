@@ -542,6 +542,28 @@ else
   echo "PLAYBACK: no video url in the manifest"
 fi
 
+# The layered atlas is inside the APK now: a clean install with no network must open it.
+adb shell pm clear com.medmaster.app >/dev/null 2>&1 || true
+adb shell cmd connectivity airplane-mode enable >/dev/null 2>&1 || true
+adb shell svc wifi disable >/dev/null 2>&1 || true
+adb shell svc data disable >/dev/null 2>&1 || true
+sleep 3
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen atlas >/dev/null 2>&1 || true
+sleep 12
+shot "87-atlas-bundled-offline.png"
+smoke 87-atlas-bundled-offline
+timeout 25s adb shell uiautomator dump /sdcard/atlas-bundled.xml >/dev/null 2>&1 || true
+adb shell cat /sdcard/atlas-bundled.xml > "$OUT/87-atlas-bundled-offline.xml" 2>/dev/null || true
+if grep -q "جاهز على الجهاز" "$OUT/87-atlas-bundled-offline.xml"; then
+  echo "ATLAS: ready offline from the bundle"
+else
+  echo "ATLAS: NOT ready offline - the bundled atlas did not seed"
+fi
+adb shell cmd connectivity airplane-mode disable >/dev/null 2>&1 || true
+adb shell svc wifi enable >/dev/null 2>&1 || true
+adb shell svc data enable >/dev/null 2>&1 || true
+sleep 5
+
 # Real first-run downloads, then process restart with Wi-Fi and mobile data disabled.
 # Start from a clean device so the cards show what a new reader sees, not a leftover partial file.
 adb shell pm clear com.medmaster.app >/dev/null 2>&1 || true
@@ -633,6 +655,10 @@ shot "88-drugs-search.png"
 smoke 88-drugs-search
 
 # The update gate proof: every case the app claims to refuse, plus the file it must accept.
+if [ -s "$OUT/87-atlas-bundled-offline.xml" ] && ! grep -q "جاهز على الجهاز" "$OUT/87-atlas-bundled-offline.xml"; then
+  echo "BUNDLED ATLAS NOT READY OFFLINE"
+  exit 1
+fi
 if [ -s "$OUT/96-hardening.txt" ] && grep -q "النتيجة:" "$OUT/96-hardening.txt"; then
   if grep -q "✘" "$OUT/96-hardening.txt"; then
     echo "HARDENING PROOF FAILED - a rule did not hold on the device"

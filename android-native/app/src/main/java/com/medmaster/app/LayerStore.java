@@ -113,6 +113,76 @@ final class LayerStore {
         return raw;
     }
 
+    // ------------------------------------------------------------------ bundled copy
+
+    private static final String BUNDLE = "atlas-bundle";
+    private static boolean seeded;
+
+    /**
+     * The layered atlas ships inside the APK: the old WebView app had its atlas on the phone, so a
+     * reader on a weak connection must not open the app and find the atlas missing. The bundle is
+     * copied into the same folder the downloader writes, with the same bookkeeping, so the viewer
+     * opens immediately and a later published generation still updates over it.
+     *
+     * Returns true when this call did the copy.
+     */
+    static synchronized boolean seedFromAssets(Context ctx) {
+        if (seeded || ready(ctx)) { seeded = true; return false; }
+        long started = android.os.SystemClock.elapsedRealtime();
+        File root = dir(ctx);
+        if (!root.exists() && !root.mkdirs()) {
+            android.util.Log.w("MYE_ERR", "LayerStore.seed: cannot create " + root);
+            return false;
+        }
+        long total = 0;
+        int copied = 0;
+        try {
+            java.util.List<String> names = new java.util.ArrayList<String>();
+            collect(ctx, BUNDLE, names);
+            for (int i = 0; i < names.size(); i++) {
+                String rel = names.get(i);
+                InputStream in = ctx.getAssets().open(BUNDLE + "/" + rel);
+                File out = new File(root, rel);
+                out.getParentFile().mkdirs();
+                File part = new File(out.getPath() + ".part");
+                FileOutputStream o = new FileOutputStream(part);
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
+                in.close();
+                o.close();
+                if (!part.renameTo(out)) throw new java.io.IOException("cannot store " + rel);
+                total += out.length();
+                copied++;
+            }
+            File mf = new File(root, "cand/layers/manifest.json");
+            if (!mf.isFile()) throw new java.io.IOException("bundled manifest missing");
+            String text = readText(mf);
+            write(new File(root, ".total"), Long.toString(total).getBytes("UTF-8"));
+            write(new File(root, ".gen"), generation(text).getBytes("UTF-8"));
+            write(new File(root, ".complete"), "ok".getBytes("UTF-8"));
+            seeded = true;
+            android.util.Log.i("MYE_ATLAS", "seeded " + copied + " files, " + total + " bytes in "
+                    + (android.os.SystemClock.elapsedRealtime() - started) + " ms");
+            return true;
+        } catch (Throwable t) {
+            android.util.Log.w("MYE_ERR", "LayerStore.seed: " + t);
+            return false;
+        }
+    }
+
+    /** every file under the bundle, as paths relative to it */
+    private static void collect(Context ctx, String dir, java.util.List<String> out) throws java.io.IOException {
+        String[] names = ctx.getAssets().list(dir);
+        if (names == null || names.length == 0) return;
+        for (int i = 0; i < names.length; i++) {
+            String child = dir + "/" + names[i];
+            String[] deeper = ctx.getAssets().list(child);
+            if (deeper != null && deeper.length > 0) collect(ctx, child, out);
+            else out.add(child.substring(BUNDLE.length() + 1));
+        }
+    }
+
     // ------------------------------------------------------------------ manifest
 
     private static List<Entry> entries(JSONObject manifest) {

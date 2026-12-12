@@ -27,6 +27,8 @@ public class AtlasActivity extends BaseActivity {
         Theme.apply(this);
         setContentView(R.layout.activity_screen);
         host = (LinearLayout) findViewById(R.id.host);
+        // the layered atlas ships inside the APK: seed it before the card decides what to show
+        LayerStore.seedFromAssets(this);
         build();
     }
 

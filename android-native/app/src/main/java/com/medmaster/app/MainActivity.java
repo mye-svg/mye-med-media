@@ -46,6 +46,7 @@ public class MainActivity extends BaseActivity {
         Ui.bottomNav(this, "home");
         // if the reader signed in before, catch up on anything the phone saved while offline
         Sync.syncQuietly(this);
+        seedBundledAtlas();
 
         topbar = (LinearLayout) findViewById(R.id.topbar);
         scroll = (ScrollView) findViewById(R.id.scroll);
@@ -637,6 +638,14 @@ public class MainActivity extends BaseActivity {
             android.util.Log.w("MYE_ERR", "MainActivity.java:520: " + t);
             return "";
         }
+    }
+
+    private void seedBundledAtlas() {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                LayerStore.seedFromAssets(getApplicationContext());
+            }
+        }, "mye-atlas-seed").start();
     }
 
     private void route() {
