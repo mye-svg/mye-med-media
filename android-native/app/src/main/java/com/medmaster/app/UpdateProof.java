@@ -45,7 +45,30 @@ final class UpdateProof {
         }
     }
 
-    static String run(Context ctx) {
+    interface Cb {
+        void onReport(String text);
+    }
+
+    /**
+     * Runs every case on a worker thread: three of them read the live site, and a network call on
+     * the main thread would be skipped with NetworkOnMainThreadException instead of measured.
+     */
+    static void run(final android.app.Activity act, final Cb cb) {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                final String text = build(act);
+                write(act, text);
+                act.runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (act.isFinishing() || act.isDestroyed()) return;
+                        cb.onReport(text);
+                    }
+                });
+            }
+        }, "mye-proof").start();
+    }
+
+    static String build(Context ctx) {
         StringBuilder body = new StringBuilder();
         Tally t = new Tally();
 
@@ -129,9 +152,7 @@ final class UpdateProof {
             Log.i(TAG, "proof passed " + t.pass + " cases, skipped " + t.skip);
         }
         head.append("\n").append(body);
-        String text = head.toString();
-        write(ctx, text);
-        return text;
+        return head.toString();
     }
 
     private static void liveCase(Context ctx, StringBuilder body, Tally t, String label, String url, String sigUrl) {
@@ -191,8 +212,7 @@ final class UpdateProof {
     /** the same text on disk, so it can be read back without a screenshot */
     private static void write(Context ctx, String text) {
         try {
-            File dir = ctx.getExternalFilesDir(null);
-            if (dir == null) dir = ctx.getFilesDir();
+            File dir = ctx.getFilesDir();
             if (!dir.exists() && !dir.mkdirs()) {
                 Log.w(TAG, "cannot create " + dir);
             }
@@ -201,6 +221,13 @@ final class UpdateProof {
             o.write(text.getBytes("UTF-8"));
             o.close();
             Log.i(TAG, "proof written to " + f.getAbsolutePath());
+            File ext = ctx.getExternalFilesDir(null);
+            if (ext != null && ext.isDirectory()) {
+                File copy = new File(ext, "update-proof.txt");
+                FileOutputStream o2 = new FileOutputStream(copy);
+                o2.write(text.getBytes("UTF-8"));
+                o2.close();
+            }
         } catch (Throwable e) {
             Log.w(TAG, "proof file not written: " + e);
         }

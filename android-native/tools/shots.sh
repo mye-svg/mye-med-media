@@ -612,9 +612,30 @@ adb shell cmd connectivity airplane-mode disable
 adb shell svc wifi enable
 adb shell svc data enable
 
+
+# The Egyptian drug guide, opened the way a reader opens it: the list, one entry, then a search.
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen drugs >/dev/null 2>&1 || true
+sleep 14
+shot "88-drugs.png"
+smoke 88-drugs
+timeout 25s adb shell uiautomator dump /sdcard/drugs.xml >/dev/null 2>&1 || true
+adb shell cat /sdcard/drugs.xml > "$OUT/88-drugs-text.xml" 2>/dev/null || true
+adb shell input tap 360 430
+sleep 3
+shot "88-drugs-entry.png"
+adb shell am force-stop com.medmaster.app
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen drugs --es q panadol >/dev/null 2>&1 || true
+sleep 14
+shot "88-drugs-search.png"
+smoke 88-drugs-search
+
 # The update gate proof: every case the app claims to refuse, plus the file it must accept.
-adb pull /sdcard/Android/data/com.medmaster.app/files/update-proof.txt "$OUT/98-update-proof.txt" 2>/dev/null \
-  || adb shell run-as com.medmaster.app cat files/update-proof.txt > "$OUT/98-update-proof.txt" 2>/dev/null || true
+# the app writes the proof into its own files dir, which run-as can read on every API level
+adb exec-out run-as com.medmaster.app cat files/update-proof.txt > "$OUT/98-update-proof.txt" 2>/dev/null || true
+if [ ! -s "$OUT/98-update-proof.txt" ]; then
+  adb pull /sdcard/Android/data/com.medmaster.app/files/update-proof.txt "$OUT/98-update-proof.txt" 2>/dev/null || true
+fi
 if [ -s "$OUT/98-update-proof.txt" ]; then
   head -4 "$OUT/98-update-proof.txt"
   if grep -q "✘" "$OUT/98-update-proof.txt"; then
