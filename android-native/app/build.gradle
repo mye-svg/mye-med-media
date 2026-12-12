@@ -96,4 +96,31 @@ tasks.register('catchAudit') {
         }
     }
 }
-tasks.named('preBuild') { dependsOn 'catchAudit' }
+// A drawer item that opens nothing is a promise the app cannot keep. Every label in MenuActivity's
+// GROUPS must appear in an open() comparison, or the build stops. Group titles are the first string
+// of each row and are skipped; every other string is an item a reader can tap.
+tasks.register('drawerAudit') {
+    doLast {
+        def f = file('src/main/java/com/medmaster/app/MenuActivity.java')
+        if (!f.exists()) return
+        def text = f.getText('UTF-8')
+        def m = text =~ /GROUPS\s*=\s*\{(.*?)\n    \};/
+        if (!m.find()) {
+            throw new GradleException('drawerAudit: GROUPS array not found in MenuActivity.java')
+        }
+        def block = m.group(1)
+        def orphans = []
+        block.split('\\{').each { row ->
+            def labels = (row =~ /"([^"]*)"/).collect { it[1] }
+            // first string is the group title
+            labels.drop(1).each { label ->
+                if (label.trim().isEmpty()) return
+                if (!text.contains('name.equals("' + label + '")')) orphans << label
+            }
+        }
+        if (!orphans.isEmpty()) {
+            throw new GradleException('Drawer items with no screen: ' + orphans.join(', '))
+        }
+    }
+}
+tasks.named('preBuild') { dependsOn 'catchAudit', 'drawerAudit' }
