@@ -633,6 +633,17 @@ shot "88-drugs-search.png"
 smoke 88-drugs-search
 
 # The update gate proof: every case the app claims to refuse, plus the file it must accept.
+if [ -s "$OUT/96-hardening.txt" ] && grep -q "النتيجة:" "$OUT/96-hardening.txt"; then
+  if grep -q "✘" "$OUT/96-hardening.txt"; then
+    echo "HARDENING PROOF FAILED - a rule did not hold on the device"
+    cat "$OUT/96-hardening.txt"
+    exit 1
+  fi
+else
+  echo "HARDENING PROOF MISSING OR TRUNCATED"
+  cat "$OUT/96-hardening.txt" 2>/dev/null || true
+  exit 1
+fi
 if [ -s "$OUT/98-update-proof.txt" ] && grep -q "النتيجة:" "$OUT/98-update-proof.txt"; then
   head -3 "$OUT/98-update-proof.txt"
   if grep -q "✘" "$OUT/98-update-proof.txt"; then
@@ -645,6 +656,17 @@ else
   cat "$OUT/98-update-proof.txt" 2>/dev/null || true
   exit 1
 fi
+
+# The hardening rules, measured on this build: backups off, no custom scheme, no listening port,
+# traversal refused by the asset loader, the WebView flags read back, and the CSP enforced.
+adb shell am force-stop com.medmaster.app
+adb logcat -c || true
+adb shell am start -W -n com.medmaster.app/.MainActivity --es screen hardening >/dev/null 2>&1 || true
+sleep 14
+shot "96-hardening.png"
+smoke 96-hardening
+adb logcat -d -s MYE_HARDEN:I | sed -n 's/.*MYE_HARDEN: //p' > "$OUT/96-hardening.txt" || true
+head -3 "$OUT/96-hardening.txt" || true
 
 # An exported MainActivity must not let any other app push an address into the player.
 adb shell am force-stop com.medmaster.app

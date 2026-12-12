@@ -780,6 +780,8 @@ public class MainActivity extends BaseActivity {
             i = new Intent(this, CatalogPlayerActivity.class);
             i.putExtra("url", mediaUrl);
             i.putExtra("title", src.getStringExtra("title"));
+        } else if ("hardening".equals(screen)) {
+            i = new Intent(this, HardeningActivity.class);
         } else if ("qibla".equals(screen)) {
             i = new Intent(this, QiblaActivity.class);
         } else if ("search".equals(screen)) {

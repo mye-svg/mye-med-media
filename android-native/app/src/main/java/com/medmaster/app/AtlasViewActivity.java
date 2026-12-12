@@ -14,14 +14,6 @@ public class AtlasViewActivity extends BaseActivity {
     public static final String TITLE = "title";
     public static final String ATLAS_ID = "atlas_id";
     private WebView web;
-    /** the atlas pages may only load their own downloaded files and may not talk to any other origin */
-    private static final String CSP =
-            // 'wasm-unsafe-eval' is what the viewer's WebAssembly decoder needs; it is narrower than
-            // 'unsafe-eval' because it allows WebAssembly only, never eval of a string
-            "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' data: blob:; "
-            + "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; "
-            + "connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'";
-
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         Theme.apply(this);
@@ -36,16 +28,7 @@ public class AtlasViewActivity extends BaseActivity {
         WebViewAssetLoader loader = new WebViewAssetLoader.Builder().addPathHandler("/offline/",
                 new WebViewAssetLoader.InternalStoragePathHandler(this, root)).build();
         web = findViewById(R.id.web);
-        WebSettings settings = web.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setAllowFileAccess(false);
-        settings.setAllowContentAccess(false);
-        // the viewer never reads file:// or mixes http into the https asset origin
-        settings.setAllowFileAccessFromFileURLs(false);
-        settings.setAllowUniversalAccessFromFileURLs(false);
-        settings.setJavaScriptCanOpenWindowsAutomatically(false);
-        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        Hardening.webSettings(web.getSettings());
         // anything the viewer complains about lands in the log with its source, so a blank screen
         // can be traced to the exact file instead of guessed at
         web.setWebChromeClient(new android.webkit.WebChromeClient() {
@@ -65,17 +48,11 @@ public class AtlasViewActivity extends BaseActivity {
                             new java.util.HashMap<String, String>(), null);
                 }
                 String type = response.getMimeType();
-                if (type != null && type.startsWith("text/html")) {
-                    java.util.HashMap<String, String> headers = new java.util.HashMap<String, String>();
-                    headers.put("Content-Security-Policy", CSP);
-                    response.setResponseHeaders(headers);
-                }
+                if (type != null && type.startsWith("text/html")) response.setResponseHeaders(Hardening.cspHeaders());
                 return response;
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri url = request.getUrl();
-                return !"https".equals(url.getScheme()) || !"appassets.androidplatform.net".equals(url.getHost())
-                        || url.getPath() == null || !url.getPath().startsWith("/offline/");
+                return !Hardening.navigable(request.getUrl());
             }
         });
         web.loadUrl("https://appassets.androidplatform.net/offline/index.html" +

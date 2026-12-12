@@ -90,6 +90,7 @@
         <activity android:name=".StickerActivity" android:exported="false" />
         <activity android:name=".LinkActivity" android:exported="false" />
         <activity android:name=".AtlasViewActivity" android:exported="false" />
+        <activity android:name=".HardeningActivity" android:exported="false" />
 
 
         <provider
