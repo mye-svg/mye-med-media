@@ -47,6 +47,7 @@ final class HardeningProof {
     private final StringBuilder failed = new StringBuilder();
     private int pass;
     private int fail;
+    private int skipped;
 
     private void line(String label, boolean ok, String detail) {
         if (ok) pass++; else { fail++; failed.append(" • ").append(label).append('\n'); }
@@ -69,6 +70,7 @@ final class HardeningProof {
     private void finish(Activity act, Cb cb) {
         StringBuilder head = new StringBuilder();
         head.append("النتيجة: ").append(pass).append('/').append(pass + fail).append(" زي المتوقع");
+        if (skipped > 0) head.append(" · ").append(skipped).append(" متعذّر القياس");
         if (fail > 0) {
             head.append("\nفشل:\n").append(failed);
             Log.w(TAG, "hardening proof FAILED " + fail + " case(s)");
@@ -119,10 +121,18 @@ final class HardeningProof {
         }
         line("مكوّن واحد بس مكشوف (اللانشر)", exported == 1, exported + " مكوّن مكشوف: " + names);
 
-        // 4. this process listens on no port at all
+        // 4. no local server: a listener needs an open socket, and Android refuses the socket table
+        // to an app, so the count of open sockets is what can actually be measured here.
+        int fds = socketFds();
+        line("مفيش أي مقبس مفتوح في العملية", fds == 0,
+                fds < 0 ? "مش قادر أقرا مقابس العملية" : fds + " مقبس مفتوح");
         int listeners = listeningSockets();
-        line("التطبيق مش بيفتح أي بورت", listeners == 0,
-                listeners < 0 ? "مش قادر أقرا مقابس العملية" : listeners + " مقبس في وضع الاستماع");
+        if (listeners < 0) {
+            skipped++;
+            body.append("… التطبيق مش بيفتح أي بورت — متعذّر القياس: أندرويد بيمنع قراءة جدول المقابس للتطبيق\n");
+        } else {
+            line("التطبيق مش بيفتح أي بورت", listeners == 0, listeners + " مقبس في وضع الاستماع");
+        }
 
         // 5. the asset loader refuses every traversal form and still serves the normal file
         traversal(act);
@@ -232,6 +242,28 @@ final class HardeningProof {
 
     // ------------------------------------------------------------------ sockets
 
+    /** how many socket handles this process holds at all (-1 when the process files cannot be read) */
+    private static int socketFds() {
+        int n = 0;
+        try {
+            String[] fds = new File("/proc/self/fd").list();
+            if (fds == null) return -1;
+            for (String fd : fds) {
+                String target;
+                try {
+                    target = new File("/proc/self/fd/" + fd).getCanonicalPath();
+                } catch (Throwable t) {
+                    continue;
+                }
+                if (target != null && target.startsWith("socket:[")) n++;
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "cannot list this process's descriptors: " + t);
+            return -1;
+        }
+        return n;
+    }
+
     /** how many sockets this process itself has in the listening state (-1 when it cannot be read) */
     private static int listeningSockets() {
         Set<String> mine = new HashSet<String>();
@@ -254,9 +286,11 @@ final class HardeningProof {
             return -1;
         }
         int listeners = 0;
+        int readable = 0;
         String[] tables = {"/proc/self/net/tcp", "/proc/self/net/tcp6"};
         for (String table : tables) {
             List<String> lines = read(table);
+            if (!lines.isEmpty()) readable++;
             for (String l : lines) {
                 String[] f = l.trim().split("\\s+");
                 if (f.length < 10) continue;
@@ -267,6 +301,7 @@ final class HardeningProof {
                 }
             }
         }
+        if (readable == 0) return -1;
         return listeners;
     }
 
