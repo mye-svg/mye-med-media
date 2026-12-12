@@ -611,3 +611,18 @@ adb logcat -d > "$OUT/logcat.txt"
 adb shell cmd connectivity airplane-mode disable
 adb shell svc wifi enable
 adb shell svc data enable
+
+# The update gate proof: every case the app claims to refuse, plus the file it must accept.
+adb pull /sdcard/Android/data/com.medmaster.app/files/update-proof.txt "$OUT/98-update-proof.txt" 2>/dev/null \
+  || adb shell run-as com.medmaster.app cat files/update-proof.txt > "$OUT/98-update-proof.txt" 2>/dev/null || true
+if [ -s "$OUT/98-update-proof.txt" ]; then
+  head -4 "$OUT/98-update-proof.txt"
+  if grep -q "✘" "$OUT/98-update-proof.txt"; then
+    echo "UPDATE PROOF FAILED - a case did not behave as claimed"
+    cat "$OUT/98-update-proof.txt"
+    exit 1
+  fi
+else
+  echo "UPDATE PROOF FILE MISSING"
+  exit 1
+fi

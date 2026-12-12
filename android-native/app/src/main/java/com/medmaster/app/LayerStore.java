@@ -98,17 +98,18 @@ final class LayerStore {
      * rewrite. It is only believed when the site's detached signature over its exact bytes checks
      * out against the key built into the app.
      */
-    static byte[] signedManifest() throws Exception {
+    static byte[] signedManifest(Context ctx) throws Exception {
         byte[] raw = bytes(MANIFEST);
-        String sig;
+        byte[] sig;
         try {
-            sig = new String(bytes(MANIFEST_SIG), "UTF-8");
+            sig = bytes(MANIFEST_SIG);
         } catch (Throwable t) {
             // a manifest published without its .sig is the same thing as an unsigned manifest
             android.util.Log.w("MYE_ERR", "LayerStore.signedManifest: " + t);
             throw new java.io.IOException("unsigned manifest");
         }
-        if (!Trust.signed(raw, sig)) throw new java.io.IOException("unsigned manifest");
+        String bad = UpdateTrust.manifestProblem(ctx, raw, sig);
+        if (bad != null) throw new java.io.IOException("manifest not trusted: " + bad);
         return raw;
     }
 
@@ -178,7 +179,7 @@ final class LayerStore {
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    String text = new String(signedManifest(), "UTF-8");
+                    String text = new String(signedManifest(c), "UTF-8");
                     JSONObject m = new JSONObject(text);
                     boolean changed = !generation(text).equals(localGeneration(c));
                     cb.onResult(changed, missingBytes(c, m));
@@ -199,7 +200,7 @@ final class LayerStore {
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    String manifest = new String(signedManifest(), "UTF-8");
+                    String manifest = new String(signedManifest(c), "UTF-8");
                     JSONObject m = new JSONObject(manifest);
                     long pageLen = remoteLength(PAGE);
                     if (pageLen <= 0) pageLen = bytes(PAGE).length;
@@ -254,7 +255,7 @@ final class LayerStore {
 
             byte[] page = bytes(PAGE);
             byte[] js = bytes(SCRIPT);
-            String manifest = new String(signedManifest(), "UTF-8");
+            String manifest = new String(signedManifest(ctx), "UTF-8");
             JSONObject m = new JSONObject(manifest);
             List<Entry> list = entries(m);
 

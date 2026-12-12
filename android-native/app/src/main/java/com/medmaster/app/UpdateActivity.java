@@ -39,7 +39,7 @@ public class UpdateActivity extends BaseActivity {
 
         if (getIntent().getBooleanExtra("verify", false)) {
             tvInstall.setTextSize(11);
-            tvInstall.setText(Updater.verifyReport(this));
+            tvInstall.setText(UpdateProof.run(this));
         }
         if (getIntent().getBooleanExtra("probe", false)) {
             tvInstall.setText(Updater.installPathReport(this));

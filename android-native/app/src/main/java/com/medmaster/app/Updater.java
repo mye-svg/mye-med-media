@@ -27,11 +27,16 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.security.MessageDigest;
-import java.util.Arrays;
 import java.util.Locale;
 
-/** Native self-update: read version.json, download the newer APK with DownloadManager, install via FileProvider. */
+/**
+ * Native self-update: read version.json, download the newer APK with DownloadManager, install via
+ * FileProvider.
+ *
+ * Nothing is offered and nothing is installed unless the manifest carries our signature and the
+ * downloaded file matches the SHA-256 and the size that the signed manifest promised. There is no
+ * weaker fallback: a manifest without apkSha256 is refused rather than trusted on md5 alone.
+ */
 final class Updater {
 
     private static final String TAG = "MYE_UPDATER";
@@ -41,21 +46,29 @@ final class Updater {
     private static long pendingId = -1;
     private static boolean autoInstall;
     /** what the signed version.json says the update file must be; the file is refused unless it matches */
-    private static String expectedMd5 = "";
     private static String expectedSha256 = "";
+    private static String expectedMd5 = "";
     private static long expectedSize = 0;
+    /** the last reason the app did not offer an update, so the screen can say it instead of guessing */
+    private static volatile String refusal = "";
 
     private Updater() {}
+
+    static String lastRefusal() {
+        return refusal;
+    }
 
     static void check(final Activity act) {
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
                     byte[] raw = bytes(VERSION_URL);
-                    String sig = new String(bytes(VERSION_SIG_URL), "UTF-8");
-                    if (!Trust.signed(raw, sig)) {
+                    byte[] sig = bytes(VERSION_SIG_URL);
+                    String bad = UpdateTrust.manifestProblem(act, raw, sig);
+                    if (bad != null) {
                         // an unsigned or re-signed manifest is not an update offer: nothing to trust in it
-                        Log.w(TAG, "version.json signature missing or wrong - update refused");
+                        refusal = bad;
+                        Log.w(TAG, "version.json refused: " + bad);
                         return;
                     }
                     JSONObject v = new JSONObject(new String(raw, "UTF-8"));
@@ -65,24 +78,42 @@ final class Updater {
                     expectedMd5 = v.optString("md5", "").trim();
                     expectedSha256 = v.optString("apkSha256", "").trim();
                     expectedSize = v.optLong("size", 0);
+                    String missing = manifestGaps(expectedSha256, expectedSize);
+                    if (missing != null) {
+                        refusal = missing;
+                        Log.w(TAG, "signed version.json cannot vouch for a file: " + missing);
+                        return;
+                    }
                     int localCode = act.getPackageManager().getPackageInfo(act.getPackageName(), 0).versionCode;
                     if (remoteCode <= localCode || apkUrl.length() == 0) return;
                     SharedPreferences sp = act.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
                     if (sp.getInt("offered", 0) >= remoteCode) return;
                     sp.edit().putInt("offered", remoteCode).apply();
+                    refusal = "";
                     download(act, apkUrl, remoteName);
                 } catch (Throwable t) {
+                    refusal = "مش قادر أقرا المانيفست: " + t;
                     Log.w(TAG, "update check skipped: " + t);
                 }
             }
         }, "mye-update").start();
     }
 
-    private static byte[] bytes(String url) throws Exception {
+    /** null when the signed manifest carries what the file check needs; otherwise what is missing */
+    static String manifestGaps(String sha256Hex, long bytes) {
+        if (bytes <= 0) return "المانيفست الموقّع مفيهوش حجم الملف (size)، فمش هعرض تحديث مش قادر أتحقق منه.";
+        if (!UpdateTrust.isSha256Hex(sha256Hex == null ? "" : sha256Hex.trim())) {
+            return "المانيفست الموقّع مفيهوش بصمة SHA-256 للـAPK (apkSha256)، فمش هعرض تحديث مش قادر أتحقق منه.";
+        }
+        return null;
+    }
+
+    static byte[] bytes(String url) throws Exception {
         HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
         con.setConnectTimeout(15000);
         con.setReadTimeout(20000);
         con.setRequestProperty("User-Agent", "MYE_N");
+        con.setRequestProperty("Cache-Control", "no-store");
         int code = con.getResponseCode();
         if (code != 200) {
             con.disconnect();
@@ -98,21 +129,6 @@ final class Updater {
         return bo.toByteArray();
     }
 
-    private static String get(String url) throws Exception {
-        HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
-        con.setConnectTimeout(15000);
-        con.setReadTimeout(20000);
-        con.setRequestProperty("User-Agent", "MYE_N");
-        InputStream in = con.getInputStream();
-        ByteArrayOutputStream bo = new ByteArrayOutputStream();
-        byte[] buf = new byte[8192];
-        int n;
-        while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
-        in.close();
-        con.disconnect();
-        return new String(bo.toByteArray(), "UTF-8");
-    }
-
     private static void download(Context ctx, String apkUrl, String name) {
         try {
             File out = new File(ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "mye-n-update.apk");
@@ -123,7 +139,10 @@ final class Updater {
             r.setDestinationInExternalFilesDir(ctx, Environment.DIRECTORY_DOWNLOADS, "mye-n-update.apk");
             r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             DownloadManager dm = (DownloadManager) ctx.getSystemService(Context.DOWNLOAD_SERVICE);
-            if (dm == null) return;
+            if (dm == null) {
+                Log.w(TAG, "no DownloadManager on this device");
+                return;
+            }
             pendingId = dm.enqueue(r);
         } catch (Throwable t) {
             Log.w(TAG, "download failed: " + t);
@@ -147,9 +166,9 @@ final class Updater {
 
     private static void prompt(final Activity act) {
         if (act.isFinishing()) return;
-        String problem = verify(act, updateFile(act));
+        String problem = gate(act, updateFile(act), expectedSha256, expectedSize);
         if (problem != null) {
-            updateFile(act).delete();
+            refusal = problem;
             new AlertDialog.Builder(act)
                     .setTitle("التحديث مرفوض")
                     .setMessage(problem + "\n\nالملف اتمسح، والتطبيق زي ما هو.")
@@ -171,9 +190,9 @@ final class Updater {
     private static void install(Activity act) {
         try {
             File checked = updateFile(act);
-            String problem = verify(act, checked);
+            String problem = gate(act, checked, expectedSha256, expectedSize);
             if (problem != null) {
-                checked.delete();
+                refusal = problem;
                 Toast.makeText(act, problem, Toast.LENGTH_LONG).show();
                 return;
             }
@@ -200,132 +219,32 @@ final class Updater {
         return new File(ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "mye-n-update.apk");
     }
 
-    /** null when the file is exactly what version.json promised and is signed with our own key. */
-    private static String verify(Context ctx, File f) {
-        if (f == null || !f.exists() || f.length() == 0) return "ملف التحديث مش موجود.";
-        if (expectedSize > 0 && f.length() != expectedSize) {
-            return "حجم الملف مش مطابق: " + f.length() + " بايت بدل " + expectedSize + ".";
+    /**
+     * The whole gate a downloaded file must pass before the installer is allowed to open: the
+     * SHA-256 and size from the signed manifest, then the signing certificate. A file that fails
+     * is deleted here, so nothing unverified is left on the phone.
+     */
+    static String gate(Context ctx, File f, String sha256Hex, long bytes) {
+        String problem = UpdateTrust.fileProblem(f, sha256Hex, bytes);
+        if (problem == null) problem = UpdateTrust.signerProblem(ctx, f);
+        if (problem != null && f != null && f.isFile()) {
+            boolean gone = f.delete();
+            Log.w(TAG, "refused update file deleted=" + gone + ": " + problem);
         }
-        if (expectedSha256.length() > 0) {
-            String got = sha256(f);
-            if (!expectedSha256.equalsIgnoreCase(got)) return "بصمة الملف (SHA-256) مش مطابقة للمعلن.";
-        }
-        if (expectedMd5.length() > 0) {
-            String got = md5(f);
-            if (!expectedMd5.equalsIgnoreCase(got)) return "بصمة الملف (md5) مش مطابقة للمعلن.";
-        }
-        if (!sameSigner(ctx, f)) return "توقيع الملف مش توقيع التطبيق.";
-        Log.i(TAG, "update verified: " + f.length() + " bytes, md5 " + md5(f) + ", signer ok");
-        return null;
+        return problem;
     }
 
     static String md5(File f) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("MD5");
-            InputStream in = new java.io.FileInputStream(f);
-            byte[] buf = new byte[65536];
-            int n;
-            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
-            in.close();
-            StringBuilder sb = new StringBuilder();
-            for (byte b : md.digest()) sb.append(String.format(Locale.US, "%02x", b & 0xff));
-            return sb.toString();
-        } catch (Throwable t) {
-            android.util.Log.w("MYE_ERR", "Updater.java:199: " + t);
-            return "";
-        }
+        return UpdateTrust.md5Hex(f);
     }
 
     static String sha256(File f) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            InputStream in = new java.io.FileInputStream(f);
-            byte[] buf = new byte[65536];
-            int n;
-            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
-            in.close();
-            StringBuilder sb = new StringBuilder();
-            for (byte b : md.digest()) sb.append(String.format(Locale.US, "%02x", b & 0xff));
-            return sb.toString();
-        } catch (Throwable t) {
-            android.util.Log.w("MYE_ERR", "Updater.sha256: " + t);
-            return "";
-        }
+        return UpdateTrust.sha256Hex(f);
     }
 
-    /** the file must carry the same signing certificate as the installed app */
+    /** kept for the install-path screen: the file must carry the same certificate as the app */
     static boolean sameSigner(Context ctx, File apk) {
-        try {
-            android.content.pm.PackageManager pm = ctx.getPackageManager();
-            PackageInfo mine = pm.getPackageInfo(ctx.getPackageName(), android.content.pm.PackageManager.GET_SIGNATURES);
-            PackageInfo theirs = pm.getPackageArchiveInfo(apk.getAbsolutePath(),
-                    android.content.pm.PackageManager.GET_SIGNATURES);
-            if (mine == null || theirs == null || mine.signatures == null || theirs.signatures == null) return false;
-            if (mine.signatures.length != theirs.signatures.length || mine.signatures.length == 0) return false;
-            for (int i = 0; i < mine.signatures.length; i++) {
-                if (!Arrays.equals(mine.signatures[i].toByteArray(), theirs.signatures[i].toByteArray())) return false;
-            }
-            return true;
-        } catch (Throwable t) {
-            android.util.Log.w("MYE_ERR", "Updater.java:217: " + t);
-            return false;
-        }
-    }
-
-    /**
-     * What the new check does, on two real files: the installed APK (must pass every check) and a
-     * copy with its last kilobyte cut off (must be refused). The same verify() runs on a downloaded
-     * update before the installer is allowed to open.
-     */
-    static String verifyReport(Context ctx) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("0) توقيع المانيفست (المفتاح المبني في التطبيق)\n");
-        sb.append("   الاختبار الذاتي: ").append(Trust.selfTest()).append("\n\n");
-        File self = new File(ctx.getApplicationInfo().sourceDir);
-        sb.append("1) التطبيق المثبّت\n");
-        sb.append("   الملف: ").append(self.getName()).append(" · ").append(self.length()).append(" بايت\n");
-        sb.append("   md5: ").append(md5(self)).append("\n");
-        sb.append("   نفس توقيع التطبيق: ").append(sameSigner(ctx, self) ? "أيوه" : "لأ").append("\n\n");
-
-        sb.append("2) نسخة معدّلة (آخر كيلوبايت مقطوع)\n");
-        File bad = new File(ctx.getCacheDir(), "tampered.apk");
-        try {
-            copy(self, bad);
-            java.io.RandomAccessFile raf = new java.io.RandomAccessFile(bad, "rw");
-            long cut = Math.max(0, raf.length() - 1024);
-            raf.setLength(cut);
-            raf.close();
-        } catch (Throwable t) {
-            android.util.Log.w("MYE_ERR", "Updater.java:243: " + t);
-            return sb.append("   مش قادر أعمل النسخة المعدّلة: ").append(t).toString();
-        }
-        sb.append("   الملف: ").append(bad.length()).append(" بايت\n");
-        sb.append("   md5: ").append(md5(bad)).append("\n");
-        sb.append("   الحجم مطابق؟ ").append(bad.length() == self.length() ? "أيوه" : "لأ").append("\n");
-        sb.append("   md5 مطابق؟ ").append(md5(bad).equals(md5(self)) ? "أيوه" : "لأ").append("\n");
-        sb.append("   التوقيع مقروء ومطابق؟ ").append(sameSigner(ctx, bad) ? "أيوه" : "لأ").append("\n");
-        String verdict = verifyAgainst(ctx, bad, md5(self), self.length());
-        sb.append("   القرار: ").append(verdict == null ? "هيتثبت" : "مرفوض — " + verdict);
-        bad.delete();
-        return sb.toString();
-    }
-
-    /** the same checks verify() runs, against explicit expected values */
-    private static String verifyAgainst(Context ctx, File f, String md5, long size) {
-        if (size > 0 && f.length() != size) return "الحجم مش مطابق";
-        if (md5.length() > 0 && !md5.equalsIgnoreCase(Updater.md5(f))) return "البصمة مش مطابقة";
-        if (!sameSigner(ctx, f)) return "التوقيع مش توقيع التطبيق";
-        return null;
-    }
-
-    private static void copy(File from, File to) throws Exception {
-        InputStream in = new java.io.FileInputStream(from);
-        FileOutputStream out = new FileOutputStream(to);
-        byte[] buf = new byte[65536];
-        int n;
-        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-        in.close();
-        out.close();
+        return UpdateTrust.signerProblem(ctx, apk) == null;
     }
 
     /** Test path: read version.json and download the APK it points at even when it is not newer. */
@@ -335,16 +254,18 @@ final class Updater {
             @Override public void run() {
                 try {
                     byte[] raw = bytes(VERSION_URL);
-                    String sig = new String(bytes(VERSION_SIG_URL), "UTF-8");
-                    if (!Trust.signed(raw, sig)) {
-                        throw new java.io.IOException("المانيفست مش موقّع — مفيش نسخة موثوقة أقدر أعرضها");
-                    }
+                    byte[] sig = bytes(VERSION_SIG_URL);
+                    String bad = UpdateTrust.manifestProblem(act, raw, sig);
+                    if (bad != null) throw new java.io.IOException("المانيفست مش موثوق: " + bad);
                     JSONObject v = new JSONObject(new String(raw, "UTF-8"));
                     final int code = v.optInt("versionCode", 0);
                     final String name = v.optString("versionName", "");
                     final String apk = v.optString("apk", "");
                     expectedMd5 = v.optString("md5", "").trim();
+                    expectedSha256 = v.optString("apkSha256", "").trim();
                     expectedSize = v.optLong("size", 0);
+                    String gaps = manifestGaps(expectedSha256, expectedSize);
+                    if (gaps != null) throw new java.io.IOException(gaps);
                     act.runOnUiThread(new Runnable() {
                         @Override public void run() { cb.onVersion(code, name, apk); }
                     });
@@ -369,16 +290,23 @@ final class Updater {
             @Override public void run() {
                 try {
                     byte[] raw = bytes(VERSION_URL);
-                    String sig = new String(bytes(VERSION_SIG_URL), "UTF-8");
-                    if (!Trust.signed(raw, sig)) {
-                        throw new java.io.IOException("المانيفست مش موقّع — مفيش نسخة موثوقة أقدر أعرضها");
-                    }
+                    byte[] sig = bytes(VERSION_SIG_URL);
+                    String bad = UpdateTrust.manifestProblem(act, raw, sig);
+                    if (bad != null) throw new java.io.IOException("المانيفست مش موثوق: " + bad);
                     JSONObject v = new JSONObject(new String(raw, "UTF-8"));
                     final int code = v.optInt("versionCode", 0);
                     final String name = v.optString("versionName", "");
                     final String apk = v.optString("apk", "");
+                    final String gaps = manifestGaps(v.optString("apkSha256", "").trim(), v.optLong("size", 0));
+                    if (gaps != null) {
+                        refusal = gaps;
+                        Log.w(TAG, "signed version.json cannot vouch for a file: " + gaps);
+                    }
                     act.runOnUiThread(new Runnable() {
-                        @Override public void run() { cb.onVersion(code, name, apk); }
+                        @Override public void run() {
+                            cb.onVersion(code, name, apk);
+                            if (gaps != null) cb.onError(gaps);
+                        }
                     });
                 } catch (final Throwable t) {
                     act.runOnUiThread(new Runnable() {
@@ -395,8 +323,8 @@ final class Updater {
         try {
             PackageInfo pi = act.getPackageManager().getPackageInfo(act.getPackageName(), 0);
             sb.append("النسخة: ").append(pi.versionName).append(" (").append(pi.versionCode).append(")\n");
-        } catch (Throwable swallowed) {
-            android.util.Log.w("MYE_ERR", "Updater.java:332: " + swallowed); }
+        } catch (Throwable t) {
+            Log.w("MYE_ERR", "Updater.installPathReport: " + t); }
         try {
             File dir = act.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
             if (dir != null && !dir.exists()) dir.mkdirs();
@@ -421,6 +349,7 @@ final class Updater {
             sb.append("DownloadManager: ")
                     .append(act.getSystemService(Context.DOWNLOAD_SERVICE) != null ? "موجود" : "مش موجود");
         } catch (Throwable t) {
+            Log.w(TAG, "install path probe failed: " + t);
             sb.append("فشل الاختبار: ").append(t);
         }
         return sb.toString();
