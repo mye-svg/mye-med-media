@@ -22,8 +22,7 @@ public class MenuActivity extends BaseActivity {
         {"المواد والمذاكرة", "المواد", "الموديولات", "الراوندات / الكلينيكال", "الامتياز", "البطاقات",
                 "خطة المذاكرة", "القيم المرجعية للتحاليل", "المفضلة", "البحث الطبي"},
         {"أدوات ومزايا", "الأدوية", "ترجمة طبية", "ECG والأشعة", "تشريح 3D", "الأمراض", "الحاسبات الطبية",
-                "التحديثات والألعاب", "كورس الإنجليزية", "كورس الألمانية", "استيراد ملفات", "المساعد الذكي",
-                "نماذج الذكاء", "تثبيت التطبيق", "أوصي الصور", "خريطة ذهنية",
+                "التحديثات والألعاب", "كورس الإنجليزية", "كورس الألمانية", "استيراد ملفات", "تثبيت التطبيق", "أوصي الصور", "خريطة ذهنية",
                 "الموقع والبود"},
         {"", "المكتبة", "بحث الأدوية", "مؤقت المذاكرة", "المكتبة المنظمة (PDF)", "جداول مقارنة",
                 "حالة اليوم", "فيديوهات الدروس", "المعادلة الأمريكية"},
@@ -176,8 +175,8 @@ public class MenuActivity extends BaseActivity {
         if (name.equals("فيديوهات سكينة")) { catalog("sakina"); return; }
         if (name.equals("قصص رعب")) { catalog("drama"); return; }
         if (name.equals("قصص الأنبياء")) { catalog("prophets"); return; }
-        if (name.equals("المساعد الذكي") || name.equals("نماذج الذكاء")) { link(name, Links.ASSISTANT); return; }
-        startActivity(SoonActivity.intent(this, name, getString(R.string.soon_body)));
+        // nothing in the drawer may promise a screen that does not exist: an unhandled label is a bug
+        android.util.Log.w("MYE_MENU", "drawer item with no screen: " + name);
     }
 
     private void bank(String mode) {
