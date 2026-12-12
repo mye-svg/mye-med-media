@@ -12,5 +12,16 @@
         <item name="android:textColorPrimary">@color/text</item>
         <item name="android:textColorSecondary">@color/text_dim</item>
         <item name="android:textColorHint">@color/text_faint</item>
+        <!-- dialogs are part of the design too: the platform default painted a light grey box
+             over the matte black app, so the drug detail read as a foreign element -->
+        <item name="android:alertDialogTheme">@style/DarkDialog</item>
+    </style>
+
+    <style name="DarkDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorBackground">@color/surface</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/text_dim</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/surface</item>
     </style>
 </resources>
