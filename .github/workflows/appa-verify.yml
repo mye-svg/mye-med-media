@@ -154,8 +154,13 @@ jobs:
           script: |
             adb reverse tcp:8099 tcp:8099
             mkdir -p /tmp/results
-            set -o pipefail
-            bash appa-ci/run-tests2.sh 2>&1 | tee /tmp/results/console.log
+            # no pipeline: this action runs the script through /usr/bin/sh (dash), where
+            # "set -o pipefail" is an illegal option, so a "| tee" made the step's status tee's
+            # zero no matter what the tests said. Run it, keep the code, print the log, exit with it.
+            bash appa-ci/run-tests2.sh > /tmp/results/console.log 2>&1
+            rc=$?
+            cat /tmp/results/console.log
+            exit $rc
 
       - name: Report
         if: always()
