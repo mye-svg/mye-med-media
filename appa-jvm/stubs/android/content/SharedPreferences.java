@@ -3,6 +3,7 @@ package android.content;
 /** JVM stand-in, only the members ContentUpdater touches. */
 public interface SharedPreferences {
     String getString(String key, String def);
+    boolean getBoolean(String key, boolean def);
     Editor edit();
 
     interface Editor {

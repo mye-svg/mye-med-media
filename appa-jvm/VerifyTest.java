@@ -35,9 +35,10 @@ public final class VerifyTest {
         check("live manifest + live signature is accepted",
                 ContentUpdater.verifyManifest(live, sig), "");
 
+        int decoded = Base64.getMimeDecoder().decode(new String(sig, "US-ASCII").trim()).length;
         check("the signature body is 512 characters and 384 bytes after the decode",
-                ContentUpdater.sigByteLength(sig) == 384 && sig.length == 512,
-                ContentUpdater.sigByteLength(sig) + " bytes from " + sig.length + " characters");
+                decoded == 384 && sig.length == 512,
+                decoded + " bytes from " + sig.length + " characters");
 
         check("one changed byte in the manifest, original signature, is refused",
                 !ContentUpdater.verifyManifest(flipped, sig), "kind not-our-signature");
