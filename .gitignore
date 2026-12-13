@@ -1,0 +1,6 @@
+appa/local.properties
+appa/app/build/
+appa/.gradle/
+appa-ci/served/
+appa-ci/requests.log
+appa-ci/mode
