@@ -105,8 +105,10 @@ public final class ApplyTest {
 
         // 3. the swap fails: the previous content is put back
         seedContent(root, pad("OLD-CONTENT"));
-        // the failure switch lives in TestUrls now; the JVM stand-in reads it from a system property
+        // the failure switch lives in TestUrls, and this now runs against the real src/debug TestUrls,
+        // so the switch is set the same way a device test sets it: the preference the hook reads
         boolean debug = Boolean.getBoolean("mye.failrename");
+        if (debug) ctx.getSharedPreferences("mye_test", 0).edit().putBoolean("fail_rename", true).apply();
         boolean ok3 = (Boolean) apply.invoke(null, ctx, "stamp-3", url, sha256(goodZip));
         String after3 = contentOf(root);
         if (debug) {

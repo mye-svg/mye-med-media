@@ -31,6 +31,11 @@ public class Context {
         return f;
     }
 
+    /** the two Context members ApkUpdater uses; same shape as the real ones */
+    public android.content.pm.PackageManager getPackageManager() { return new android.content.pm.PackageManager(); }
+
+    public String getPackageName() { return "com.medmaster.app"; }
+
     public SharedPreferences getSharedPreferences(String name, int mode) {
         Prefs p = PREFS.get(name);
         if (p == null) { p = new Prefs(); PREFS.put(name, p); }

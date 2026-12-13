@@ -39,10 +39,11 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/jvm-out
-          javac -d /tmp/jvm-out -cp /tmp/json.jar \
+          javac -encoding UTF-8 -d /tmp/jvm-out -cp /tmp/json.jar \
             $(find appa-jvm/stubs -name '*.java') \
             appa/app/src/main/java/com/medmaster/app/ContentUpdater.java \
             appa/app/src/main/java/com/medmaster/app/Net.java \
+            appa/app/src/debug/java/com/medmaster/app/TestUrls.java \
             appa-jvm/VerifyTest.java \
             appa-jvm/ApplyTest.java
           echo "===== signature checks ====="
@@ -51,6 +52,9 @@ jobs:
           java -Dmye.base=/tmp/jvm-a -cp /tmp/jvm-out:/tmp/json.jar com.medmaster.app.ApplyTest
           echo "===== apply(): rollback, debug hook on ====="
           java -Dmye.base=/tmp/jvm-b -Dmye.failrename=true -cp /tmp/jvm-out:/tmp/json.jar com.medmaster.app.ApplyTest
+
+      - name: The release dex must not carry the test hook
+        run: JAVA_HOME=$JAVA_HOME bash appa-ci/dex-gate.sh
 
   verify:
     runs-on: ubuntu-latest
