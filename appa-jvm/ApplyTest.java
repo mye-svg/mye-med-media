@@ -79,7 +79,7 @@ public final class ApplyTest {
         });
         server.start();
         String url = "http://127.0.0.1:" + server.getAddress().getPort() + "/content.zip";
-        System.out.println("serving " + url + ", base " + base + ", DEBUG=" + BuildConfig.DEBUG);
+        System.out.println("serving " + url + ", base " + base + ", failRename=" + Boolean.getBoolean("mye.failrename"));
 
         Method apply = ContentUpdater.class.getDeclaredMethod(
                 "apply", Context.class, String.class, String.class, String.class);
@@ -105,8 +105,8 @@ public final class ApplyTest {
 
         // 3. the swap fails: the previous content is put back
         seedContent(root, pad("OLD-CONTENT"));
-        ctx.getSharedPreferences("mye_test", 0).edit().putBoolean("fail_rename", true).apply();
-        boolean debug = BuildConfig.DEBUG;
+        // the failure switch lives in TestUrls now; the JVM stand-in reads it from a system property
+        boolean debug = Boolean.getBoolean("mye.failrename");
         boolean ok3 = (Boolean) apply.invoke(null, ctx, "stamp-3", url, sha256(goodZip));
         String after3 = contentOf(root);
         if (debug) {
@@ -116,7 +116,7 @@ public final class ApplyTest {
             String stamp3 = ctx.getSharedPreferences("mye", 0).getString("content_stamp", "");
             check("no stamp is written for a failed swap", !"stamp-3".equals(stamp3), "stamp=" + stamp3);
         } else {
-            System.out.println("SKIP the rollback case: it needs the debug build (-Dmye.debug=true)");
+            System.out.println("SKIP the rollback case: it needs -Dmye.failrename=true");
         }
 
         server.stop(0);

@@ -83,27 +83,13 @@ final class ContentUpdater {
 
     // ------------------------------------------------------------------ manifest trust
 
-    /**
-     * Test hook, debug builds only: a manifest URL taken from this prefs key, so a tampered manifest
-     * can be served to a debug build without touching the real site. Release builds never read it,
-     * and the key and the length rule are the same either way.
-     */
+    /** where the manifest comes from: the real address, except in a debug build where a test may set one */
     private static String manifestUrl(Context c) {
-        if (!BuildConfig.DEBUG) return Net.VERSION_URL;
-        String o = c.getSharedPreferences("mye_test", Context.MODE_PRIVATE).getString("manifest_url", "");
-        return (o == null || o.isEmpty()) ? Net.VERSION_URL : o;
+        return TestUrls.manifest(c);
     }
 
     private static String manifestSigUrl(Context c) {
-        if (!BuildConfig.DEBUG) return MANIFEST_SIG_URL;
-        String o = c.getSharedPreferences("mye_test", Context.MODE_PRIVATE).getString("manifest_sig_url", "");
-        return (o == null || o.isEmpty()) ? MANIFEST_SIG_URL : o;
-    }
-
-    /** test hook, debug builds only: pretend the final rename failed, to prove the rollback path */
-    private static boolean testFailRename(Context c) {
-        if (!BuildConfig.DEBUG) return false;
-        return c.getSharedPreferences("mye_test", Context.MODE_PRIVATE).getBoolean("fail_rename", false);
+        return TestUrls.manifestSig(c);
     }
 
     /** the response body as bytes: the signature is over these exact bytes, before any decoding */
@@ -256,7 +242,7 @@ final class ContentUpdater {
                 Log.w(TAG, "content update refused: cannot set the current content aside");
                 return false;
             }
-            if (testFailRename(app) || !staging.renameTo(root)) {
+            if (TestUrls.failRename(app) || !staging.renameTo(root)) {
                 Log.w(TAG, "content update refused: cannot move the new content into place");
                 if (hadOld && !old.renameTo(root)) {
                     Log.w(TAG, "content update failed: rollback also failed, the previous content is at " + old);

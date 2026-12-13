@@ -50,7 +50,7 @@ jobs:
           echo "===== apply(): hash and swap, release semantics ====="
           java -Dmye.base=/tmp/jvm-a -cp /tmp/jvm-out:/tmp/json.jar com.medmaster.app.ApplyTest
           echo "===== apply(): rollback, debug hook on ====="
-          java -Dmye.base=/tmp/jvm-b -Dmye.debug=true -cp /tmp/jvm-out:/tmp/json.jar com.medmaster.app.ApplyTest
+          java -Dmye.base=/tmp/jvm-b -Dmye.failrename=true -cp /tmp/jvm-out:/tmp/json.jar com.medmaster.app.ApplyTest
 
   verify:
     runs-on: ubuntu-latest
@@ -98,6 +98,20 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/appa-debug-1.apk
           ls -l /tmp/out
 
+      - name: The release dex must not carry the test hook
+        run: |
+          set -e
+          APK=/tmp/out/appa-release-200.apk
+          rm -rf /tmp/reldex && mkdir /tmp/reldex
+          unzip -o -q "$APK" 'classes*.dex' -d /tmp/reldex
+          echo "release dex files: $(ls /tmp/reldex | tr '\n' ' ')"
+          for pat in mye_test manifest_url manifest_sig_url fail_rename; do
+            n=$(grep -a -o -- "$pat" /tmp/reldex/classes*.dex 2>/dev/null | wc -l)
+            echo "$pat -> $n"
+            if [ "$n" != "0" ]; then echo "RELEASE DEX CARRIES $pat"; exit 1; fi
+          done
+          echo "the release dex carries none of the test strings"
+
       - name: Manifest material for the local server
         run: |
           set -e
@@ -142,6 +156,8 @@ jobs:
       - name: Report
         if: always()
         run: |
+          echo "===== local server request log ====="
+          cat appa-ci/requests.log 2>/dev/null || echo "(no requests)"
           echo "===== console ====="
           cat /tmp/results/console.log 2>/dev/null || true
           for f in /tmp/results/t*.log; do echo "===== $f ====="; cat "$f" 2>/dev/null || true; done

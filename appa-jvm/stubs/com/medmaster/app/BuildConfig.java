@@ -6,5 +6,5 @@ package com.medmaster.app;
  * the rollback branch gets exercised.
  */
 public final class BuildConfig {
-    public static final boolean DEBUG = Boolean.parseBoolean(System.getProperty("mye.debug", "false"));
+    public static final boolean DEBUG = false;
 }
