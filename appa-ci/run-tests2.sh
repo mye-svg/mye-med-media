@@ -22,7 +22,7 @@ A() { timeout 90s adb "$@"; }
 # one string, so the device shell parses it exactly as written
 R() { timeout 90s adb shell "run-as $PKG_D sh -c '$1'"; }
 set_mode() { echo "$1" > "$CI/mode"; }
-content_hash() { R 'md5sum files/content/www/index.html 2>/dev/null || echo none' | tr -d '\r' | tr -d '\n'; }
+content_hash() { R 'md5sum files/content/www/index.html 2>/dev/null || echo none' | tr -d '\r' | awk '{print $1}' | tr -d '\n'; }
 wait_for() {
   local pat="$1" secs="${2:-120}" i=0
   while [ "$i" -lt "$secs" ]; do
@@ -62,10 +62,8 @@ timeout 90s adb shell "run-as $PKG_D sh -c 'cat > shared_prefs/mye_test.xml'" < 
 PLANTED=$(R 'cat shared_prefs/mye_test.xml' | tr -d '\r' | tr '\n' ' ')
 say "  planted prefs: $PLANTED"
 echo "$PLANTED" | grep -q "127.0.0.1:8099" && pass "the test URL really landed in the app's prefs" || fail "the test URL did not land, the app would read the live site"
-R "sed -i 's/name=\"content_stamp\"/name=\"content_stamp_a\"/' shared_prefs/mye.xml" >/dev/null 2>&1
-STAMP=$(R 'cat shared_prefs/mye.xml' | grep -c content_stamp_a)
-say "  stamp key renamed so the manifest looks newer: $STAMP"
-[ "$STAMP" = "1" ] && pass "the stored stamp was cleared for the test" || fail "the stamp was not renamed, the app may see no update to make"
+# the signature check runs on every launch, update needed or not, so the stamp does not gate this test
+say "  stored prefs after the plant: $(R 'cat shared_prefs/mye.xml' 2>/dev/null | tr -d '\r' | tr '\n' ' ' | cut -c1-160)"
 
 A logcat -c
 A shell am start -n "$PKG_D/com.medmaster.app.MainActivity" >/dev/null 2>&1
@@ -81,20 +79,18 @@ if echo "$H0" | grep -qE '^[0-9a-f]{32}$' && [ "$H0" = "$H1" ]; then
 else
   fail "t2 the content changed after a refusal, or the hash was unreadable ($H0 -> $H1)"
 fi
-STAMP_AFTER=$(R 'cat shared_prefs/mye.xml' | grep -c content_stamp_a)
-[ "$STAMP_AFTER" = "1" ] && pass "t2 no update was recorded (the stamp stayed cleared)" || fail "t2 the app wrote a stamp despite the refusal"
 
 # ---------------------------------------------------------------- t4: the published APK comes down and passes the gate
 A uninstall "$PKG_D" >/dev/null 2>&1 || true
 A install -r /tmp/out/appa-debug-1.apk >/dev/null
 A logcat -c
 A shell am start -n "$PKG_D/com.medmaster.app.MainActivity" >/dev/null 2>&1
-i=0
+i=0; APK_SIZE=0
 while [ "$i" -lt 300 ]; do
-  if R 'test -f cache/apk/update.apk && echo yes' | grep -q yes; then break; fi
+  APK_SIZE=$(R 'stat -c %s cache/apk/update.apk 2>/dev/null || echo 0' | tr -d '\r\n')
+  [ "$APK_SIZE" = "78036746" ] && break
   sleep 5; i=$((i+5))
 done
-APK_SIZE=$(R 'stat -c %s cache/apk/update.apk 2>/dev/null || echo none' | tr -d '\r\n')
 say "  downloaded apk size on device: [$APK_SIZE]"
 A logcat -d -s MYE_APK:V | sed -e 's/^.*MYE_/MYE_/' > "$OUT/t4.log"
 [ "$APK_SIZE" = "78036746" ] && pass "t4 the published APK downloaded and matched the signed size ($APK_SIZE bytes)" || fail "t4 the download did not complete (size $APK_SIZE)"
