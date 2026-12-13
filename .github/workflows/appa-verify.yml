@@ -136,7 +136,7 @@ jobs:
           script: |
             adb reverse tcp:8099 tcp:8099
             mkdir -p /tmp/results
-            bash appa-ci/run-tests.sh 2>&1 | tee /tmp/results/console.log
+            bash appa-ci/run-tests2.sh 2>&1 | tee /tmp/results/console.log
 
       - name: Report
         if: always()
