@@ -1,0 +1,151 @@
+name: appa-verify
+
+# Verifies the manifest-signature patch on App A (the WebView app) with real APKs on an emulator.
+# This branch is temporary: it exists to run these six tests and is deleted with the report.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  # The signature rules are crypto and bytes: they run here in seconds, against the real
+  # ContentUpdater source compiled with stand-ins for the three Android classes it touches.
+  jvm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: org.json for the manifest parse
+        run: curl -fsSL -o /tmp/json.jar https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
+
+      - name: The published manifest and its signature
+        run: |
+          set -e
+          mkdir -p appa-ci/served
+          curl -fsS https://mye-med.pages.dev/version.json -o appa-ci/served/version.json
+          curl -fsS https://mye-med.pages.dev/version.json.rsa.sig -o appa-ci/served/version.json.rsa.sig
+          python3 - <<'PY'
+          b = bytearray(open('appa-ci/served/version.json','rb').read())
+          b[-1] ^= 0x01
+          open('appa-ci/served/version-flipped.json','wb').write(bytes(b))
+          PY
+          ls -l appa-ci/served
+
+      - name: Compile the real ContentUpdater and run the checks
+        run: |
+          set -e
+          mkdir -p /tmp/jvm-out
+          javac -d /tmp/jvm-out -cp /tmp/json.jar \
+            $(find appa-jvm/stubs -name '*.java') \
+            appa/app/src/main/java/com/medmaster/app/ContentUpdater.java \
+            appa/app/src/main/java/com/medmaster/app/Net.java \
+            appa-jvm/VerifyTest.java \
+            appa-jvm/ApplyTest.java
+          echo "===== signature checks ====="
+          java -cp /tmp/jvm-out:/tmp/json.jar com.medmaster.app.VerifyTest appa-ci/served
+          echo "===== apply(): hash and swap, release semantics ====="
+          java -Dmye.base=/tmp/jvm-a -cp /tmp/jvm-out:/tmp/json.jar com.medmaster.app.ApplyTest
+          echo "===== apply(): rollback, debug hook on ====="
+          java -Dmye.base=/tmp/jvm-b -Dmye.debug=true -cp /tmp/jvm-out:/tmp/json.jar com.medmaster.app.ApplyTest
+
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-34" "build-tools;34.0.0" > /dev/null || true
+          echo "sdk.dir=$ANDROID_HOME" > appa/local.properties
+
+      # make_assets.py rebuilds assets/www from the live site and the site changed tonight: it now
+      # fails with "app.js tag not found in index.html". The page is not what these six tests are
+      # about, and the zip already carries a www/index.html, so the build uses it as it arrived.
+      - name: Test keystore for the release variant
+        run: |
+          keytool -genkeypair -keystore /tmp/test.jks -storepass testpass -keypass testpass \
+            -alias test -keyalg RSA -keysize 2048 -validity 30 -dname "CN=verify" >/dev/null 2>&1
+          ls -l /tmp/test.jks
+
+      - name: Build the three APKs
+        working-directory: appa
+        env:
+          KEYSTORE_FILE: /tmp/test.jks
+          KEYSTORE_PASSWORD: testpass
+          KEY_ALIAS: test
+          KEY_PASSWORD: testpass
+        run: |
+          set -e
+          mkdir -p /tmp/out
+          VERSION_CODE=200 VERSION_NAME=9.0.200 gradle --no-daemon assembleDebug assembleRelease
+          cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/appa-debug-200.apk
+          cp app/build/outputs/apk/release/app-release.apk /tmp/out/appa-release-200.apk
+          VERSION_CODE=1 VERSION_NAME=9.0.1 gradle --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/appa-debug-1.apk
+          ls -l /tmp/out
+
+      - name: Manifest material for the local server
+        run: |
+          set -e
+          mkdir -p appa-ci/served
+          curl -fsS https://mye-med.pages.dev/version.json -o appa-ci/served/version.json
+          curl -fsS https://mye-med.pages.dev/version.json.rsa.sig -o appa-ci/served/version.json.rsa.sig
+          python3 - <<'PY'
+          b = bytearray(open('appa-ci/served/version.json','rb').read())
+          b[-1] ^= 0x01
+          open('appa-ci/served/version-flipped.json','wb').write(bytes(b))
+          print('live manifest', len(b), 'bytes, flipped copy written')
+          PY
+          echo live > appa-ci/mode
+          ls -l appa-ci/served
+
+      - name: Start the local manifest server
+        run: |
+          nohup python3 appa-ci/server.py > /tmp/server.log 2>&1 &
+          sleep 2
+          curl -s -o /dev/null -w "local server: %{http_code}\n" http://127.0.0.1:8099/version.json
+          cat /tmp/server.log
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_5
+          emulator-boot-timeout: 900
+          script: |
+            adb reverse tcp:8099 tcp:8099
+            mkdir -p /tmp/results
+            bash appa-ci/run-tests2.sh 2>&1 | tee /tmp/results/console.log
+
+      - name: Report
+        if: always()
+        run: |
+          echo "===== console ====="
+          cat /tmp/results/console.log 2>/dev/null || true
+          for f in /tmp/results/t*.log; do echo "===== $f ====="; cat "$f" 2>/dev/null || true; done
+
+      - name: Record what was built (artifact storage quota is exhausted, so hashes instead)
+        if: always()
+        run: |
+          for f in /tmp/out/*.apk; do [ -f "$f" ] && echo "$(sha256sum "$f") $(stat -c %s "$f") bytes"; done
