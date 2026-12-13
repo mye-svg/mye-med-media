@@ -43,8 +43,14 @@ jobs:
             $(find appa-jvm/stubs -name '*.java') \
             appa/app/src/main/java/com/medmaster/app/ContentUpdater.java \
             appa/app/src/main/java/com/medmaster/app/Net.java \
-            appa-jvm/VerifyTest.java
+            appa-jvm/VerifyTest.java \
+            appa-jvm/ApplyTest.java
+          echo "===== signature checks ====="
           java -cp /tmp/jvm-out:/tmp/json.jar com.medmaster.app.VerifyTest appa-ci/served
+          echo "===== apply(): hash and swap, release semantics ====="
+          java -Dmye.base=/tmp/jvm-a -cp /tmp/jvm-out:/tmp/json.jar com.medmaster.app.ApplyTest
+          echo "===== apply(): rollback, debug hook on ====="
+          java -Dmye.base=/tmp/jvm-b -Dmye.debug=true -cp /tmp/jvm-out:/tmp/json.jar com.medmaster.app.ApplyTest
 
   verify:
     runs-on: ubuntu-latest
