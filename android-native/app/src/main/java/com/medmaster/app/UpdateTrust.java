@@ -35,16 +35,17 @@ import java.util.Set;
  * served. So: SHA256withRSA, PKCS#1 v1.5, and the length rule is applied AFTER the decode: the body
  * is 512 characters, the signature is 384 bytes, and confusing the two refuses everything.
  *
- * The key was replaced on 13 Dec 2026. The old 845c0267...b983 is retired and this build does not
- * carry it. version.json.pub still serves the old key, and version.json.sig is now a 64-byte
- * Ed25519 signature; neither is what this app reads.
+ * The pin is the 12 Dec 2026 key, 845c0267...b983, restored on 18 Dec after the key made on 13 Dec
+ * was lost with the machine that held it: the site went on signing with a key nobody could produce,
+ * so every manifest was refused. version.json.pub already serves this key; version.json.sig is a
+ * 64-byte Ed25519 signature that nothing reads.
  */
 final class UpdateTrust {
 
     static final String TAG = "MYE_TRUST";
 
     /** SHA-256 of the SPKI DER of res/raw/update_key.pem; the key that signed the live manifests */
-    static final String KEY_FP = "27df86af73ebd9a0ac1f674814212d07773d9668e6d419b9fab59154c80d6159";
+    static final String KEY_FP = "845c0267ee7b52fe4aa3ba3deca1752bc898ba4b805c3eff75df0deec9c1b983";
 
     /** RSA-3072 signature length; anything else is not a signature from our key */
     static final int SIG_BYTES = 384;
